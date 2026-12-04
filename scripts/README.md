@@ -1,7 +1,5 @@
-# 🛠️ Scripts Directory Structure
+# Scripts Directory
 
-## Active Operational & Maintenance Scripts (`scripts/`)
-Contains active database migrations, integrity audits, Render/Supabase management, and synchronization tools.
+Active operational and maintenance scripts: database migrations, integrity audits, Supabase management, NotebookLM auth refresh, Arabic batch regeneration (egenerate_arabic_lectures.py), study reminders (systemd/), and synchronization tools.
 
-## Historical One-Off Scripts (`scripts/archive/`)
-Contains `62` archived one-off debugging, single-lecture hotfix, and emulator test scripts from earlier development phases.
+One-off hotfix scripts and superseded pipeline orchestrators were removed; recover them from git history (before the cleanup commit) if ever needed.
