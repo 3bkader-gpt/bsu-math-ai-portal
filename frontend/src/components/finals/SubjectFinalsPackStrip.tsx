@@ -50,7 +50,7 @@ export default function SubjectFinalsPackStrip({ subjectId }: SubjectFinalsPackS
         </div>
 
         <Link
-          href={`/finals?subject=${finalsSubject.subjectId}`}
+          href={`/finals/subject?id=${finalsSubject.subjectId}`}
           className="inline-flex items-center gap-1 text-xs font-semibold hover:underline"
           style={{ color: 'var(--accent-primary)' }}
         >
