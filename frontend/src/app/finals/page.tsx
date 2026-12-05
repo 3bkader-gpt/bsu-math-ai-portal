@@ -9,6 +9,7 @@ import {
   Circle,
   Download,
   ExternalLink,
+  FileText,
   Play,
   AlertTriangle,
   ChevronDown,
@@ -438,7 +439,7 @@ export default function FinalsPage() {
                             color: 'var(--text-primary)',
                           }}
                         >
-                          <Play className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
+                          <Play className="w-3.5 h-3.5 text-red-500 fill-red-500/20 shrink-0" />
                           {v.title} ({v.duration})
                         </button>
                       ))}
@@ -475,7 +476,7 @@ export default function FinalsPage() {
                             borderColor: 'var(--border-subtle)',
                           }}
                         >
-                          <Play className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
+                          <Play className="w-3.5 h-3.5 text-red-500 fill-red-500/20 shrink-0" />
                           {v.title} ({v.duration})
                         </button>
                       ))}
@@ -600,11 +601,28 @@ function SubjectFinalsCard({
           )}
           <span
             className="px-2.5 py-1 rounded-lg text-xs font-semibold"
-            style={{ backgroundColor: 'var(--bg-surface-elevated)', color: 'var(--text-secondary)' }}
+            style={{
+              backgroundColor: 'var(--bg-surface-elevated)',
+              color: pct === 100 ? 'var(--accent-emerald)' : 'var(--text-secondary)',
+            }}
           >
             {pct}% ({doneInSubject}/{subject.chapters.length})
           </span>
         </div>
+      </div>
+
+      {/* Subtle Subject Progress Bar */}
+      <div
+        className="w-full h-1.5 rounded-full overflow-hidden"
+        style={{ backgroundColor: 'var(--bg-surface-elevated)' }}
+      >
+        <div
+          className="h-full rounded-full transition-all duration-300"
+          style={{
+            width: `${pct}%`,
+            backgroundColor: pct === 100 ? 'var(--accent-emerald)' : 'var(--accent-primary)',
+          }}
+        />
       </div>
 
       {/* External Platform Notice */}
@@ -647,27 +665,38 @@ function SubjectFinalsCard({
             ملفات الفاينال
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {subject.files.map((file) => (
-              <a
-                key={file.key}
-                href={file.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-xl border hover:opacity-80 transition-opacity flex items-center justify-between gap-2"
-                style={{
-                  backgroundColor: 'var(--bg-surface-elevated)',
-                  borderColor: 'var(--border-subtle)',
-                }}
-              >
-                <div className="min-w-0">
-                  <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
-                    {fileCategoryLabel(file.category)}
+            {subject.files.map((file) => {
+              const iconColor =
+                file.category === 'zatouna'
+                  ? 'text-amber-500'
+                  : file.category === 'exam'
+                    ? 'text-rose-500'
+                    : 'text-sky-500';
+              return (
+                <a
+                  key={file.key}
+                  href={file.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-3 rounded-xl border hover:opacity-80 transition-opacity flex items-center justify-between gap-2.5"
+                  style={{
+                    backgroundColor: 'var(--bg-surface-elevated)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <FileText className={`w-4 h-4 shrink-0 ${iconColor}`} />
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                        {fileCategoryLabel(file.category)}
+                      </div>
+                      <div className="text-xs sm:text-sm font-semibold truncate">{file.title}</div>
+                    </div>
                   </div>
-                  <div className="text-xs sm:text-sm font-semibold truncate">{file.title}</div>
-                </div>
-                <Download className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
-              </a>
-            ))}
+                  <Download className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
+                </a>
+              );
+            })}
           </div>
         </div>
       )}
@@ -742,7 +771,7 @@ function SubjectFinalsCard({
                           color: 'var(--text-primary)',
                         }}
                       >
-                        <Play className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
+                        <Play className="w-3.5 h-3.5 text-red-500 fill-red-500/20 shrink-0" />
                         {vid.title} ({vid.duration})
                       </button>
                     ))}
