@@ -254,7 +254,7 @@ export default function FinalsHubPage() {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-[11px]" style={{ color: 'var(--text-muted)' }}>
                       <span>
-                        {subject.files.length > 0 ? `${subject.files.length} ملفات فاينال` : 'منصة الدكتور + محاضرات البوابة'}
+                        {subject.files.length > 0 ? `${subject.files.length} ملفات فاينال` : 'منصة الدكتور + محاضرات المنصة'}
                       </span>
                       <span>{pct}%</span>
                     </div>

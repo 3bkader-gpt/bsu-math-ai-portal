@@ -424,8 +424,8 @@ export default function FinalsSubjectPage() {
                         <div className="space-y-2">
                           <div className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
                             {chapter.videos.length > 0
-                              ? 'ثانياً — راجع الملخص والكويز على البوابة:'
-                              : 'ذاكر المحاضرات والملخصات على البوابة:'}
+                              ? 'ثانياً — راجع الملخص والكويز على المنصة:'
+                              : 'ذاكر المحاضرات والملخصات على المنصة:'}
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {chapter.lectureIds.map((lecId, i) => (
@@ -488,7 +488,7 @@ export default function FinalsSubjectPage() {
                   color: 'var(--text-secondary)',
                 }}
               >
-                هذه المادة تعتمد على منصة الدكتور ومحاضرات البوابة.
+                هذه المادة تعتمد على منصة الدكتور ومحاضرات المنصة.
               </div>
             ) : (
               subject.files.map((file) => {
