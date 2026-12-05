@@ -1,0 +1,281 @@
+[
+  {
+    "key": "finals/schedule/exam_schedule_jan_2027.pdf",
+    "subjectId": null,
+    "category": "schedule",
+    "title": "جدول امتحانات رياضيات — يناير 2027",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/schedule/exam_schedule_jan_2027.pdf",
+    "sizeBytes": 445910,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_1/zatouna.pdf",
+    "subjectId": 1,
+    "category": "zatouna",
+    "title": "زتونة د. عزام — إدارة المعرفة",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_1/zatouna.pdf",
+    "sizeBytes": 81237,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_1/assignments.pdf",
+    "subjectId": 1,
+    "category": "sheet",
+    "title": "تكليفات إدارة المعرفة الأربعة (د. عزام)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_1/assignments.pdf",
+    "sizeBytes": 978535,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_2/zatouna.pdf",
+    "subjectId": 2,
+    "category": "zatouna",
+    "title": "زتونة د. آية والامتحان — استاتيكا 2",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_2/zatouna.pdf",
+    "sizeBytes": 68243,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_2/platform_exam.pdf",
+    "subjectId": 2,
+    "category": "exam",
+    "title": "امتحان المنصة — استاتيكا 2 (10/10 بالخطوات)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_2/platform_exam.pdf",
+    "sizeBytes": 967814,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_2/sheet_solved.pdf",
+    "subjectId": 2,
+    "category": "sheet",
+    "title": "شيت استاتيكا 2 بالحل هاند ميد (167 سؤال)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_2/sheet_solved.pdf",
+    "sizeBytes": 325141,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_3/zatouna.pdf",
+    "subjectId": 3,
+    "category": "zatouna",
+    "title": "الاسطمبة الذهبية وزتونة د. عبدالرحمن",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_3/zatouna.pdf",
+    "sizeBytes": 199576,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_3/platform_exam.pdf",
+    "subjectId": 3,
+    "category": "exam",
+    "title": "امتحان المنصة — تدريس مصغر 1 (10/10)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_3/platform_exam.pdf",
+    "sizeBytes": 742862,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_4/zatouna.pdf",
+    "subjectId": 4,
+    "category": "zatouna",
+    "title": "زتونة التعليم وريادة الأعمال والامتحان",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_4/zatouna.pdf",
+    "sizeBytes": 77425,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_4/platform_exam.pdf",
+    "subjectId": 4,
+    "category": "exam",
+    "title": "امتحان المنصة — التعليم وريادة الأعمال (د. وليد 15/15)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_4/platform_exam.pdf",
+    "sizeBytes": 922050,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_4/task_waleed_instapag.pdf",
+    "subjectId": 4,
+    "category": "sheet",
+    "title": "تكليف د. وليد (انستاباج)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_4/task_waleed_instapag.pdf",
+    "sizeBytes": 102892,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_4/activity_marwa_1.jpg",
+    "subjectId": 4,
+    "category": "sheet",
+    "title": "نشاط د. مروة — التربية والتعليم",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_4/activity_marwa_1.jpg",
+    "sizeBytes": 93003,
+    "contentType": "image/jpeg"
+  },
+  {
+    "key": "finals/sub_4/activity_marwa_2.jpg",
+    "subjectId": 4,
+    "category": "sheet",
+    "title": "نشاط د. مروة — أسباب اختلاف مفهوم التربية",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_4/activity_marwa_2.jpg",
+    "sizeBytes": 102970,
+    "contentType": "image/jpeg"
+  },
+  {
+    "key": "finals/sub_5/zatouna.pdf",
+    "subjectId": 5,
+    "category": "zatouna",
+    "title": "زتونة تكنولوجيا التعليم والامتحان",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_5/zatouna.pdf",
+    "sizeBytes": 68090,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_5/midterm_exam.pdf",
+    "subjectId": 5,
+    "category": "exam",
+    "title": "امتحان ميد تكنولوجيا التعليم والتحول الرقمي (10/10)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_5/midterm_exam.pdf",
+    "sizeBytes": 778581,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_6/zatouna.pdf",
+    "subjectId": 6,
+    "category": "zatouna",
+    "title": "زتونة د. مروة والامتحان — ديناميكا 2",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_6/zatouna.pdf",
+    "sizeBytes": 57864,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_6/sheet_ch1_ch2.pdf",
+    "subjectId": 6,
+    "category": "sheet",
+    "title": "شيت مسائل الديناميكا — الفصلان 1 و 2 (14 مسألة محلولة)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_6/sheet_ch1_ch2.pdf",
+    "sizeBytes": 467241,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_7/zatouna.pdf",
+    "subjectId": 7,
+    "category": "zatouna",
+    "title": "زتونة د. طه والامتحان — فلسفة وتاريخ الرياضيات",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_7/zatouna.pdf",
+    "sizeBytes": 66890,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_7/platform_exam.pdf",
+    "subjectId": 7,
+    "category": "exam",
+    "title": "امتحان المنصة — فلسفة وتاريخ الرياضيات (10/10)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_7/platform_exam.pdf",
+    "sizeBytes": 909443,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_8/zatouna.pdf",
+    "subjectId": 8,
+    "category": "zatouna",
+    "title": "زتونة د. حسن والامتحان — كهربية ومغناطيسية",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_8/zatouna.pdf",
+    "sizeBytes": 58526,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_8/platform_exam.pdf",
+    "subjectId": 8,
+    "category": "exam",
+    "title": "امتحان المنصة — كهربية ومغناطيسية (10/10)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_8/platform_exam.pdf",
+    "sizeBytes": 972305,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_8/sheet_solved.pdf",
+    "subjectId": 8,
+    "category": "sheet",
+    "title": "حل شيت الكهربية والمغناطيسية (R2033)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_8/sheet_solved.pdf",
+    "sizeBytes": 698161,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_8/sheet_direct.pdf",
+    "subjectId": 8,
+    "category": "sheet",
+    "title": "شيت الكهربية للنقل المباشر (R2033)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_8/sheet_direct.pdf",
+    "sizeBytes": 1119701,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_9/zatouna.pdf",
+    "subjectId": 9,
+    "category": "zatouna",
+    "title": "زتونة د. حسين والامتحان — المعادلات التفاضلية",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_9/zatouna.pdf",
+    "sizeBytes": 55907,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_9/sheet_solved.pdf",
+    "subjectId": 9,
+    "category": "sheet",
+    "title": "حل شيت المعادلات التفاضلية (مرتب)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_9/sheet_solved.pdf",
+    "sizeBytes": 855911,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_9/board_exercises.pdf",
+    "subjectId": 9,
+    "category": "sheet",
+    "title": "تمارين محلولة د. حسين من السبورة",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_9/board_exercises.pdf",
+    "sizeBytes": 1392119,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_11/zatouna.pdf",
+    "subjectId": 11,
+    "category": "zatouna",
+    "title": "زتونة د. سيد والامتحان — الهندسة التفاضلية",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_11/zatouna.pdf",
+    "sizeBytes": 57953,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_11/platform_exam.pdf",
+    "subjectId": 11,
+    "category": "exam",
+    "title": "امتحان المنصة — هندسة تفاضلية (10/10)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_11/platform_exam.pdf",
+    "sizeBytes": 738115,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_11/sheet_solved.pdf",
+    "subjectId": 11,
+    "category": "sheet",
+    "title": "حل شيت الهندسة التفاضلية",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_11/sheet_solved.pdf",
+    "sizeBytes": 262147,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_11/oct24_quiz.pdf",
+    "subjectId": 11,
+    "category": "exam",
+    "title": "اختبار 24 أكتوبر — هندسة تفاضلية",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_11/oct24_quiz.pdf",
+    "sizeBytes": 145638,
+    "contentType": "application/pdf"
+  },
+  {
+    "key": "finals/sub_11/master_guide.pdf",
+    "subjectId": 11,
+    "category": "guide",
+    "title": "دليل تقفيل الهندسة التفاضلية (د. سيد)",
+    "url": "https://cjmlnpdtfclzcvehebsv.supabase.co/storage/v1/object/public/lectures/finals/sub_11/master_guide.pdf",
+    "sizeBytes": 2073611,
+    "contentType": "application/pdf"
+  }
+]

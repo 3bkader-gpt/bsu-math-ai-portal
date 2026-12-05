@@ -21,6 +21,7 @@ import {
   CohortChallengeWidget,
 } from '@/modules/gamification/ui';
 import DailyMicroHookCard from '@/components/home/DailyMicroHookCard';
+import FinalsHomeBanner from '@/components/finals/FinalsHomeBanner';
 import { useSmartHeaderVisibility } from '@/lib/useSmartHeaderVisibility';
 import {
   CANONICAL_COURSES,
@@ -360,6 +361,7 @@ export default function Home() {
 
       {/* Main Content Layout */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-8" suppressHydrationWarning>
+        <FinalsHomeBanner />
         <SmartResumeCard />
         <CohortChallengeWidget isGirls={isGirls} />
         <DailyMicroHookCard isGirls={isGirls} />

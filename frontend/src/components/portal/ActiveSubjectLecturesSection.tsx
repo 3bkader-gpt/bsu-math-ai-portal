@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import content from '@/data/content.json';
 import StaplePin3D from '@/components/StaplePin3D';
+import SubjectFinalsPackStrip from '@/components/finals/SubjectFinalsPackStrip';
 import { AcademicSubject } from '@/types/academic';
 import { SUBJECT_THEME_STYLES, getDoctorTrackDetails } from '@/lib/subjectMeta';
 import { PortalLectureItem, CohortMomentumMap } from '@/hooks/usePortalCatalog';
@@ -88,6 +89,7 @@ export default function ActiveSubjectLecturesSection({
       }}
       className="p-3.5 sm:p-8 rounded-2xl sm:rounded-3xl border transition-colors"
     >
+      <SubjectFinalsPackStrip subjectId={Number(activeSubject?.id)} />
       <div
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b"
         style={{ borderColor: 'var(--border-subtle)' }}
