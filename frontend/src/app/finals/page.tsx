@@ -17,6 +17,7 @@ import {
   getFinalsSubjectById,
   getTodayScheduleBlock,
 } from '@/data/finals-plan';
+import { trackFinalsActivity } from '@/lib/finalsTelemetry';
 
 const STORAGE_KEY = 'bsu_finals_done_chapters_v1';
 
@@ -31,6 +32,7 @@ export default function FinalsHubPage() {
   );
 
   useEffect(() => {
+    trackFinalsActivity('finals_visit', { page: 'hub' }, 'visit_hub');
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {

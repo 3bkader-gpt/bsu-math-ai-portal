@@ -23,6 +23,7 @@ import {
   type FinalsFile,
 } from '@/data/finals-plan';
 import FinalsVideoModal, { type ActiveVideoState } from '@/components/finals/FinalsVideoModal';
+import { trackFinalsActivity } from '@/lib/finalsTelemetry';
 
 const STORAGE_KEY = 'bsu_finals_done_chapters_v1';
 
@@ -70,6 +71,7 @@ export default function FinalsSubjectPage() {
       setDoneChapters(parsed);
 
       const sub = getFinalsSubjectById(resolvedId) || FINALS_SUBJECTS[0];
+      trackFinalsActivity('finals_visit', { page: 'subject', subjectId: sub.subjectId }, `visit_sub_${sub.subjectId}`);
       const firstUndone = sub.chapters.find((c) => !parsed[c.id]) || sub.chapters[0];
       if (firstUndone) setOpenChapterId(firstUndone.id);
     } catch {}
@@ -87,6 +89,9 @@ export default function FinalsSubjectPage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {}
+      if (nextVal) {
+        trackFinalsActivity('finals_chapter_done', { subjectId, chapterId });
+      }
       if (advanceToNext) {
         const idx = subject.chapters.findIndex((c) => c.id === chapterId);
         const nextChap = subject.chapters[idx + 1];
@@ -373,15 +378,20 @@ export default function FinalsSubjectPage() {
                               <button
                                 key={vid.id}
                                 type="button"
-                                onClick={() =>
+                                onClick={() => {
+                                  trackFinalsActivity('finals_video_play', {
+                                    subjectId: subject.subjectId,
+                                    videoId: vid.id,
+                                    title: vid.title,
+                                  });
                                   setActiveVideo({
                                     title: vid.title,
                                     subtitle: `${subject.shortName} • ${vid.channel} (${vid.duration})`,
                                     url: vid.url,
                                     note: vid.note || chapter.trapNote,
                                     chapterId: chapter.id,
-                                  })
-                                }
+                                  });
+                                }}
                                 className="w-full p-3 rounded-xl border flex items-center justify-between gap-3 text-right hover:opacity-85 transition-opacity"
                                 style={{
                                   backgroundColor: 'var(--bg-surface-elevated)',
@@ -504,6 +514,13 @@ export default function FinalsSubjectPage() {
                     href={file.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackFinalsActivity('finals_pdf_open', {
+                        subjectId: subject.subjectId,
+                        fileKey: file.key,
+                        category: file.category,
+                      })
+                    }
                     className="p-4 rounded-2xl border hover:opacity-80 transition-opacity flex items-center justify-between gap-3"
                     style={{
                       backgroundColor: 'var(--bg-surface)',
