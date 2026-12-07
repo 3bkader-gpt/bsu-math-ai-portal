@@ -1,28 +1,41 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { X, ExternalLink, CheckCircle2, AlertTriangle, PlayCircle } from 'lucide-react';
+import {
+  X,
+  ExternalLink,
+  CheckCircle2,
+  AlertTriangle,
+  PlayCircle,
+  CheckCheck,
+} from 'lucide-react';
 import { extractYoutubeEmbedUrl } from '@/data/finals-plan';
 
 export interface ActiveVideoState {
+  videoId?: string;
   title: string;
   subtitle?: string;
   url: string;
   note?: string;
   chapterId?: string;
+  isMultiVideoChapter?: boolean;
 }
 
 interface FinalsVideoModalProps {
   video: ActiveVideoState | null;
-  isCompleted: boolean;
-  onToggleComplete?: () => void;
+  isVideoCompleted: boolean;
+  isChapterCompleted?: boolean;
+  onToggleVideoComplete?: () => void;
+  onMarkChapterComplete?: () => void;
   onClose: () => void;
 }
 
 export default function FinalsVideoModal({
   video,
-  isCompleted,
-  onToggleComplete,
+  isVideoCompleted,
+  isChapterCompleted = false,
+  onToggleVideoComplete,
+  onMarkChapterComplete,
   onClose,
 }: FinalsVideoModalProps) {
   useEffect(() => {
@@ -42,26 +55,39 @@ export default function FinalsVideoModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6"
       dir="rtl"
+      role="dialog"
+      aria-modal="true"
+      aria-label={video.title}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl rounded-2xl border overflow-hidden shadow-2xl"
+        className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl border overflow-hidden shadow-2xl"
         style={{
           backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
+          borderColor: 'var(--border-strong)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Sticky Modal Header */}
         <div
-          className="flex items-center justify-between gap-3 px-4 py-3 border-b"
-          style={{ borderColor: 'var(--border-subtle)' }}
+          className="flex items-center justify-between gap-3 px-4 py-3 border-b shrink-0"
+          style={{
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-surface)',
+          }}
         >
           <div className="min-w-0">
-            <h3 className="font-bold text-sm sm:text-base truncate" style={{ color: 'var(--text-primary)' }}>
+            <h3
+              className="font-extrabold text-sm sm:text-base truncate"
+              style={{ color: 'var(--text-primary)' }}
+            >
               {video.title}
             </h3>
             {video.subtitle && (
-              <p className="text-xs truncate" style={{ color: 'var(--text-secondary)' }}>
+              <p
+                className="text-xs truncate mt-0.5"
+                style={{ color: 'var(--text-muted)' }}
+              >
                 {video.subtitle}
               </p>
             )}
@@ -69,21 +95,35 @@ export default function FinalsVideoModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
+            className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+            style={{
+              backgroundColor: 'var(--bg-inset)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-primary)',
+            }}
             aria-label="إغلاق المشغل"
           >
-            <X className="w-5 h-5" style={{ color: 'var(--text-primary)' }} />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
+        {/* Optional Trap Note Bar */}
         {video.note && (
-          <div className="px-4 py-2.5 bg-amber-500/15 border-b border-amber-500/30 flex items-start gap-2 text-xs sm:text-sm text-amber-700 dark:text-amber-300">
+          <div
+            className="px-4 py-2.5 border-b flex items-start gap-2 text-xs sm:text-sm shrink-0"
+            style={{
+              backgroundColor: 'var(--status-warn-bg)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--status-warn)',
+            }}
+          >
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{video.note}</span>
+            <span className="font-semibold leading-relaxed">{video.note}</span>
           </div>
         )}
 
-        <div className="relative w-full aspect-video bg-black">
+        {/* 16:9 Responsive Player */}
+        <div className="relative w-full aspect-video bg-black shrink-0">
           {embedUrl ? (
             <iframe
               src={embedUrl}
@@ -100,7 +140,11 @@ export default function FinalsVideoModal({
                 href={video.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm inline-flex items-center gap-2"
+                className="px-4 py-2.5 rounded-xl font-bold text-sm inline-flex items-center gap-2 transition-opacity hover:opacity-90"
+                style={{
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--accent-fg)',
+                }}
               >
                 فتح على يوتيوب
                 <ExternalLink className="w-4 h-4" />
@@ -109,35 +153,65 @@ export default function FinalsVideoModal({
           )}
         </div>
 
+        {/* Smart Completion Footer */}
         <div
-          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t"
-          style={{ borderColor: 'var(--border-subtle)' }}
+          className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 border-t shrink-0"
+          style={{
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-surface)',
+          }}
         >
           <a
             href={video.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 hover:underline"
+            className="text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 hover:underline"
             style={{ color: 'var(--text-secondary)' }}
           >
-            <ExternalLink className="w-4 h-4" />
-            فتح على يوتيوب في نافذة جديدة
+            <ExternalLink className="w-4 h-4 shrink-0" />
+            <span>فتح على يوتيوب</span>
           </a>
 
-          {onToggleComplete && (
-            <button
-              type="button"
-              onClick={onToggleComplete}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-all ${
-                isCompleted
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                  : 'bg-indigo-600 text-white hover:bg-indigo-700'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              {isCompleted ? 'تم إنهاء الدرس ✓' : 'خلصت الدرس ✓'}
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {video.isMultiVideoChapter && onMarkChapterComplete && !isChapterCompleted && (
+              <button
+                type="button"
+                onClick={onMarkChapterComplete}
+                className="px-3 min-h-[40px] rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--bg-inset)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <CheckCheck className="w-4 h-4 shrink-0" />
+                <span>علّم على الباب كله تم</span>
+              </button>
+            )}
+
+            {onToggleVideoComplete && (
+              <button
+                type="button"
+                onClick={onToggleVideoComplete}
+                className="px-4 min-h-[40px] rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-opacity hover:opacity-90 cursor-pointer"
+                style={
+                  isVideoCompleted
+                    ? {
+                        backgroundColor: 'var(--status-done-bg)',
+                        color: 'var(--status-done)',
+                        border: '1px solid var(--status-done)',
+                      }
+                    : {
+                        backgroundColor: 'var(--accent)',
+                        color: 'var(--accent-fg)',
+                      }
+                }
+              >
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{isVideoCompleted ? 'تمت المشاهدة ✓' : 'خلصت الفيديو ده ✓'}</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

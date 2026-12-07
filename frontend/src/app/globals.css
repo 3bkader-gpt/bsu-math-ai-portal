@@ -13,54 +13,178 @@
   src: url('https://fonts.gstatic.com/s/notosansegyptianhieroglyphs/v30/vEF42-tODB8RrNDvZSUmRhcQHzx1s7y_F9-j3qSzEcbEYindSQ.ttf') format('truetype');
 }
 
-:root {
-  /* Calm Academic Minimalist Light Tokens (Notion-inspired) */
-  --bg-page: #F8F9FA;
+:root,
+html[data-persona="boys"][data-mode="light"] {
+  /* Boys Light — Warm Archival Parchment & Deep Teal */
+  --bg-canvas: #F6F2E9;
   --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #F3F4F6;
-  --bg-surface-translucent: rgba(255, 255, 255, 0.92);
-  --text-primary: #111827;
-  --text-secondary: #374151;
-  --text-muted: #6B7280;
-  --border-subtle: #E5E7EB;
-  --border-prominent: #D1D5DB;
-  --border-interactive: #2563EB;
-  --accent-primary: #2563EB;
-  --accent-primary-hover: #1D4ED8;
-  --accent-cyan: #2563EB;
-  --accent-emerald: #059669;
-  --accent-amber: #D97706;
-  --accent-rose: #DC2626;
-  --math-formula-color: #1E3A8A;
-  --math-block-bg: #F3F4F6;
-  --math-block-border: #E5E7EB;
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.07);
+  --bg-inset: #EDE7DA;
+  --bg-surface-translucent: rgba(246, 242, 233, 0.90);
+  --text-primary: #0F1F1F;
+  --text-secondary: #2B4242;
+  --text-muted: #546B6B;
+  --border-subtle: #DED3BF;
+  --border-strong: #C5B69C;
+  --surface-highlight: rgba(255, 255, 255, 0.7);
+
+  --accent: #0F625B;
+  --accent-hover: #0B4D48;
+  --accent-fg: #FFFFFF;
+  --accent-soft: rgba(15, 98, 91, 0.11);
+
+  --status-urgent: #BE123C;
+  --status-urgent-bg: rgba(190, 18, 60, 0.10);
+  --status-done: #047857;
+  --status-done-bg: rgba(4, 120, 87, 0.11);
+  --status-warn: #B45309;
+  --status-warn-bg: rgba(180, 83, 9, 0.11);
+
+  /* Legacy aliases */
+  --bg-page: var(--bg-canvas);
+  --bg-surface-elevated: var(--bg-inset);
+  --border-prominent: var(--border-strong);
+  --border-interactive: var(--accent);
+  --accent-primary: var(--accent);
+  --accent-primary-hover: var(--accent-hover);
+  --accent-cyan: #0D9488;
+  --accent-emerald: var(--status-done);
+  --accent-amber: var(--status-warn);
+  --accent-rose: var(--status-urgent);
+  --math-formula-color: #0F1F1F;
+  --math-block-bg: var(--bg-inset);
+  --math-block-border: var(--border-strong);
+  --card-shadow: 0 2px 10px -2px rgba(15, 31, 31, 0.06), 0 1px 2px rgba(15, 31, 31, 0.04);
+  --card-shadow-hover: 0 10px 24px -6px rgba(15, 98, 91, 0.14), 0 2px 6px -1px rgba(15, 31, 31, 0.06);
 }
 
-.dark {
-  /* Calm Academic Minimalist Dark Tokens (Linear/Notion-inspired) */
-  --bg-page: #0F1115;
-  --bg-surface: #161920;
-  --bg-surface-elevated: #1E222B;
-  --bg-surface-translucent: rgba(22, 25, 32, 0.92);
-  --text-primary: #F3F4F6;
-  --text-secondary: #D1D5DB;
-  --text-muted: #9CA3AF;
-  --border-subtle: #262A34;
-  --border-prominent: #363C4A;
-  --border-interactive: #60A5FA;
-  --accent-primary: #3B82F6;
-  --accent-primary-hover: #2563EB;
-  --accent-cyan: #60A5FA;
-  --accent-emerald: #10B981;
-  --accent-amber: #F59E0B;
-  --accent-rose: #EF4444;
-  --math-formula-color: #93C5FD;
-  --math-block-bg: #161920;
-  --math-block-border: #262A34;
-  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --card-shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.4);
+.dark,
+html[data-persona="boys"][data-mode="dark"] {
+  /* Boys Dark — Deep Rich Slate & Crisp Teal */
+  --bg-canvas: #0A0F14;
+  --bg-surface: #121922;
+  --bg-inset: #192330;
+  --bg-surface-translucent: rgba(10, 15, 20, 0.88);
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #8FA3B8;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --surface-highlight: rgba(255, 255, 255, 0.05);
+
+  --accent: #2DD4BF;
+  --accent-hover: #5EEAD4;
+  --accent-fg: #042322;
+  --accent-soft: rgba(45, 212, 191, 0.12);
+
+  --status-urgent: #FB7185;
+  --status-urgent-bg: rgba(251, 113, 133, 0.14);
+  --status-done: #34D399;
+  --status-done-bg: rgba(52, 211, 153, 0.13);
+  --status-warn: #FBBF24;
+  --status-warn-bg: rgba(251, 191, 36, 0.13);
+
+  /* Legacy aliases */
+  --bg-page: var(--bg-canvas);
+  --bg-surface-elevated: var(--bg-inset);
+  --border-prominent: var(--border-strong);
+  --border-interactive: var(--accent);
+  --accent-primary: var(--accent);
+  --accent-primary-hover: var(--accent-hover);
+  --accent-cyan: #38BDF8;
+  --accent-emerald: var(--status-done);
+  --accent-amber: var(--status-warn);
+  --accent-rose: var(--status-urgent);
+  --math-formula-color: #5EEAD4;
+  --math-block-bg: #0E1621;
+  --math-block-border: rgba(45, 212, 191, 0.24);
+  --card-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--surface-highlight);
+  --card-shadow-hover: 0 14px 36px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+html[data-persona="girls"][data-mode="light"] {
+  /* Girls Light — Soft Blush-Ivory & Warm Rose */
+  --bg-canvas: #FAF5F0;
+  --bg-surface: #FFFFFF;
+  --bg-inset: #F4E9EE;
+  --bg-surface-translucent: rgba(250, 245, 240, 0.90);
+  --text-primary: #261019;
+  --text-secondary: #4A2433;
+  --text-muted: #76485A;
+  --border-subtle: #E8CED8;
+  --border-strong: #D6B0BF;
+  --surface-highlight: rgba(255, 255, 255, 0.75);
+
+  --accent: #B03E5B;
+  --accent-hover: #93304A;
+  --accent-fg: #FFFFFF;
+  --accent-soft: rgba(176, 62, 91, 0.11);
+
+  --status-urgent: #BE123C;
+  --status-urgent-bg: rgba(190, 18, 60, 0.10);
+  --status-done: #047857;
+  --status-done-bg: rgba(4, 120, 87, 0.11);
+  --status-warn: #B45309;
+  --status-warn-bg: rgba(180, 83, 9, 0.11);
+
+  /* Legacy aliases */
+  --bg-page: var(--bg-canvas);
+  --bg-surface-elevated: var(--bg-inset);
+  --border-prominent: var(--border-strong);
+  --border-interactive: var(--accent);
+  --accent-primary: var(--accent);
+  --accent-primary-hover: var(--accent-hover);
+  --accent-cyan: #D96B8C;
+  --accent-emerald: var(--status-done);
+  --accent-amber: var(--status-warn);
+  --accent-rose: var(--status-urgent);
+  --math-formula-color: #261019;
+  --math-block-bg: var(--bg-inset);
+  --math-block-border: var(--border-strong);
+  --card-shadow: 0 2px 10px -2px rgba(176, 62, 91, 0.08), 0 1px 2px rgba(38, 16, 25, 0.04);
+  --card-shadow-hover: 0 10px 24px -6px rgba(176, 62, 91, 0.16), 0 2px 6px -1px rgba(38, 16, 25, 0.05);
+}
+
+html[data-persona="girls"][data-mode="dark"] {
+  /* Girls Dark — Deep Plum-Ink & Warm Rose */
+  --bg-canvas: #0D0910;
+  --bg-surface: #17101C;
+  --bg-inset: #221729;
+  --bg-surface-translucent: rgba(13, 9, 16, 0.88);
+  --text-primary: #FDF2F8;
+  --text-secondary: #EBD2DF;
+  --text-muted: #B692A6;
+  --border-subtle: rgba(251, 113, 133, 0.16);
+  --border-strong: rgba(251, 113, 133, 0.32);
+  --surface-highlight: rgba(255, 255, 255, 0.06);
+
+  --accent: #FB7185;
+  --accent-hover: #FDA4AF;
+  --accent-fg: #2A0812;
+  --accent-soft: rgba(251, 113, 133, 0.14);
+
+  --status-urgent: #FDA4AF;
+  --status-urgent-bg: rgba(244, 63, 94, 0.18);
+  --status-done: #34D399;
+  --status-done-bg: rgba(52, 211, 153, 0.14);
+  --status-warn: #FBBF24;
+  --status-warn-bg: rgba(251, 191, 36, 0.14);
+
+  /* Legacy aliases */
+  --bg-page: var(--bg-canvas);
+  --bg-surface-elevated: var(--bg-inset);
+  --border-prominent: var(--border-strong);
+  --border-interactive: var(--accent);
+  --accent-primary: var(--accent);
+  --accent-primary-hover: var(--accent-hover);
+  --accent-cyan: #F472B6;
+  --accent-emerald: var(--status-done);
+  --accent-amber: var(--status-warn);
+  --accent-rose: var(--status-urgent);
+  --math-formula-color: #FFE4EC;
+  --math-block-bg: #1F1326;
+  --math-block-border: rgba(251, 113, 133, 0.28);
+  --card-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--surface-highlight);
+  --card-shadow-hover: 0 14px 36px -8px rgba(251, 113, 133, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 html {
@@ -108,16 +232,19 @@ html {
 html[data-font-scale="large"] {
   font-size: 18px;
 }
+
 @media (min-width: 640px) {
   html[data-font-scale="large"] {
     font-size: 20px;
   }
 }
+
 @media (min-width: 1024px) {
   html[data-font-scale="large"] {
     font-size: 21.5px;
   }
 }
+
 @media (hover: none) and (pointer: coarse) and (min-width: 1024px) {
   html[data-font-scale="large"] {
     font-size: 24.5px;
@@ -169,9 +296,11 @@ body {
   padding-top: 0.75rem;
   scrollbar-width: none;
 }
+
 .rail-courses-mobile::-webkit-scrollbar {
   display: none;
 }
+
 @media (min-width: 768px) {
   .rail-courses-mobile {
     display: grid;
@@ -277,13 +406,16 @@ body {
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg-surface-elevated);
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--border-prominent);
   border-radius: 999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-primary);
 }
@@ -292,6 +424,7 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -308,7 +441,8 @@ body {
   outline-offset: 2px;
 }
 
-input, textarea {
+input,
+textarea {
   caret-color: var(--accent-primary);
 }
 
@@ -362,36 +496,48 @@ html.modal-open {
 
 /* Creative Quiz Mascot Feedback & Reaction Animations */
 @keyframes quizMascotWiggle {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(0deg) scale(1);
   }
+
   20% {
     transform: rotate(-12deg) scale(1.12);
   }
+
   40% {
     transform: rotate(10deg) scale(1.12);
   }
+
   60% {
     transform: rotate(-6deg) scale(1.05);
   }
+
   80% {
     transform: rotate(4deg) scale(1.02);
   }
 }
 
 @keyframes quizGlowPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 6px 24px -2px rgba(244, 63, 94, 0.16), 0 0 0 1px rgba(244, 63, 94, 0.3);
   }
+
   50% {
     box-shadow: 0 10px 32px 2px rgba(244, 63, 94, 0.32), 0 0 0 2px rgba(244, 63, 94, 0.55);
   }
 }
 
 @keyframes quizCorrectGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 6px 24px -2px rgba(16, 185, 129, 0.16), 0 0 0 1px rgba(16, 185, 129, 0.3);
   }
+
   50% {
     box-shadow: 0 10px 32px 2px rgba(16, 185, 129, 0.32), 0 0 0 2px rgba(16, 185, 129, 0.55);
   }
@@ -467,7 +613,7 @@ html.modal-open {
 
 .math-notebook-grid {
   background-color: var(--bg-page);
-  background-image: 
+  background-image:
     linear-gradient(to right, var(--math-grid-line) 1.25px, transparent 1.25px),
     linear-gradient(to bottom, var(--math-grid-line) 1.25px, transparent 1.25px);
   background-size: 28px 28px;
@@ -558,7 +704,7 @@ html.modal-open {
   width: 110px;
   height: 28px;
   background-color: #D9822B;
-  background-image: 
+  background-image:
     repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255, 255, 255, 0.28) 6px, rgba(255, 255, 255, 0.28) 12px),
     linear-gradient(135deg, rgba(230, 142, 50, 0.95) 0%, rgba(195, 110, 25, 0.95) 100%);
   border: 1px solid rgba(180, 100, 20, 0.45);
@@ -599,7 +745,7 @@ html.modal-open {
 
 .dark .washi-tape-strip {
   background-color: #D97706;
-  background-image: 
+  background-image:
     repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255, 255, 255, 0.22) 6px, rgba(255, 255, 255, 0.22) 12px),
     linear-gradient(135deg, rgba(245, 158, 11, 0.85) 0%, rgba(217, 119, 6, 0.90) 100%);
   border-color: rgba(245, 158, 11, 0.7);
@@ -609,7 +755,7 @@ html.modal-open {
 .washi-tape-girls,
 [data-persona="girls"] .washi-tape-strip {
   background-color: #E06287 !important;
-  background-image: 
+  background-image:
     repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255, 255, 255, 0.30) 6px, rgba(255, 255, 255, 0.30) 12px),
     linear-gradient(135deg, rgba(244, 114, 182, 0.95) 0%, rgba(219, 39, 119, 0.95) 100%) !important;
   border-color: rgba(219, 39, 119, 0.5) !important;
@@ -620,7 +766,7 @@ html.modal-open {
 .dark[data-persona="girls"] .washi-tape-strip,
 [data-persona="girls"].dark .washi-tape-strip {
   background-color: #E11D48 !important;
-  background-image: 
+  background-image:
     repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255, 255, 255, 0.22) 6px, rgba(255, 255, 255, 0.22) 12px),
     linear-gradient(135deg, rgba(251, 113, 133, 0.85) 0%, rgba(225, 29, 72, 0.90) 100%) !important;
   border-color: rgba(251, 113, 133, 0.8) !important;
@@ -629,7 +775,7 @@ html.modal-open {
 
 .washi-tape-emerald {
   background-color: #059669 !important;
-  background-image: 
+  background-image:
     repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255, 255, 255, 0.28) 6px, rgba(255, 255, 255, 0.28) 12px),
     linear-gradient(135deg, rgba(16, 185, 129, 0.95) 0%, rgba(5, 150, 105, 0.95) 100%) !important;
   border-color: rgba(5, 150, 105, 0.5) !important;
@@ -638,7 +784,7 @@ html.modal-open {
 
 .dark .washi-tape-emerald {
   background-color: #10B981 !important;
-  background-image: 
+  background-image:
     repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255, 255, 255, 0.22) 6px, rgba(255, 255, 255, 0.22) 12px),
     linear-gradient(135deg, rgba(52, 211, 153, 0.85) 0%, rgba(16, 185, 129, 0.90) 100%) !important;
   border-color: rgba(52, 211, 153, 0.8) !important;
@@ -647,9 +793,12 @@ html.modal-open {
 
 /* 4. Dynamic Audio Waveform Visualizer */
 @keyframes waveformBarPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scaleY(0.18);
   }
+
   50% {
     transform: scaleY(1);
   }
@@ -699,15 +848,23 @@ button:not(:disabled):active,
 
 /* 7. Arcade Quiz Micro-Shake */
 @keyframes microShake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-4px) rotate(-0.5deg); }
-  40%, 80% { transform: translateX(4px) rotate(0.5deg); }
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20%,
+  60% {
+    transform: translateX(-4px) rotate(-0.5deg);
+  }
+
+  40%,
+  80% {
+    transform: translateX(4px) rotate(0.5deg);
+  }
 }
 
 .animate-micro-shake {
   animation: microShake 0.4s ease-in-out;
 }
-
-
-
-

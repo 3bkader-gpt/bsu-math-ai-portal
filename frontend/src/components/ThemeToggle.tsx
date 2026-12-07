@@ -123,13 +123,8 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       root.classList.add('light');
     }
 
-    const themeKey = `${safePersona}-${m}` as keyof typeof THEME_PALETTES;
-    const palette = THEME_PALETTES[themeKey];
-    if (palette) {
-      Object.entries(palette).forEach(([k, v]) => {
-        root.style.setProperty(k, v);
-      });
-    }
+    // Ensure no stale inline CSS variable overrides block globals.css tokens
+    root.removeAttribute('style');
 
     try {
       localStorage.setItem('bsu_portal_persona', safePersona);
@@ -210,11 +205,10 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
           type="button"
           onClick={() => handlePersonaChange('boys')}
           title="النسخة الشبابية: طابع تيل كلاسيكي وستيلث تكنو"
-          className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
-            !isGirls
+          className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${!isGirls
               ? 'shadow-sm text-white scale-[1.02]'
               : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 opacity-75'
-          }`}
+            }`}
           style={{
             backgroundColor: !isGirls ? (isDark ? '#2DD4BF' : '#115E59') : 'transparent',
             color: !isGirls ? (isDark ? '#0B0F14' : '#FFFFFF') : undefined,
@@ -228,11 +222,10 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
           type="button"
           onClick={() => handlePersonaChange('girls')}
           title="نسخة البنات: درجات كوزي روز بودري وميدنايت بيري"
-          className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
-            isGirls
+          className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${isGirls
               ? 'shadow-sm text-white scale-[1.02]'
               : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 opacity-75'
-          }`}
+            }`}
           style={{
             backgroundColor: isGirls ? (isDark ? '#FF6584' : '#C46D82') : 'transparent',
             color: isGirls ? (isDark ? '#0D0811' : '#FFFFFF') : undefined,

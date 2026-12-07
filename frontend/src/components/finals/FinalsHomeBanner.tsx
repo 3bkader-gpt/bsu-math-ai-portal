@@ -53,8 +53,8 @@ export default function FinalsHomeBanner() {
           </a>
           <Link
             href="/finals"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-bold transition-opacity hover:opacity-90"
-            style={{ backgroundColor: 'var(--accent-primary)' }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-opacity hover:opacity-90"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <span>افتح وضع الفاينال</span>
             <ArrowLeft className="w-4 h-4" />

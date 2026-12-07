@@ -137,11 +137,13 @@ export default function RootLayout({
               (function() {
                 try {
                   var persona = localStorage.getItem('bsu_portal_persona') || 'boys';
+                  if (persona !== 'boys' && persona !== 'girls') persona = 'boys';
                   var mode = localStorage.getItem('bsu_portal_mode');
                   if (!mode) {
                     var oldTheme = localStorage.getItem('bsu_math_theme');
                     mode = oldTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
                   }
+                  if (mode !== 'dark' && mode !== 'light') mode = 'light';
                   document.documentElement.setAttribute('data-persona', persona);
                   document.documentElement.setAttribute('data-mode', mode);
                   if (mode === 'dark') {
@@ -150,16 +152,6 @@ export default function RootLayout({
                   } else {
                     document.documentElement.classList.remove('dark');
                     document.documentElement.classList.add('light');
-                  }
-                  var p = {
-                    'boys-light': {'--bg-page':'#F5EFE1','--bg-surface':'#FFFFFF','--bg-surface-elevated':'#FAF5EA','--text-primary':'#162828','--accent-primary':'#184E4E','--border-subtle':'#E3D7C1','--math-formula-color':'#184E4E'},
-                    'boys-dark': {'--bg-page':'#0B0F14','--bg-surface':'#131922','--bg-surface-elevated':'#1C2533','--text-primary':'#F1F5F9','--accent-primary':'#2DD4BF','--border-subtle':'#1E2B3A','--math-formula-color':'#5EEAD4'},
-                    'girls-light': {'--bg-page':'#FAF5F0','--bg-surface':'#FFFFFF','--bg-surface-elevated':'#FFF7F9','--text-primary':'#381D26','--accent-primary':'#C46D82','--border-subtle':'#F4D7DE','--math-formula-color':'#381D26'},
-                    'girls-dark': {'--bg-page':'#0D0811','--bg-surface':'#1A0F1E','--bg-surface-elevated':'#28162F','--text-primary':'#FFF1F5','--accent-primary':'#FF6584','--border-subtle':'rgba(244,114,182,0.18)','--math-formula-color':'#FFE4EC'}
-                  };
-                  var t = p[persona + '-' + mode];
-                  if (t) {
-                    for (var k in t) document.documentElement.style.setProperty(k, t[k]);
                   }
                 } catch (e) {}
               })();
