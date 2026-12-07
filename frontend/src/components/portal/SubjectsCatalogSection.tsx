@@ -54,28 +54,29 @@ export default function SubjectsCatalogSection({
         {/* Semester Switcher Tabs */}
         <div
           style={{
-            backgroundColor: 'var(--bg-surface)',
+            backgroundColor: 'var(--bg-inset)',
             borderColor: 'var(--border-subtle)',
           }}
-          className="inline-flex items-center p-0.5 rounded-xl border self-start sm:self-auto shadow-xs"
+          className="inline-flex items-center p-1 rounded-xl border self-start sm:self-auto"
         >
           <button
             type="button"
             onClick={() => onSemesterChange(1)}
             style={{
-              backgroundColor:
-                selectedSemester === 1
-                  ? isGirls
-                    ? '#F43F5E'
-                    : 'var(--accent-primary)'
-                  : 'transparent',
-              color: selectedSemester === 1 ? '#FFFFFF' : 'var(--text-secondary)',
+              backgroundColor: selectedSemester === 1 ? 'var(--accent)' : 'transparent',
+              color: selectedSemester === 1 ? 'var(--accent-fg)' : 'var(--text-secondary)',
             }}
-            className="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
+            className="shrink-0 whitespace-nowrap px-3 min-h-[34px] rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <span className="shrink-0">الترم الأول</span>
-            <span className="shrink-0 inline-flex items-center justify-center text-xs px-1.5 py-0.5 rounded-full bg-black/20 text-white font-mono">
-              <bdi dir="ltr">{subjects.filter((s) => (s.semester ?? 1) === 1).length}</bdi>
+            <span
+              className="shrink-0 inline-flex items-center justify-center text-[11px] px-1.5 py-0.5 rounded-md font-extrabold tabular-nums"
+              style={{
+                backgroundColor: selectedSemester === 1 ? 'rgba(0, 0, 0, 0.14)' : 'var(--bg-surface)',
+                color: selectedSemester === 1 ? 'var(--accent-fg)' : 'var(--text-muted)',
+              }}
+            >
+              {subjects.filter((s) => (s.semester ?? 1) === 1).length}
             </span>
           </button>
 
@@ -83,19 +84,20 @@ export default function SubjectsCatalogSection({
             type="button"
             onClick={() => onSemesterChange(2)}
             style={{
-              backgroundColor:
-                selectedSemester === 2
-                  ? isGirls
-                    ? '#F43F5E'
-                    : 'var(--accent-primary)'
-                  : 'transparent',
-              color: selectedSemester === 2 ? '#FFFFFF' : 'var(--text-secondary)',
+              backgroundColor: selectedSemester === 2 ? 'var(--accent)' : 'transparent',
+              color: selectedSemester === 2 ? 'var(--accent-fg)' : 'var(--text-secondary)',
             }}
-            className="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
+            className="shrink-0 whitespace-nowrap px-3 min-h-[34px] rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <span className="shrink-0">الترم الثاني</span>
-            <span className="shrink-0 inline-flex items-center justify-center text-xs px-1.5 py-0.5 rounded-full bg-black/20 text-white font-mono">
-              <bdi dir="ltr">{subjects.filter((s) => (s.semester ?? 1) === 2).length}</bdi>
+            <span
+              className="shrink-0 inline-flex items-center justify-center text-[11px] px-1.5 py-0.5 rounded-md font-extrabold tabular-nums"
+              style={{
+                backgroundColor: selectedSemester === 2 ? 'rgba(0, 0, 0, 0.14)' : 'var(--bg-surface)',
+                color: selectedSemester === 2 ? 'var(--accent-fg)' : 'var(--text-muted)',
+              }}
+            >
+              {subjects.filter((s) => (s.semester ?? 1) === 2).length}
             </span>
           </button>
         </div>
@@ -154,7 +156,7 @@ export default function SubjectsCatalogSection({
             <span className="text-xs opacity-80">{filteredSubjects.length} مادة</span>
           </div>
 
-          <div className="flex md:grid md:grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))] overflow-x-auto md:overflow-x-visible overscroll-x-contain snap-x snap-mandatory gap-2.5 pb-2.5 pt-3 md:py-0 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rail-courses-mobile">
+          <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 pt-2">
             {filteredSubjects.map((sub) => {
               const isActive = sub.id === activeSubjectId;
               const baseStyleConfig = SUBJECT_THEME_STYLES[sub.name] || {
@@ -185,26 +187,19 @@ export default function SubjectsCatalogSection({
                   key={sub.id}
                   onClick={() => onSelectSubject(sub.id)}
                   style={{
-                    backgroundColor: isActive ? 'var(--bg-surface-elevated)' : 'var(--bg-surface)',
-                    borderColor: isActive ? activeGlowColor : 'var(--border-subtle)',
-                    boxShadow: isActive
-                      ? isDark
-                        ? `0 0 20px ${activeGlowColor}33, var(--card-shadow-hover)`
-                        : `0 0 16px ${activeGlowColor}22, var(--card-shadow-hover)`
-                      : 'var(--card-shadow)',
+                    backgroundColor: isActive ? 'var(--bg-inset)' : 'var(--bg-surface)',
+                    borderColor: isActive ? 'var(--accent)' : 'var(--border-subtle)',
+                    boxShadow: 'var(--card-shadow)',
                   }}
-                  className={`relative p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-right transition-all flex flex-col justify-between cursor-pointer group min-w-[130px] w-[138px] xs:w-[150px] sm:w-[165px] md:w-auto shrink-0 snap-start ${
-                    isActive ? 'ring-2 ring-cyan-500/40' : 'sm:hover:scale-[1.01]'
-                  }`}
+                  className="relative p-4 rounded-2xl border text-right transition-colors flex flex-col justify-between gap-3 cursor-pointer group min-w-0 hover:border-[var(--border-strong)]"
                 >
                   {isActive && (
-                    <div className="absolute -top-2 right-2.5 z-10">
+                    <div className="absolute -top-2.5 right-3 z-10">
                       <span
-                        className="text-xs font-bold px-2 py-0.5 rounded-full border shadow-sm flex items-center gap-1 tracking-wide"
+                        className="text-[10px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1"
                         style={{
-                          backgroundColor: isDark ? (isGirls ? '#28162F' : '#0B132B') : isGirls ? '#FFF0F3' : '#EFF6FF',
-                          borderColor: activeGlowColor,
-                          color: activeGlowColor,
+                          backgroundColor: 'var(--accent)',
+                          color: 'var(--accent-fg)',
                         }}
                       >
                         {isGirls ? '🎀 المختارة' : 'المقرر النشط'}

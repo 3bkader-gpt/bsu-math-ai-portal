@@ -161,110 +161,31 @@ export default function ActiveSubjectLecturesSection({
 
       {/* Study & Synthesis Tools Ribbon */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:flex-wrap scrollbar-none mb-6">
-        <button
-          type="button"
-          onClick={onOpenExamBuilder}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer shrink-0"
-          style={{
-            backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : 'rgba(239, 246, 255, 0.95)',
-            borderColor: isDark ? 'rgba(59, 130, 246, 0.4)' : 'rgba(191, 219, 254, 0.8)',
-            color: isDark ? '#93C5FD' : '#1D4ED8',
-          }}
-          title="توليف امتحان مخصص ومحاكاة ميدترم بنطاق محاضرات مرن"
-        >
-          <span>⚡</span>
-          <span>محاكي الامتحانات</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenFormulaSheet}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer shrink-0"
-          style={{
-            backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : 'rgba(236, 253, 245, 0.95)',
-            borderColor: isDark ? 'rgba(16, 185, 129, 0.4)' : 'rgba(167, 243, 208, 0.8)',
-            color: isDark ? '#6EE7B7' : '#047857',
-          }}
-          title="استعراض بنك القوانين والنظريات وتصديرها كـ PDF للطباعة الورقية"
-        >
-          <span>📐</span>
-          <span>كشكول القوانين</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenHurdles}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer shrink-0"
-          style={{
-            backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : 'rgba(254, 242, 242, 0.95)',
-            borderColor: isDark ? 'rgba(239, 68, 68, 0.4)' : 'rgba(252, 165, 165, 0.8)',
-            color: isDark ? '#FCA5A5' : '#B91C1C',
-          }}
-          title="استعراض أصعب أسئلة كويزات الدفعة مع الإجابات النموذجية والشرح"
-        >
-          <span>🎯</span>
-          <span>أصعب الفخاخ</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenRecoveryPlanner}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer shrink-0"
-          style={{
-            backgroundColor: isDark ? 'rgba(168, 85, 247, 0.15)' : 'rgba(250, 245, 255, 0.95)',
-            borderColor: isDark ? 'rgba(168, 85, 247, 0.4)' : 'rgba(233, 213, 255, 0.8)',
-            color: isDark ? '#D8B4FE' : '#7E22CE',
-          }}
-          title="توليف خطة إنقاذ وسد التراكمات اليومية وحصد نقاط XP"
-        >
-          <span>📅</span>
-          <span>خطة الإنقاذ</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenFocusAmbience}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer shrink-0"
-          style={{
-            backgroundColor: isDark ? 'rgba(234, 179, 8, 0.15)' : 'rgba(254, 252, 232, 0.95)',
-            borderColor: isDark ? 'rgba(234, 179, 8, 0.4)' : 'rgba(254, 240, 138, 0.8)',
-            color: isDark ? '#FDE047' : '#A16207',
-          }}
-          title="بيئة صوتية طبيعية ومؤقت بومودورو للتركيز وحصد XP"
-        >
-          <span>🧘</span>
-          <span>ركن التركيز</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenMathScratchpad}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer shrink-0"
-          style={{
-            backgroundColor: isDark ? 'rgba(6, 182, 212, 0.15)' : 'rgba(236, 254, 255, 0.95)',
-            borderColor: isDark ? 'rgba(6, 182, 212, 0.4)' : 'rgba(165, 243, 252, 0.8)',
-            color: isDark ? '#67E8F9' : '#0E7490',
-          }}
-          title="مسودة بيضاء تفاعلية وحاسبة علمية لحل المعادلات والمسائل"
-        >
-          <span>✏️</span>
-          <span>مسودة الرياضيات</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenStudentBinder}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer shrink-0"
-          style={{
-            backgroundColor: isDark ? 'rgba(249, 115, 22, 0.15)' : 'rgba(255, 247, 237, 0.95)',
-            borderColor: isDark ? 'rgba(249, 115, 22, 0.4)' : 'rgba(254, 215, 170, 0.8)',
-            color: isDark ? '#FDBA74' : '#C2410C',
-          }}
-          title="كشكول ملاحظاتي الشخصية وقوانيني وقوالب المذاكرة"
-        >
-          <span>📌</span>
-          <span>كشكول ملاحظاتي</span>
-        </button>
+        {[
+          { onClick: onOpenExamBuilder, emoji: '⚡', label: 'محاكي الامتحانات', title: 'توليف امتحان مخصص ومحاكاة ميدترم بنطاق محاضرات مرن' },
+          { onClick: onOpenFormulaSheet, emoji: '📐', label: 'كشكول القوانين', title: 'استعراض بنك القوانين والنظريات وتصديرها كـ PDF للطباعة الورقية' },
+          { onClick: onOpenHurdles, emoji: '🎯', label: 'أصعب الفخاخ', title: 'استعراض أصعب أسئلة كويزات الدفعة مع الإجابات النموذجية والشرح' },
+          { onClick: onOpenRecoveryPlanner, emoji: '📅', label: 'خطة الإنقاذ', title: 'توليف خطة إنقاذ وسد التراكمات اليومية وحصد نقاط XP' },
+          { onClick: onOpenFocusAmbience, emoji: '🧘', label: 'ركن التركيز', title: 'بيئة صوتية طبيعية ومؤقت بومودورو للتركيز وحصد XP' },
+          { onClick: onOpenMathScratchpad, emoji: '✏️', label: 'مسودة الرياضيات', title: 'مسودة بيضاء تفاعلية وحاسبة علمية لحل المعادلات والمسائل' },
+          { onClick: onOpenStudentBinder, emoji: '📌', label: 'كشكول ملاحظاتي', title: 'كشكول ملاحظاتي الشخصية وقوانيني وقوالب المذاكرة' },
+        ].map((tool) => (
+          <button
+            key={tool.label}
+            type="button"
+            onClick={tool.onClick}
+            className="inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-xl border text-xs sm:text-sm font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
+            style={{
+              backgroundColor: 'var(--bg-inset)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-primary)',
+            }}
+            title={tool.title}
+          >
+            <span>{tool.emoji}</span>
+            <span>{tool.label}</span>
+          </button>
+        ))}
       </div>
 
       {/* Doctor / Professor Tracks Switcher */}
@@ -561,18 +482,12 @@ export default function ActiveSubjectLecturesSection({
                       if (!isReady) e.preventDefault();
                     }}
                     style={{
-                      backgroundColor: isReady ? 'var(--accent-primary)' : 'var(--bg-surface)',
-                      color: isReady
-                        ? isGirls && isDark
-                          ? '#0D0811'
-                          : !isGirls && isDark
-                          ? '#0B0F14'
-                          : '#ffffff'
-                        : 'var(--text-muted)',
-                      borderColor: 'var(--border-subtle)',
+                      backgroundColor: isReady ? 'var(--accent)' : 'var(--bg-inset)',
+                      color: isReady ? 'var(--accent-fg)' : 'var(--text-muted)',
+                      borderColor: isReady ? 'var(--accent)' : 'var(--border-subtle)',
                     }}
-                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 border shadow-sm ${
-                      isReady ? 'hover:opacity-95 cursor-pointer shadow-cyan-500/20' : 'opacity-70 cursor-not-allowed'
+                    className={`px-4 min-h-[38px] rounded-xl text-xs sm:text-sm font-bold transition-opacity flex items-center gap-1.5 border ${
+                      isReady ? 'hover:opacity-90 cursor-pointer' : 'opacity-70 cursor-not-allowed'
                     }`}
                   >
                     {isReady ? <Play className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}

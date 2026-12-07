@@ -136,13 +136,7 @@ export function MobileNavDrawer({
       root.classList.add('light');
     }
 
-    const themeKey = `${safePersona}-${m}` as keyof typeof THEME_PALETTES;
-    const palette = THEME_PALETTES[themeKey];
-    if (palette) {
-      Object.entries(palette).forEach(([k, v]) => {
-        root.style.setProperty(k, v);
-      });
-    }
+    root.removeAttribute('style');
 
     try {
       localStorage.setItem('bsu_portal_persona', safePersona);
@@ -194,7 +188,7 @@ export function MobileNavDrawer({
       <div 
         className="relative w-full max-w-xs sm:max-w-sm h-full shadow-2xl border-r flex flex-col z-10 transition-transform animate-in slide-in-from-right duration-250 ease-out"
         style={{
-          backgroundColor: isDark ? 'rgba(15, 23, 42, 0.98)' : 'rgba(255, 255, 255, 0.98)',
+          backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-subtle)',
           color: 'var(--text-primary)',
         }}

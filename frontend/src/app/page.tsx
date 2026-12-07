@@ -161,17 +161,16 @@ export default function Home() {
   return (
     <div
       style={{
-        backgroundColor: 'transparent',
+        backgroundColor: 'var(--bg-canvas)',
         color: 'var(--text-primary)',
       }}
       className="min-h-screen flex flex-col transition-colors duration-200"
     >
-      {/* Top Academic Header (Auto-hides on scroll-down, reveals on scroll-up to maximize screen real estate) */}
+      {/* Top Academic Header (Auto-hides on scroll-down, reveals on scroll-up) */}
       <header
         style={{
           backgroundColor: 'var(--bg-surface-translucent)',
           borderColor: 'var(--border-subtle)',
-          boxShadow: isHeaderVisible ? 'var(--card-shadow)' : 'none',
         }}
         className={`sticky top-0 z-40 border-b backdrop-blur-md transition-all duration-300 ease-in-out ${
           isHeaderVisible
@@ -179,67 +178,32 @@ export default function Home() {
             : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 min-h-[3.5rem] sm:min-h-[4rem] py-1.5 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <div
               style={{
-                backgroundColor: isGirls
-                  ? isDark
-                    ? 'rgba(255, 101, 132, 0.2)'
-                    : '#FFE4EC'
-                  : isDark
-                  ? 'rgba(45, 212, 191, 0.15)'
-                  : '#E6F4F1',
-                borderColor: isGirls
-                  ? isDark
-                    ? 'rgba(255, 101, 132, 0.4)'
-                    : '#F2CBD5'
-                  : isDark
-                  ? 'rgba(45, 212, 191, 0.35)'
-                  : '#B2DFDB',
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--accent)',
               }}
-              className="w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shadow-xs shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0"
             >
               {isGirls ? (
                 <span className="text-lg sm:text-xl">🎀</span>
               ) : (
-                <GraduationCap className="w-4.5 h-4.5 sm:w-5.5 sm:h-5.5" style={{ color: 'var(--accent-primary)' }} />
+                <GraduationCap className="w-5 h-5" />
               )}
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <h1 className="font-extrabold text-xs xs:text-sm sm:text-base tracking-tight truncate" style={{ color: 'var(--text-primary)' }}>
+            <div className="shrink-0">
+              <div className="flex items-center gap-2">
+                <h1 className="font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
                   {isGirls ? 'منصة المنهج 🎀' : 'منصة المنهج'}
                 </h1>
-                <span
-                  style={{
-                    backgroundColor: isGirls
-                      ? isDark
-                        ? 'rgba(255, 101, 132, 0.15)'
-                        : '#FFF0F3'
-                      : isDark
-                      ? 'rgba(45, 212, 191, 0.15)'
-                      : '#E6F4F1',
-                    borderColor: isGirls
-                      ? isDark
-                        ? 'rgba(255, 101, 132, 0.35)'
-                        : '#F4D7DE'
-                      : isDark
-                      ? 'rgba(45, 212, 191, 0.35)'
-                      : '#B2DFDB',
-                    color: isGirls ? (isDark ? '#FFA0B5' : '#C46D82') : isDark ? '#2DD4BF' : '#184E4E',
-                  }}
-                  className="hidden lg:inline-block px-2.5 py-0.5 text-xs font-bold rounded-full border shrink-0"
-                >
-                  {isGirls ? 'نسخة البنات 🌸' : 'نسخة الشباب'}
-                </span>
               </div>
-              <p className="text-xs sm:text-sm font-medium mt-0.5 leading-snug truncate" style={{ color: 'var(--text-muted)' }}>
-                <span className="sm:hidden">تربية بني سويف • تانية رياضيات</span>
+              <p className="text-xs font-medium leading-snug whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
+                <span className="sm:hidden">تربية بني سويف · رياضيات</span>
                 <span className="hidden sm:inline">
-                  {isGirls
-                    ? 'كلية التربية • الفرقة الثانية • شعبة رياضيات 🌸'
-                    : 'كلية التربية • الفرقة الثانية • شعبة رياضيات'}
+                  كلية التربية · الفرقة الثانية · رياضيات
                 </span>
               </p>
             </div>
@@ -253,11 +217,11 @@ export default function Home() {
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl border text-xs font-bold hover:scale-102 active:scale-98 transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer whitespace-nowrap shrink-0"
               title="كراسة الأخطاء الذكية وتكرار لايتنر"
             >
               <span>🧠</span>
-              <span className="hidden sm:inline">كراسة الأخطاء</span>
+              <span className="hidden xl:inline">كراسة الأخطاء</span>
             </button>
             <button
               onClick={() => setIsMicroSessionOpen(true)}
@@ -266,7 +230,7 @@ export default function Home() {
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
-              className="hidden lg:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-xs font-bold hover:scale-102 active:scale-98 transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden xl:inline-flex items-center gap-1 px-2.5 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer whitespace-nowrap shrink-0"
               title="جلسة الـ 5 دقائق السريعة"
             >
               <span>⏱️ 5 دقائق</span>
@@ -278,7 +242,7 @@ export default function Home() {
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
-              className="hidden lg:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-xs font-bold hover:scale-102 active:scale-98 transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden xl:inline-flex items-center gap-1 px-2.5 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer whitespace-nowrap shrink-0"
               title="أنهيت مذاكرتي لليوم"
             >
               <span>☕ استريح</span>
@@ -289,16 +253,16 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setIsWelcomeModalOpen(true)}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-extrabold hover:scale-105 active:scale-95 transition-all shadow-2xs cursor-pointer select-none"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-xl border text-xs font-extrabold transition-colors hover:border-[var(--border-strong)] cursor-pointer select-none"
                 style={{
-                  backgroundColor: 'var(--bg-surface-elevated)',
-                  borderColor: isGirls ? 'rgba(244, 63, 94, 0.35)' : 'var(--border-interactive)',
-                  color: isGirls ? '#F43F5E' : 'var(--accent-primary)',
+                  backgroundColor: 'var(--bg-inset)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--accent)',
                 }}
                 title="تعديل اسمك وهويتك في المنصة"
               >
                 <span>{isGirls ? '👩‍🎓' : '👨‍🎓'}</span>
-                <span className="truncate max-w-[120px]">{studentName}</span>
+                <span className="truncate max-w-[100px]">{studentName}</span>
               </button>
             )}
             <div className="hidden md:inline-flex">
@@ -309,13 +273,13 @@ export default function Home() {
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
+                color: 'var(--accent)',
               }}
-              className="lg:hidden p-1.5 rounded-lg border flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer shrink-0"
-              title="القائمة والإعدادات"
-              aria-label="القائمة والإعدادات"
+              className="xl:hidden w-9 h-9 rounded-xl border flex items-center justify-center transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
+              title="القائمة وأدوات المذاكرة"
+              aria-label="القائمة وأدوات المذاكرة"
             >
-              <Menu className="w-4.5 h-4.5" style={{ color: 'var(--accent-primary)' }} />
+              <Menu className="w-4.5 h-4.5" />
             </button>
           </div>
         </div>
@@ -324,11 +288,11 @@ export default function Home() {
       {/* Hero Showcase Section */}
       <section
         style={{ borderColor: 'var(--border-subtle)' }}
-        className="relative overflow-hidden pt-4 pb-6 sm:pt-8 sm:pb-10 px-4 sm:px-6 lg:px-8 border-b"
+        className="relative overflow-hidden pt-5 pb-6 sm:pt-8 sm:pb-9 px-3.5 sm:px-6 border-b"
       >
-        <div className="max-w-4xl mx-auto text-center relative z-10 space-y-3 sm:space-y-4">
+        <div className="max-w-3xl mx-auto text-center relative z-10 space-y-3">
           <h2
-            className="fluid-h1 font-black tracking-tight leading-snug max-w-4xl mx-auto"
+            className="fluid-h1 font-extrabold tracking-tight leading-snug"
             style={{ color: 'var(--text-primary)' }}
           >
             {isGirls ? content.personas.girls.heroTitle : content.personas.boys.heroTitle}
@@ -341,7 +305,7 @@ export default function Home() {
             {isGirls ? content.personas.girls.heroSubtitle : content.personas.boys.heroSubtitle}
           </p>
 
-          <div className="max-w-md mx-auto relative pt-1 sm:pt-2">
+          <div className="max-w-md mx-auto relative pt-1">
             <input
               type="text"
               value={searchQuery}
@@ -349,12 +313,12 @@ export default function Home() {
               placeholder={isGirls ? content.personas.girls.searchPlaceholder : content.personas.boys.searchPlaceholder}
               style={{
                 backgroundColor: 'var(--bg-surface)',
-                borderColor: isGirls ? (isDark ? 'rgba(255, 101, 132, 0.35)' : '#F2CBD5') : 'var(--border-prominent)',
+                borderColor: 'var(--border-strong)',
                 color: 'var(--text-primary)',
               }}
-              className="w-full pr-10 pl-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-teal-500/40 transition-all placeholder:text-slate-400"
+              className="w-full pr-10 pl-4 min-h-[44px] rounded-xl border text-xs sm:text-sm focus:outline-none transition-colors"
             />
-            <Search className="w-4 h-4 absolute right-3.5 top-[15px] sm:top-[18px] pointer-events-none" style={{ color: 'var(--text-muted)' }} />
+            <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 mt-0.5 pointer-events-none" style={{ color: 'var(--text-muted)' }} />
           </div>
         </div>
       </section>
@@ -406,7 +370,7 @@ export default function Home() {
         }}
         className="mt-16 border-t py-8 px-4 text-center transition-colors"
       >
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: 'var(--text-muted)' }}>
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: 'var(--text-muted)' }}>
           <div>
             <p className="font-semibold" style={{ color: 'var(--text-secondary)' }}>{content.footer.copyright}</p>
             <p className="mt-0.5">{content.footer.description}</p>
@@ -422,9 +386,9 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all opacity-60 hover:opacity-100 hover:border-blue-400"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-colors opacity-75 hover:opacity-100 hover:border-[var(--border-strong)]"
               style={{
-                backgroundColor: 'var(--bg-surface-elevated)',
+                backgroundColor: 'var(--bg-inset)',
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-muted)',
               }}

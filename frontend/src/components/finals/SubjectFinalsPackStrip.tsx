@@ -8,6 +8,8 @@ import {
   getCairoDateISO,
   getFinalsSubjectById,
 } from '@/data/finals-plan';
+import { formatArabicDateFull } from '@/lib/finalsFormatters';
+import { trackFinalsActivity } from '@/lib/finalsTelemetry';
 
 interface SubjectFinalsPackStripProps {
   subjectId?: number;
@@ -23,36 +25,43 @@ export default function SubjectFinalsPackStrip({ subjectId }: SubjectFinalsPackS
   if (!finalsSubject) return null;
 
   const days = daysUntil(finalsSubject.examDate, todayISO);
+  const isUrgent = days >= 0 && days <= 3;
 
   return (
     <div
       dir="rtl"
-      className="mb-5 p-3.5 sm:p-4 rounded-xl border space-y-2.5"
+      className="mb-5 p-3.5 sm:p-4 rounded-2xl border space-y-3"
       style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
+        backgroundColor: 'var(--bg-inset)',
         borderColor: 'var(--border-subtle)',
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+        <div
+          className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-extrabold"
+          style={{ color: 'var(--text-primary)' }}
+        >
           <span>ملفات الفاينال لهذه المادة</span>
           <span
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border"
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold border tabular-nums"
             style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-secondary)',
+              backgroundColor: isUrgent ? 'var(--status-urgent-bg)' : 'var(--bg-surface)',
+              borderColor: isUrgent ? 'var(--status-urgent)' : 'var(--border-subtle)',
+              color: isUrgent ? 'var(--status-urgent)' : 'var(--text-secondary)',
             }}
           >
-            <Calendar className="w-3 h-3" />
-            {finalsSubject.examDate} • {days > 0 ? `باقي ${days} يوم` : days === 0 ? 'اليوم' : 'انتهى'}
+            <Calendar className="w-3 h-3 shrink-0" />
+            <span>
+              {formatArabicDateFull(finalsSubject.examDate)} ·{' '}
+              {days > 0 ? `باقي ${days} يوم` : days === 0 ? 'اليوم' : 'انتهى'}
+            </span>
           </span>
         </div>
 
         <Link
           href={`/finals/subject?id=${finalsSubject.subjectId}`}
-          className="inline-flex items-center gap-1 text-xs font-semibold hover:underline"
-          style={{ color: 'var(--accent-primary)' }}
+          className="inline-flex items-center gap-1 text-xs font-bold hover:underline"
+          style={{ color: 'var(--accent)' }}
         >
           <span>خطة الفيديوهات والتأسيس</span>
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -60,7 +69,7 @@ export default function SubjectFinalsPackStrip({ subjectId }: SubjectFinalsPackS
       </div>
 
       {finalsSubject.isExternalPlatform && finalsSubject.externalPlatformNote ? (
-        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
           {finalsSubject.externalPlatformNote}
         </p>
       ) : (
@@ -71,14 +80,22 @@ export default function SubjectFinalsPackStrip({ subjectId }: SubjectFinalsPackS
               href={fl.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium hover:opacity-80 transition-opacity"
+              onClick={() =>
+                trackFinalsActivity('finals_pdf_open', {
+                  subjectId: finalsSubject.subjectId,
+                  fileKey: fl.key,
+                  category: fl.category,
+                  source: 'home_subject_pack_strip',
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)]"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
             >
-              <Download className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} />
+              <Download className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
               <span className="truncate max-w-[240px]">{fl.title}</span>
             </a>
           ))}
