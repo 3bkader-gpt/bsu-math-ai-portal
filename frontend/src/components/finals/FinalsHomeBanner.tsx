@@ -47,7 +47,10 @@ export default function FinalsHomeBanner() {
       />
 
       <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-2 min-w-0 flex-1">
+        <Link
+          href={`/finals/subject?id=${todayBlock.subjectId}&mode=${todayBlock.modeHint}`}
+          className="group block space-y-2 min-w-0 flex-1"
+        >
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold"
@@ -66,7 +69,7 @@ export default function FinalsHomeBanner() {
 
           <div className="space-y-1">
             <h2
-              className="text-base sm:text-xl font-extrabold leading-snug"
+              className="text-base sm:text-xl font-extrabold leading-snug group-hover:underline"
               style={{ color: 'var(--text-primary)' }}
             >
               مهمتك النهارده: {todayBlock.title}
@@ -106,7 +109,7 @@ export default function FinalsHomeBanner() {
               )}
             </div>
           )}
-        </div>
+        </Link>
 
         <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-2.5 shrink-0">
           <Link
