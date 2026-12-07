@@ -11,6 +11,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import { StudentGamificationPill } from '@/components/gamification/StudentGamificationPill';
 import NotificationBell from '@/components/NotificationBell';
 import content from '@/data/content.json';
+import { getFinalsSubjectById } from '@/data/finals-plan';
 import {
   ArrowRight,
   BookOpen,
@@ -667,17 +668,16 @@ function LectureContent() {
   return (
     <div
       style={{
-        backgroundColor: 'transparent',
+        backgroundColor: 'var(--bg-canvas)',
         color: 'var(--text-primary)',
       }}
       className="min-h-screen flex flex-col transition-colors duration-200"
     >
-      {/* Top Academic Navigation Bar (Auto-hides on scroll-down, reveals on scroll-up to maximize screen real estate) */}
+      {/* Top Academic Navigation Bar (Auto-hides on scroll-down, reveals on scroll-up) */}
       <header
         style={{
           backgroundColor: 'var(--bg-surface-translucent)',
           borderColor: 'var(--border-subtle)',
-          boxShadow: isHeaderVisible ? 'var(--card-shadow)' : 'none',
         }}
         className={`sticky top-0 z-40 border-b backdrop-blur-md transition-all duration-300 ease-in-out ${
           isHeaderVisible
@@ -685,19 +685,19 @@ function LectureContent() {
             : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 min-h-[3.25rem] sm:min-h-[3.75rem] py-1.5 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
           
           {/* Back to Courses Link */}
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold transition-all shadow-xs hover:scale-[1.02] active:scale-[0.98] group shrink-0"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] rounded-xl border text-xs sm:text-sm font-bold transition-colors hover:border-[var(--border-strong)] group shrink-0"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-primary)',
             }}
           >
-            <ArrowRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 group-hover:-translate-x-0.5 transition-transform shrink-0" />
+            <ArrowRight className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform shrink-0" style={{ color: 'var(--accent)' }} />
             <span className="hidden sm:inline">رجوع للمقررات</span>
             <span className="sm:hidden">رجوع</span>
           </Link>
@@ -775,38 +775,42 @@ function LectureContent() {
         <section
           style={{
             backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
+            borderColor: 'var(--border-strong)',
             boxShadow: 'var(--card-shadow)',
           }}
-          className="p-3.5 sm:p-7 rounded-2xl border flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 transition-all"
+          className="relative overflow-hidden p-4 sm:p-6 rounded-2xl border flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors"
         >
-          <div className="flex items-start sm:items-center gap-3 sm:gap-5 min-w-0 flex-1">
+          <div
+            className="absolute top-0 inset-x-0 h-[3px]"
+            style={{ backgroundColor: 'var(--accent)' }}
+          />
+          <div className="flex items-start sm:items-center gap-3.5 sm:gap-5 min-w-0 flex-1">
             {/* Big Lecture Number */}
             <div
               style={{
-                backgroundColor: 'var(--accent-primary)',
-                color: isGirls && isDark ? '#0D0811' : (!isGirls && isDark ? '#0B0F14' : '#ffffff'),
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-fg)',
               }}
-              className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-base sm:text-2xl shadow-xs shrink-0"
+              className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl flex items-center justify-center font-extrabold text-base sm:text-2xl tabular-nums shrink-0"
             >
               {isGirls ? `🌸 ${lectureBundle.lecture_num}` : lectureBundle.lecture_num}
             </div>
 
             <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center gap-1.5 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span
                   className="text-xs font-bold"
-                  style={{ color: 'var(--accent-primary)' }}
+                  style={{ color: 'var(--accent)' }}
                 >
                   {subjectName || 'المقرر الدراسي'}
                 </span>
-                <span style={{ color: 'var(--text-muted)' }}>•</span>
-                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <span style={{ color: 'var(--text-muted)' }}>·</span>
+                <span className="text-xs font-bold" style={{ color: 'var(--status-done)' }}>
                   {isGirls ? 'جاهزة ومية مية 🎀' : 'المحاضرة متاحة'}
                 </span>
                 {lectureBundle.doctor && (
                   <>
-                    <span className="hidden sm:inline" style={{ color: 'var(--text-muted)' }}>•</span>
+                    <span className="sm:hidden" style={{ color: 'var(--text-muted)' }}>·</span>
                     <span className="text-xs font-bold sm:hidden" style={{ color: 'var(--text-muted)' }}>
                       {lectureBundle.doctor}
                     </span>
@@ -815,7 +819,7 @@ function LectureContent() {
               </div>
 
               <h1
-                className="text-base sm:text-2xl font-black leading-snug sm:leading-tight break-words"
+                className="text-base sm:text-2xl font-extrabold leading-snug break-words"
                 style={{ color: 'var(--text-primary)' }}
               >
                 {lectureBundle.title}
@@ -828,6 +832,21 @@ function LectureContent() {
               </p>
             </div>
           </div>
+
+          {lectureBundle.subject_id && getFinalsSubjectById(Number(lectureBundle.subject_id)) && (
+            <Link
+              href={`/finals/subject?id=${lectureBundle.subject_id}&mode=full`}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[40px] rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition-colors hover:border-[var(--border-strong)]"
+              style={{
+                backgroundColor: 'var(--bg-inset)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--accent)',
+              }}
+            >
+              <span>وضع الفاينال للمادة</span>
+              <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+            </Link>
+          )}
         </section>
 
         {/* Original Materials Bar (الكشكول بخط اليد ومن الكتاب) */}
@@ -914,26 +933,24 @@ function LectureContent() {
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
                             style={{
-                              backgroundColor: isDark
-                                ? (isBook ? 'rgba(59, 130, 246, 0.25)' : 'rgba(245, 158, 11, 0.25)')
-                                : (isBook ? 'rgba(59, 130, 246, 0.15)' : 'rgba(245, 158, 11, 0.15)'),
-                              color: isDark
-                                ? (isBook ? '#93C5FD' : '#FCD34D')
-                                : (isBook ? '#1E40AF' : '#92400E'),
-                              borderColor: isDark
-                                ? (isBook ? 'rgba(59, 130, 246, 0.4)' : 'rgba(245, 158, 11, 0.4)')
-                                : (isBook ? '#93C5FD' : '#FCD34D'),
+                              backgroundColor: isBook ? 'var(--accent-soft)' : 'var(--status-warn-bg)',
+                              color: isBook ? 'var(--accent)' : 'var(--status-warn)',
+                              borderColor: isBook ? 'var(--accent)' : 'var(--status-warn)',
                             }}
-                            className="text-xs font-black px-2 py-0.5 rounded-md border"
+                            className="text-xs font-extrabold px-2 py-0.5 rounded-md border"
                           >
                             {info.badgeText}
                           </span>
                           {info.formattedSize && (
                             <span
-                              style={{ color: 'var(--text-muted)' }}
-                              className="inline-flex items-center text-xs font-mono font-bold px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/5 border border-[var(--border-subtle)] shrink-0"
+                              style={{
+                                color: 'var(--text-secondary)',
+                                backgroundColor: 'var(--bg-inset)',
+                                borderColor: 'var(--border-subtle)',
+                              }}
+                              className="inline-flex items-center text-xs font-bold tabular-nums px-2 py-0.5 rounded-md border shrink-0"
                             >
-                              <bdi dir="ltr">{info.formattedSize}</bdi>
+                              {info.formattedSize}
                             </span>
                           )}
                         </div>
@@ -995,183 +1012,54 @@ function LectureContent() {
           </div>
         )}
 
-        {/* Ergonomic & Spacious Navigation Dock */}
+        {/* Unified Recessed Navigation Dock */}
         <nav
           style={{
-            backgroundColor: 'var(--bg-surface)',
+            backgroundColor: 'var(--bg-inset)',
             borderColor: 'var(--border-subtle)',
-            boxShadow: 'var(--card-shadow)',
           }}
-          className="relative rounded-2xl border p-1 sm:p-1.5 transition-all overflow-hidden"
+          className="relative rounded-2xl border p-1.5 transition-colors overflow-hidden"
           aria-label="أقسام المحاضرة"
         >
-          <div
-            className="flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto overscroll-x-contain py-1 px-2.5 sm:px-3 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center"
-            style={{
-              maskImage: 'linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent)',
-            }}
-          >
-            {/* TAB 1: AUDIO RECORD */}
-            <button
-              ref={activeTab === 'audio' ? activeTabRef : null}
-              type="button"
-              onClick={() => setActiveTab('audio')}
-              className={`shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all duration-150 cursor-pointer select-none ${
-                activeTab === 'audio'
-                  ? isGirls
-                    ? 'bg-pink-500/15 text-pink-600 dark:text-pink-300 border border-pink-500/30 font-black shadow-xs'
-                    : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 font-black shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 border border-transparent'
-              }`}
-            >
-              {!isGirls && <Headphones className={`w-4 h-4 shrink-0 ${activeTab === 'audio' ? 'text-cyan-500' : 'opacity-70'}`} />}
-              <span className="shrink-0">{isGirls ? content.personas.girls.tabs.audio : content.personas.boys.tabs.audio}</span>
-            </button>
-
-            {/* TAB 2: VIDEO */}
-            <button
-              ref={activeTab === 'video' ? activeTabRef : null}
-              type="button"
-              onClick={() => setActiveTab('video')}
-              className={`shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all duration-150 cursor-pointer select-none ${
-                activeTab === 'video'
-                  ? isGirls
-                    ? 'bg-pink-500/15 text-pink-600 dark:text-pink-300 border border-pink-500/30 font-black shadow-xs'
-                    : 'bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 font-black shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 border border-transparent'
-              }`}
-            >
-              {!isGirls && <Video className={`w-4 h-4 shrink-0 ${activeTab === 'video' ? 'text-purple-500' : 'opacity-70'}`} />}
-              <span className="shrink-0">{isGirls ? content.personas.girls.tabs.video : content.personas.boys.tabs.video}</span>
-            </button>
-
-            {/* TAB 3: QUIZ */}
-            <button
-              ref={activeTab === 'quiz' ? activeTabRef : null}
-              type="button"
-              onClick={() => setActiveTab('quiz')}
-              className={`shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all duration-150 cursor-pointer select-none ${
-                activeTab === 'quiz'
-                  ? isGirls
-                    ? 'bg-pink-500/15 text-pink-600 dark:text-pink-300 border border-pink-500/30 font-black shadow-xs'
-                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-black shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 border border-transparent'
-              }`}
-            >
-              {!isGirls && <HelpCircle className={`w-4 h-4 shrink-0 ${activeTab === 'quiz' ? 'text-amber-500' : 'opacity-70'}`} />}
-              <span className="shrink-0">{isGirls ? content.personas.girls.tabs.quiz : content.personas.boys.tabs.quiz}</span>
-              {quizQuestions.length > 0 && (
-                <span
-                  className="inline-flex items-center justify-center text-xs font-bold px-2 py-0.5 rounded-full font-mono shrink-0 shadow-2xs"
+          <div className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain py-0.5 px-1 pe-4 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
+            {[
+              { id: 'audio' as const, label: isGirls ? content.personas.girls.tabs.audio : content.personas.boys.tabs.audio, icon: Headphones, count: null },
+              { id: 'video' as const, label: isGirls ? content.personas.girls.tabs.video : content.personas.boys.tabs.video, icon: Video, count: null },
+              { id: 'quiz' as const, label: isGirls ? content.personas.girls.tabs.quiz : content.personas.boys.tabs.quiz, icon: HelpCircle, count: quizQuestions.length > 0 ? quizQuestions.length : null },
+              { id: 'guide' as const, label: isGirls ? content.personas.girls.tabs.guide : content.personas.boys.tabs.guide, icon: FileText, count: null },
+              { id: 'flashcards' as const, label: isGirls ? content.personas.girls.tabs.flashcards : content.personas.boys.tabs.flashcards, icon: Layers, count: flashcards.length > 0 ? flashcards.length : null },
+              ...(mindMapData ? [{ id: 'mindmap' as const, label: isGirls ? content.personas.girls.tabs.mindmap : content.personas.boys.tabs.mindmap, icon: Brain, count: countMindMapNodes(mindMapData) }] : []),
+            ].map((item) => {
+              const isActive = activeTab === item.id;
+              const IconComp = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  ref={isActive ? activeTabRef : null}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className="shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 min-h-[40px] rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none"
                   style={{
-                    backgroundColor: activeTab === 'quiz'
-                      ? (isGirls ? 'rgba(236, 72, 153, 0.25)' : 'rgba(245, 158, 11, 0.25)')
-                      : 'var(--bg-surface-elevated)',
-                    color: activeTab === 'quiz'
-                      ? (isGirls ? '#ec4899' : '#d97706')
-                      : 'var(--text-muted)',
-                    border: '1px solid',
-                    borderColor: activeTab === 'quiz'
-                      ? (isGirls ? 'rgba(236, 72, 153, 0.35)' : 'rgba(245, 158, 11, 0.35)')
-                      : 'var(--border-subtle)',
+                    backgroundColor: isActive ? 'var(--accent)' : 'transparent',
+                    color: isActive ? 'var(--accent-fg)' : 'var(--text-secondary)',
                   }}
                 >
-                  <bdi dir="ltr">{quizQuestions.length}</bdi>
-                </span>
-              )}
-            </button>
-
-            {/* TAB 4: STUDY GUIDE */}
-            <button
-              ref={activeTab === 'guide' ? activeTabRef : null}
-              type="button"
-              onClick={() => setActiveTab('guide')}
-              className={`shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all duration-150 cursor-pointer select-none ${
-                activeTab === 'guide'
-                  ? isGirls
-                    ? 'bg-pink-500/15 text-pink-600 dark:text-pink-300 border border-pink-500/30 font-black shadow-xs'
-                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-black shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 border border-transparent'
-              }`}
-            >
-              {!isGirls && <FileText className={`w-4 h-4 shrink-0 ${activeTab === 'guide' ? 'text-emerald-500' : 'opacity-70'}`} />}
-              <span className="shrink-0">{isGirls ? content.personas.girls.tabs.guide : content.personas.boys.tabs.guide}</span>
-            </button>
-
-            {/* TAB 5: FLASHCARDS */}
-            <button
-              ref={activeTab === 'flashcards' ? activeTabRef : null}
-              type="button"
-              onClick={() => setActiveTab('flashcards')}
-              className={`shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all duration-150 cursor-pointer select-none ${
-                activeTab === 'flashcards'
-                  ? isGirls
-                    ? 'bg-pink-500/15 text-pink-600 dark:text-pink-300 border border-pink-500/30 font-black shadow-xs'
-                    : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 font-black shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 border border-transparent'
-              }`}
-            >
-              {!isGirls && <Layers className={`w-4 h-4 shrink-0 ${activeTab === 'flashcards' ? 'text-indigo-500' : 'opacity-70'}`} />}
-              <span className="shrink-0">{isGirls ? content.personas.girls.tabs.flashcards : content.personas.boys.tabs.flashcards}</span>
-              {flashcards.length > 0 && (
-                <span
-                  className="inline-flex items-center justify-center text-xs font-bold px-2 py-0.5 rounded-full font-mono shrink-0 shadow-2xs"
-                  style={{
-                    backgroundColor: activeTab === 'flashcards'
-                      ? (isGirls ? 'rgba(236, 72, 153, 0.25)' : 'rgba(99, 102, 241, 0.25)')
-                      : 'var(--bg-surface-elevated)',
-                    color: activeTab === 'flashcards'
-                      ? (isGirls ? '#ec4899' : '#6366f1')
-                      : 'var(--text-muted)',
-                    border: '1px solid',
-                    borderColor: activeTab === 'flashcards'
-                      ? (isGirls ? 'rgba(236, 72, 153, 0.35)' : 'rgba(99, 102, 241, 0.35)')
-                      : 'var(--border-subtle)',
-                  }}
-                >
-                  <bdi dir="ltr">{flashcards.length}</bdi>
-                </span>
-              )}
-            </button>
-
-            {/* TAB 6: MIND MAP */}
-            {mindMapData && (
-              <button
-                ref={activeTab === 'mindmap' ? activeTabRef : null}
-                type="button"
-                onClick={() => setActiveTab('mindmap')}
-                className={`shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all duration-150 cursor-pointer select-none ${
-                  activeTab === 'mindmap'
-                    ? isGirls
-                      ? 'bg-pink-500/15 text-pink-600 dark:text-pink-300 border border-pink-500/30 font-black shadow-xs'
-                      : 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/30 font-black shadow-xs'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 border border-transparent'
-                }`}
-              >
-                {!isGirls && <Brain className={`w-4 h-4 shrink-0 ${activeTab === 'mindmap' ? 'text-teal-500' : 'opacity-70'}`} />}
-                <span className="shrink-0">
-                  {isGirls ? content.personas.girls.tabs.mindmap : content.personas.boys.tabs.mindmap}
-                </span>
-                <span
-                  className="inline-flex items-center justify-center text-xs font-bold px-2 py-0.5 rounded-full font-mono shrink-0 shadow-2xs"
-                  style={{
-                    backgroundColor: activeTab === 'mindmap'
-                      ? (isGirls ? 'rgba(236, 72, 153, 0.25)' : 'rgba(20, 184, 166, 0.25)')
-                      : 'var(--bg-surface-elevated)',
-                    color: activeTab === 'mindmap'
-                      ? (isGirls ? '#ec4899' : '#14b8a6')
-                      : 'var(--text-muted)',
-                    border: '1px solid',
-                    borderColor: activeTab === 'mindmap'
-                      ? (isGirls ? 'rgba(236, 72, 153, 0.35)' : 'rgba(20, 184, 166, 0.35)')
-                      : 'var(--border-subtle)',
-                  }}
-                >
-                  <bdi dir="ltr">{countMindMapNodes(mindMapData)}</bdi>
-                </span>
-              </button>
-            )}
+                  {!isGirls && <IconComp className="w-4 h-4 shrink-0" />}
+                  <span className="shrink-0">{item.label}</span>
+                  {item.count !== null && (
+                    <span
+                      className="inline-flex items-center justify-center text-[11px] font-extrabold px-1.5 py-0.5 rounded-md tabular-nums shrink-0"
+                      style={{
+                        backgroundColor: isActive ? 'rgba(0, 0, 0, 0.14)' : 'var(--bg-surface)',
+                        color: isActive ? 'var(--accent-fg)' : 'var(--text-muted)',
+                      }}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </nav>
 
@@ -1231,7 +1119,7 @@ function LectureContent() {
                   />
 
                   {/* Realistic 3D Metallic Staple Pin */}
-                  <StaplePin3D isGirls={isGirls} className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5" />
+
 
                   {/* Header Badge & Track Info */}
                   <div className="flex flex-col items-center gap-2">

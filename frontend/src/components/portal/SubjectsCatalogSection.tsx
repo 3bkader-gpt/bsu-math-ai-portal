@@ -39,7 +39,14 @@ export default function SubjectsCatalogSection({
             {isGirls && <span className="text-2xl">🌸</span>}
             <span className="inline-flex items-center gap-2 flex-wrap">
               <span>{selectedSemester === 1 ? 'مواد الترم الأول' : 'مواد الترم الثاني'}</span>
-              <span className="inline-flex items-center justify-center text-xs font-bold px-2.5 py-0.5 rounded-full font-mono bg-black/5 dark:bg-white/10 text-[var(--text-secondary)] border border-[var(--border-subtle)] shrink-0">
+              <span
+                className="inline-flex items-center justify-center text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums border shrink-0"
+                style={{
+                  backgroundColor: 'var(--bg-inset)',
+                  color: 'var(--text-secondary)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
                 {filteredSubjects.length} {filteredSubjects.length === 1 ? 'مادة' : 'مواد'}
               </span>
             </span>
