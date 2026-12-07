@@ -1,0 +1,30 @@
+# منصة المنهج — كلية التربية جامعة بني سويف (شعبة رياضيات)
+
+> منصة أكاديمية مجانية بالذكاء الاصطناعي لطلاب كلية التربية (عام — شعبة رياضيات) بجامعة بني سويف (الفرق الأولى حتى الرابعة — ترمين لكل فرقة). متاح حالياً مقررات الفرقة الثانية (الترم الأول 2026–2027) بالكامل مع وضع الفاينال التفاعلي، وجارٍ التوسع لباقي الفرق.
+>
+> Free AI-powered academic study portal for Beni-Suef University (BSU) Faculty of Education — Mathematics Department (Years 1–4, both semesters). Currently live with all 11 subjects of Year 2 Semester 1 (79+ Arabic AI-summarized lectures, audio/video explainers, quizzes, flashcards, and an interactive Finals Mode) at https://bsumath.bond.
+
+## Public Pages
+- [Home / الرئيسية](https://bsumath.bond/): Browse subjects, AI-generated Arabic study guides, audio/video explainers, interactive quizzes, and flashcards.
+- [Finals Mode / وضع الفاينال](https://bsumath.bond/finals): Interactive Finals hub with Today's Mission, exam countdowns, and 11 subject packs.
+- [Day-by-Day Study Schedule / خطة الأيام](https://bsumath.bond/finals/schedule): Two-phase Finals schedule (Specialty Bootcamp + Exam Marathon, Dec 2026 – Jan 2027).
+- [Optional Foundation Map / خريطة التأسيس](https://bsumath.bond/finals/foundation): Curated Arabic math & physics foundation playlists (`@anaHr` + gap-filling playlists).
+- [XML Sitemap](https://bsumath.bond/sitemap.xml)
+
+## Currently Published Courses — Year 2 Semester 1 (2026–2027)
+1. **تكنولوجيا التعليم والتحول الرقمي** (د. إيمان — تربوي) | Exam: `2026-12-22` | [Finals Pack](https://bsumath.bond/finals/subject?id=5)
+2. **تدريس مصغر (١)** (د. عبدالرحمن برعي — تربوي) | Exam: `2026-12-24` | [Finals Pack](https://bsumath.bond/finals/subject?id=3)
+3. **التعليم وريادة الأعمال** (د. مروة ود. وليد — تربوي) | Exam: `2026-12-27` | [Finals Pack](https://bsumath.bond/finals/subject?id=4)
+4. **إدارة المعرفة** (د. عزام — تربوي) | Exam: `2026-12-29` | [Finals Pack](https://bsumath.bond/finals/subject?id=1)
+5. **ديناميكا (٢)** (د. مروة ذكري — تخصص) | Exam: `2026-12-31` | [Finals Pack](https://bsumath.bond/finals/subject?id=6)
+6. **مقدمة في نظرية العدد والمنطق** (د. محمد حسين — تخصص) | Exam: `2027-01-03` | [Finals Pack](https://bsumath.bond/finals/subject?id=10) *(also linked to Dr. Mohamed Hussein's official course platform)*
+7. **استاتيكا (٢) — التحليل الاتجاهي ومركز الثقل** (د. آية ماهر — تخصص) | Exam: `2027-01-05` | [Finals Pack](https://bsumath.bond/finals/subject?id=2)
+8. **المعادلات التفاضلية** (د. حسين الصيفي — تخصص) | Exam: `2027-01-10` | [Finals Pack](https://bsumath.bond/finals/subject?id=9)
+9. **فلسفة وتاريخ الرياضيات** (د. طه إبراهيم — تخصص) | Exam: `2027-01-12` | [Finals Pack](https://bsumath.bond/finals/subject?id=7)
+10. **كهربية ومغناطيسية وتيار متردد** (د. حسن سيد — تخصص) | Exam: `2027-01-14` | [Finals Pack](https://bsumath.bond/finals/subject?id=8)
+11. **الهندسة التفاضلية** (د. سيد — تخصص) | Exam: `2027-01-17` | [Finals Pack](https://bsumath.bond/finals/subject?id=11)
+
+## Roadmap & Access Policy
+- **All Years (1st–4th Year, 2 Semesters Each):** Expanding right after the current semester to cover all 4 academic years of BSU Faculty of Education (Math).
+- **Open Access:** All summaries, quizzes, flashcards, and Finals review packs on https://bsumath.bond are free for students.
+- **Privacy:** No student personal data, grades, or admin endpoints are exposed publicly.

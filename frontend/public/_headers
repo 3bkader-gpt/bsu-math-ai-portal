@@ -1,0 +1,19 @@
+/admin
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/design-lab
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/design-lab/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/llms-full.txt
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300
