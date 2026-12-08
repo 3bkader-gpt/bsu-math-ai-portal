@@ -44,6 +44,7 @@ export interface FinalsSubject {
   externalPlatformNote?: string;
   totalVideoHours?: string;
   bookAlerts?: string[];
+  chapterUnit?: 'باب' | 'محاضرة';
   files: FinalsFile[];
   chapters: FinalsChapter[];
 }
@@ -768,6 +769,7 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     doctor: 'د. طه إبراهيم',
     examDate: '2027-01-12',
     category: 'specialty',
+    chapterUnit: 'محاضرة',
     totalVideoHours: '3 ساعات فيديو (٤ محاضرات جاهزة)',
     bookAlerts: ['بصمة د. طه: أسئلة MCQ موقفية وتفاصيل دقيقة + مسائل مباشرة (روماني، موضع زائف، كسور وحدة، ضرب شبكة).'],
     files: [
@@ -1329,15 +1331,6 @@ export function getTodayScheduleBlock(todayISO: string = getCairoDateISO()): Stu
 
 export function getFinalsSubjectById(subjectId: number): FinalsSubject | undefined {
   return FINALS_SUBJECTS.find((s) => s.subjectId === subjectId);
-}
-
-/**
- * Returns non-placeholder chapters for readiness progress tracking.
- * Falls back to all chapters if a subject has no active chapters yet.
- */
-export function getActiveFinalsChapters(subject: FinalsSubject): FinalsChapter[] {
-  const ready = subject.chapters.filter((c) => !c.comingSoon);
-  return ready.length > 0 ? ready : subject.chapters;
 }
 
 export function getSubjectFoundationById(subjectId: number): SubjectFoundationMap | undefined {

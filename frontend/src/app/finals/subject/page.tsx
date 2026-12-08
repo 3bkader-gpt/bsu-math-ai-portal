@@ -22,7 +22,6 @@ import {
 import {
   FINALS_SUBJECTS,
   daysUntil,
-  getActiveFinalsChapters,
   getCairoDateISO,
   getFinalsSubjectById,
   getSubjectFoundationById,
@@ -32,7 +31,7 @@ import {
 import FinalsVideoModal, { type ActiveVideoState } from '@/components/finals/FinalsVideoModal';
 import FinalsHeader from '@/components/finals/FinalsHeader';
 import { trackFinalsActivity } from '@/lib/finalsTelemetry';
-import { formatArabicDateFull, formatVideoHours } from '@/lib/finalsFormatters';
+import { formatArabicDateFull, formatChapterUnit, formatVideoHours } from '@/lib/finalsFormatters';
 
 const CHAPTERS_STORAGE_KEY = 'bsu_finals_done_chapters_v1';
 const VIDEOS_STORAGE_KEY = 'bsu_finals_done_videos_v1';
@@ -175,9 +174,10 @@ export default function FinalsSubjectPage() {
   const days = daysUntil(subject.examDate, todayISO);
   const isUrgent = days >= 0 && days <= 3;
   const isPast = days < 0;
-  const activeChapters = useMemo(() => getActiveFinalsChapters(subject), [subject]);
-  const doneInSubject = activeChapters.filter((c) => Boolean(doneChapters[c.id])).length;
-  const totalInSubject = activeChapters.length;
+  const doneInSubject = subject.chapters.filter((c) => Boolean(doneChapters[c.id])).length;
+  const totalInSubject = subject.chapters.length;
+  const isLectureUnit = subject.chapterUnit === 'محاضرة';
+  const unitLabel = formatChapterUnit(totalInSubject, subject.chapterUnit);
   const pct = totalInSubject > 0 ? Math.round((doneInSubject / totalInSubject) * 100) : 0;
   const isSubjectComplete = totalInSubject > 0 && doneInSubject === totalInSubject;
   const hasFoundation = Boolean(getSubjectFoundationById(subject.subjectId));
@@ -186,9 +186,8 @@ export default function FinalsSubjectPage() {
   const nextUnfinishedSubject = useMemo(() => {
     return FINALS_SUBJECTS.find((s) => {
       if (s.subjectId === subject.subjectId) return false;
-      const active = getActiveFinalsChapters(s);
-      const done = active.filter((c) => Boolean(doneChapters[c.id])).length;
-      return active.length > 0 && done < active.length;
+      const done = s.chapters.filter((c) => Boolean(doneChapters[c.id])).length;
+      return s.chapters.length > 0 && done < s.chapters.length;
     });
   }, [subject.subjectId, doneChapters]);
 
@@ -352,7 +351,7 @@ export default function FinalsSubjectPage() {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-xs font-bold">
               <span className="tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                {doneInSubject} من {totalInSubject} باب مكتمل
+                {doneInSubject} من {totalInSubject} {unitLabel} {isLectureUnit ? 'مكتملة' : 'مكتمل'}
               </span>
               <span
                 className="tabular-nums"
@@ -522,7 +521,7 @@ export default function FinalsSubjectPage() {
               boxShadow: tab === 'full' ? 'var(--card-shadow)' : 'none',
             }}
           >
-            خطة المذاكرة ({totalInSubject} باب)
+            خطة المذاكرة ({totalInSubject} {unitLabel})
           </button>
           <button
             type="button"
@@ -854,10 +853,10 @@ export default function FinalsSubjectPage() {
                             <CheckCircle2 className="w-4 h-4 shrink-0" />
                             <span>
                               {checked
-                                ? 'تم إنهاء هذا الباب (اضغط للتراجع)'
+                                ? (isLectureUnit ? 'تم إنهاء هذه المحاضرة (اضغط للتراجع)' : 'تم إنهاء هذا الباب (اضغط للتراجع)')
                                 : idx < subject.chapters.length - 1
-                                  ? 'خلصت الباب ده ← افتح الباب اللي بعده'
-                                  : 'خلصت آخر باب في المادة ✓'}
+                                  ? (isLectureUnit ? 'خلصت المحاضرة دي ← افتح المحاضرة اللي بعدها' : 'خلصت الباب ده ← افتح الباب اللي بعده')
+                                  : (isLectureUnit ? 'خلصت آخر محاضرة في المادة ✓' : 'خلصت آخر باب في المادة ✓')}
                             </span>
                           </button>
                         </div>

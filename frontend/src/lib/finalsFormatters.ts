@@ -113,3 +113,10 @@ export function getQuickFileButtonLabel(file: FinalsFile): string {
       return 'ملف الفاينال';
   }
 }
+
+export function formatChapterUnit(count: number, unit: 'باب' | 'محاضرة' = 'باب'): string {
+  if (unit === 'محاضرة') {
+    return count >= 3 && count <= 10 ? 'محاضرات' : 'محاضرة';
+  }
+  return 'باب';
+}
