@@ -601,14 +601,27 @@ function LectureContent() {
   const isAudioReady = Boolean(audioAsset && (audioAsset.has_telegram || audioAsset.telegram_message_id));
   const isVideoReady = Boolean(videoAsset && (videoAsset.has_telegram || videoAsset.telegram_message_id));
 
+  const hasQuizAsset = Boolean(lectureBundle?.assets?.some((a) => a.asset_type === 'quiz_md'));
+  const hasGuideAsset = Boolean(lectureBundle?.assets?.some((a) => a.asset_type === 'study_guide_md'));
+  const hasCardsAsset = Boolean(lectureBundle?.assets?.some((a) => a.asset_type === 'flashcards_md'));
+  const hasMindMapAsset = Boolean(lectureBundle?.assets?.some((a) => a.asset_type === 'mind_map_json'));
+  const isCompletedVideoOnly = Boolean(
+    lectureBundle?.status === 'completed' &&
+    !isAudioReady &&
+    !hasQuizAsset &&
+    !hasGuideAsset &&
+    !hasCardsAsset &&
+    !hasMindMapAsset
+  );
+
   useEffect(() => {
     if (!lectureBundle || tabParam) return;
     const saved = getLocalResumeState();
     if (saved && saved.lectureId === lectureBundle.id && saved.lastTab) return;
-    if (!isAudioReady && isVideoReady) {
+    if (!isAudioReady && (isVideoReady || isCompletedVideoOnly)) {
       setActiveTabState('video');
     }
-  }, [lectureBundle, tabParam, isAudioReady, isVideoReady]);
+  }, [lectureBundle, tabParam, isAudioReady, isVideoReady, isCompletedVideoOnly]);
 
   const originalPdfAssets = [...(lectureBundle?.assets || []).filter(
     (a) =>
@@ -630,11 +643,15 @@ function LectureContent() {
   }
 
   const sortedOriginalPdfs = [...originalPdfAssets].sort((a, b) => {
-    const isBookA = /كتاب/i.test(a.title || '');
-    const isBookB = /كتاب/i.test(b.title || '');
-    if (!isBookA && isBookB) return -1;
-    if (isBookA && !isBookB) return 1;
-    return 0;
+    const isQuestionsA = /مسائل|أسئلة|اسئلة|شيت/i.test(a.title || '');
+    const isQuestionsB = /مسائل|أسئلة|اسئلة|شيت/i.test(b.title || '');
+    if (!isQuestionsA && isQuestionsB) return -1;
+    if (isQuestionsA && !isQuestionsB) return 1;
+    const isBookA = /كتاب|ملف المحاضرة/i.test(a.title || '');
+    const isBookB = /كتاب|ملف المحاضرة/i.test(b.title || '');
+    if (isBookA && !isBookB) return -1;
+    if (!isBookA && isBookB) return 1;
+    return a.id - b.id;
   });
 
   const studyGuideAsset = lectureBundle?.assets?.find((a) => a.asset_type === 'study_guide_md');
@@ -1047,11 +1064,19 @@ function LectureContent() {
         >
           <div className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain py-0.5 px-1 pe-4 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
             {[
-              { id: 'audio' as const, label: isGirls ? content.personas.girls.tabs.audio : content.personas.boys.tabs.audio, icon: Headphones, count: null },
-              { id: 'video' as const, label: isGirls ? content.personas.girls.tabs.video : content.personas.boys.tabs.video, icon: Video, count: null },
-              { id: 'quiz' as const, label: isGirls ? content.personas.girls.tabs.quiz : content.personas.boys.tabs.quiz, icon: HelpCircle, count: quizQuestions.length > 0 ? quizQuestions.length : null },
-              { id: 'guide' as const, label: isGirls ? content.personas.girls.tabs.guide : content.personas.boys.tabs.guide, icon: FileText, count: null },
-              { id: 'flashcards' as const, label: isGirls ? content.personas.girls.tabs.flashcards : content.personas.boys.tabs.flashcards, icon: Layers, count: flashcards.length > 0 ? flashcards.length : null },
+              ...(lectureBundle.status !== 'completed' || isAudioReady
+                ? [{ id: 'audio' as const, label: isGirls ? content.personas.girls.tabs.audio : content.personas.boys.tabs.audio, icon: Headphones, count: null }]
+                : []),
+              { id: 'video' as const, label: isGirls ? content.personas.girls.tabs.video : content.personas.boys.tabs.video, icon: Video, count: videoAssets.length > 1 ? videoAssets.length : null },
+              ...(lectureBundle.status !== 'completed' || hasQuizAsset || quizQuestions.length > 0
+                ? [{ id: 'quiz' as const, label: isGirls ? content.personas.girls.tabs.quiz : content.personas.boys.tabs.quiz, icon: HelpCircle, count: quizQuestions.length > 0 ? quizQuestions.length : null }]
+                : []),
+              ...(lectureBundle.status !== 'completed' || hasGuideAsset
+                ? [{ id: 'guide' as const, label: isGirls ? content.personas.girls.tabs.guide : content.personas.boys.tabs.guide, icon: FileText, count: null }]
+                : []),
+              ...(lectureBundle.status !== 'completed' || hasCardsAsset || flashcards.length > 0
+                ? [{ id: 'flashcards' as const, label: isGirls ? content.personas.girls.tabs.flashcards : content.personas.boys.tabs.flashcards, icon: Layers, count: flashcards.length > 0 ? flashcards.length : null }]
+                : []),
               ...(mindMapData ? [{ id: 'mindmap' as const, label: isGirls ? content.personas.girls.tabs.mindmap : content.personas.boys.tabs.mindmap, icon: Brain, count: countMindMapNodes(mindMapData) }] : []),
             ].map((item) => {
               const isActive = activeTab === item.id;
@@ -1471,28 +1496,34 @@ function LectureContent() {
                   </div>
                   <div className="space-y-1.5">
                     <h3 className="font-black text-lg" style={{ color: 'var(--text-primary)' }}>
-                      فيديو الشرح التفاعلي قيد المعالجة السحابية ⏳
+                      {isCompletedVideoOnly
+                        ? 'فيديوهات الشرح قيد التجهيز ⏳'
+                        : 'فيديو الشرح التفاعلي قيد المعالجة السحابية ⏳'}
                     </h3>
                     <p className="text-xs sm:text-sm font-semibold leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                      يتم إنتاج ورندرة الفيديو التفاعلي لهذه المحاضرة سحابياً. يمكنك الاستفادة الآن من الكويز والدليل والبطاقات التعليمية المكتملة.
+                      {isCompletedVideoOnly
+                        ? 'جاري تجهيز ومونتاج حلقات الفيديو لهذه المحاضرة؛ يمكنك حالياً تحميل ملف المحاضرة ومسائلها من الأعلى.'
+                        : 'يتم إنتاج ورندرة الفيديو التفاعلي لهذه المحاضرة سحابياً. يمكنك الاستفادة الآن من الكويز والدليل والبطاقات التعليمية المكتملة.'}
                     </p>
                   </div>
-                  <div className="flex items-center justify-center gap-3 pt-3">
-                    <button
-                      onClick={() => setActiveTab('quiz')}
-                      className="px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm text-white"
-                      style={{ backgroundColor: 'var(--accent-primary)', borderColor: 'var(--accent-primary)' }}
-                    >
-                      كويز المحاضرة 🎯
-                    </button>
-                    <button
-                      onClick={() => setActiveTab('guide')}
-                      className="px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm"
-                      style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-                    >
-                      الدليل الدراسي والزتونة 📖
-                    </button>
-                  </div>
+                  {!isCompletedVideoOnly && (
+                    <div className="flex items-center justify-center gap-3 pt-3">
+                      <button
+                        onClick={() => setActiveTab('quiz')}
+                        className="px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm text-white"
+                        style={{ backgroundColor: 'var(--accent-primary)', borderColor: 'var(--accent-primary)' }}
+                      >
+                        كويز المحاضرة 🎯
+                      </button>
+                      <button
+                        onClick={() => setActiveTab('guide')}
+                        className="px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm"
+                        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                      >
+                        الدليل الدراسي والزتونة 📖
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

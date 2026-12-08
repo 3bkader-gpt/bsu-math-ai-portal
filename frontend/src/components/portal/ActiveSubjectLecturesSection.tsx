@@ -295,6 +295,12 @@ export default function ActiveSubjectLecturesSection({
                 : lec.status === 'completed' && (lec.study_resources_count || lec.assets_count) > 0;
             const resourceCount =
               lec.study_resources_count !== undefined ? lec.study_resources_count : lec.assets_count;
+            const isVideoSeries =
+              lec.status === 'completed' &&
+              !lec.has_audio &&
+              !lec.has_quiz &&
+              !lec.has_guide &&
+              !lec.has_flashcards;
 
             return (
               <div
@@ -395,7 +401,11 @@ export default function ActiveSubjectLecturesSection({
                       </h4>
                       <p className="text-xs sm:text-sm font-medium mt-1 break-words leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                         {isReady
-                          ? resourceCount >= 5
+                          ? isVideoSeries
+                            ? lec.has_video
+                              ? 'فيديو الشرح وملفات المحاضرة متاحة 🎬📘'
+                              : 'ملفات المحاضرة ومسائلها متاحة (الفيديو قريبًا) 📘⏳'
+                            : resourceCount >= 5
                             ? isGirls
                               ? 'المحاضرة مكتملة بجميع المصادر 🎀✨'
                               : 'المحاضرة مكتملة بجميع مصادر المذاكرة (5/5)'
@@ -415,66 +425,91 @@ export default function ActiveSubjectLecturesSection({
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-                    <span
-                      className={`flex items-center gap-1 transition-opacity ${
-                        lec.has_audio ? 'text-cyan-500 dark:text-cyan-400 font-bold opacity-100' : 'opacity-30'
-                      }`}
-                      title={lec.has_audio ? 'ريكورد صوتي متاح' : 'الريكورد قيد التجهيز'}
-                    >
-                      <Headphones className="w-4 h-4" />
-                      <span className="hidden sm:inline">{isGirls ? 'ريكورد 🌸' : 'ريكورد'}</span>
-                    </span>
+                    {isVideoSeries ? (
+                      <>
+                        <span
+                          className={`flex items-center gap-1 transition-opacity ${
+                            lec.has_video ? 'text-purple-500 dark:text-purple-400 font-bold opacity-100' : 'opacity-65'
+                          }`}
+                        >
+                          <Video className="w-4 h-4" />
+                          <span>{lec.has_video ? 'فيديو الشرح' : 'الفيديو قريبًا'}</span>
+                        </span>
+                        <span
+                          className="mr-1 text-xs font-bold px-2.5 py-0.5 rounded-full border shadow-2xs"
+                          style={{
+                            backgroundColor: 'var(--bg-surface)',
+                            borderColor: lec.has_video ? 'var(--border-prominent)' : 'var(--border-subtle)',
+                            color: lec.has_video ? 'var(--accent)' : 'var(--text-muted)',
+                          }}
+                        >
+                          {lec.has_video ? 'فيديو + ملفات' : 'ملفات متاحة'}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span
+                          className={`flex items-center gap-1 transition-opacity ${
+                            lec.has_audio ? 'text-cyan-500 dark:text-cyan-400 font-bold opacity-100' : 'opacity-30'
+                          }`}
+                          title={lec.has_audio ? 'ريكورد صوتي متاح' : 'الريكورد قيد التجهيز'}
+                        >
+                          <Headphones className="w-4 h-4" />
+                          <span className="hidden sm:inline">{isGirls ? 'ريكورد 🌸' : 'ريكورد'}</span>
+                        </span>
 
-                    <span
-                      className={`flex items-center gap-1 transition-opacity ${
-                        lec.has_video ? 'text-purple-500 dark:text-purple-400 font-bold opacity-100' : 'opacity-30'
-                      }`}
-                      title={lec.has_video ? 'فيديو توضيحي متاح' : 'الفيديو قيد التجهيز'}
-                    >
-                      <Video className="w-4 h-4" />
-                      <span className="hidden sm:inline">فيديو</span>
-                    </span>
+                        <span
+                          className={`flex items-center gap-1 transition-opacity ${
+                            lec.has_video ? 'text-purple-500 dark:text-purple-400 font-bold opacity-100' : 'opacity-30'
+                          }`}
+                          title={lec.has_video ? 'فيديو توضيحي متاح' : 'الفيديو قيد التجهيز'}
+                        >
+                          <Video className="w-4 h-4" />
+                          <span className="hidden sm:inline">فيديو</span>
+                        </span>
 
-                    <span
-                      className={`flex items-center gap-1 transition-opacity ${
-                        lec.has_quiz ? 'text-amber-500 dark:text-amber-400 font-bold opacity-100' : 'opacity-30'
-                      }`}
-                      title={lec.has_quiz ? 'كويز تفاعلي متاح' : 'الكويز قيد التجهيز'}
-                    >
-                      <HelpCircle className="w-4 h-4" />
-                      <span className="hidden sm:inline">كويز</span>
-                    </span>
+                        <span
+                          className={`flex items-center gap-1 transition-opacity ${
+                            lec.has_quiz ? 'text-amber-500 dark:text-amber-400 font-bold opacity-100' : 'opacity-30'
+                          }`}
+                          title={lec.has_quiz ? 'كويز تفاعلي متاح' : 'الكويز قيد التجهيز'}
+                        >
+                          <HelpCircle className="w-4 h-4" />
+                          <span className="hidden sm:inline">كويز</span>
+                        </span>
 
-                    <span
-                      className={`flex items-center gap-1 transition-opacity ${
-                        lec.has_guide ? 'text-emerald-500 dark:text-emerald-400 font-bold opacity-100' : 'opacity-30'
-                      }`}
-                      title={lec.has_guide ? 'دليل دراسي متاح' : 'الدليل قيد التجهيز'}
-                    >
-                      <FileText className="w-4 h-4" />
-                      <span className="hidden sm:inline">زتونة</span>
-                    </span>
+                        <span
+                          className={`flex items-center gap-1 transition-opacity ${
+                            lec.has_guide ? 'text-emerald-500 dark:text-emerald-400 font-bold opacity-100' : 'opacity-30'
+                          }`}
+                          title={lec.has_guide ? 'دليل دراسي متاح' : 'الدليل قيد التجهيز'}
+                        >
+                          <FileText className="w-4 h-4" />
+                          <span className="hidden sm:inline">زتونة</span>
+                        </span>
 
-                    <span
-                      className={`flex items-center gap-1 transition-opacity ${
-                        lec.has_flashcards ? 'text-pink-500 dark:text-pink-400 font-bold opacity-100' : 'opacity-30'
-                      }`}
-                      title={lec.has_flashcards ? 'بطاقات استذكار متاحة' : 'البطاقات قيد التجهيز'}
-                    >
-                      <Layers className="w-4 h-4" />
-                      <span className="hidden sm:inline">كروت</span>
-                    </span>
+                        <span
+                          className={`flex items-center gap-1 transition-opacity ${
+                            lec.has_flashcards ? 'text-pink-500 dark:text-pink-400 font-bold opacity-100' : 'opacity-30'
+                          }`}
+                          title={lec.has_flashcards ? 'بطاقات استذكار متاحة' : 'البطاقات قيد التجهيز'}
+                        >
+                          <Layers className="w-4 h-4" />
+                          <span className="hidden sm:inline">كروت</span>
+                        </span>
 
-                    <span
-                      className="mr-1 text-xs font-bold px-2.5 py-0.5 rounded-full border shadow-2xs"
-                      style={{
-                        backgroundColor: isReady ? 'var(--bg-surface)' : 'var(--bg-surface-elevated)',
-                        borderColor: isReady ? 'var(--border-prominent)' : 'var(--border-subtle)',
-                        color: isReady ? 'var(--accent-primary)' : 'var(--text-muted)',
-                      }}
-                    >
-                      {resourceCount > 0 ? `${resourceCount}/5 مصادر` : 'قيد الإنتاج'}
-                    </span>
+                        <span
+                          className="mr-1 text-xs font-bold px-2.5 py-0.5 rounded-full border shadow-2xs"
+                          style={{
+                            backgroundColor: isReady ? 'var(--bg-surface)' : 'var(--bg-surface-elevated)',
+                            borderColor: isReady ? 'var(--border-prominent)' : 'var(--border-subtle)',
+                            color: isReady ? 'var(--accent-primary)' : 'var(--text-muted)',
+                          }}
+                        >
+                          {resourceCount > 0 ? `${resourceCount}/5 مصادر` : 'قيد الإنتاج'}
+                        </span>
+                      </>
+                    )}
                   </div>
 
                   <Link

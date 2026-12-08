@@ -54,6 +54,8 @@ export const isAssetStorageAvailable = (a: AcademicMediaAsset): boolean => {
 export const getOriginalPdfDetails = (pdf: any, lectureNum?: number): OriginalPdfInfo => {
   const rawTitle = (pdf.title || '').trim();
   const isBook = /كتاب/i.test(rawTitle);
+  const isQuestions = /مسائل|أسئلة|اسئلة|شيت/i.test(rawTitle);
+  const isLecturePdf = /ملف المحاضرة|محتوى المحاضرة|شرح المحاضرة/i.test(rawTitle);
 
   const sizeMb = pdf.file_size_bytes
     ? (pdf.file_size_bytes / (1024 * 1024)).toFixed(1)
@@ -69,6 +71,42 @@ export const getOriginalPdfDetails = (pdf: any, lectureNum?: number): OriginalPd
       ? `${pdf.stream_url || `/api/stream/${pdf.id}`}&download=true`
       : `${pdf.stream_url || `/api/stream/${pdf.id}`}?download=true`
   );
+
+  if (isQuestions) {
+    const cleanTitle = rawTitle.replace(/\.pdf$/i, '') || 'مسائل وأسئلة المحاضرة';
+    const suggestedFilename = lectureNum
+      ? `المحاضرة ${lectureNum} - مسائل المحاضرة.pdf`
+      : `${cleanTitle}.pdf`;
+
+    return {
+      id: pdf.id,
+      isBook: false,
+      badgeText: 'مسائل وأسئلة',
+      badgeEmoji: '📝',
+      title: cleanTitle,
+      subtitle: 'مسائل وتدريبات المحاضرة للحل والمراجعة',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename,
+    };
+  }
+
+  if (isLecturePdf) {
+    const cleanTitle = rawTitle.replace(/\.pdf$/i, '') || 'ملف المحاضرة';
+    const suggestedFilename = `${cleanTitle}.pdf`;
+
+    return {
+      id: pdf.id,
+      isBook: true,
+      badgeText: 'ملف المحاضرة',
+      badgeEmoji: '📘',
+      title: cleanTitle,
+      subtitle: 'المحتوى الرسمي المعتمد للمحاضرة',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename,
+    };
+  }
 
   if (isBook) {
     const bookTopic = rawTitle

@@ -134,6 +134,10 @@ export async function getDirectSupabaseLectures(
       (a) => a.asset_type === 'flashcards_md' || a.asset_type === 'flashcards_json'
     );
 
+    const hasOriginalPdf = rawAssets.some(
+      (a) => a.asset_type === 'original_pdf' || a.asset_type === 'pdf'
+    );
+
     let studyCount = 0;
     if (hasAudio) studyCount++;
     if (hasVideo) studyCount++;
@@ -141,8 +145,10 @@ export async function getDirectSupabaseLectures(
     if (hasGuide) studyCount++;
     if (hasFlashcards) studyCount++;
 
-    // A lecture is truly ready for studying if core modalities are generated (not just raw PDF)
-    const isReady = (hasAudio || hasQuiz || hasGuide) && l.status === 'completed';
+    // A lecture is ready if any generated study modality, video series, or lecture PDFs are present
+    const isReady =
+      (hasAudio || hasVideo || hasQuiz || hasGuide || hasOriginalPdf) &&
+      l.status === 'completed';
 
     return {
       id: l.id,
