@@ -82,12 +82,13 @@ export default function ActiveSubjectLecturesSection({
 
   return (
     <section
+      id="active-subject-lectures"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-subtle)',
         boxShadow: 'var(--card-shadow)',
       }}
-      className="p-3.5 sm:p-8 rounded-2xl sm:rounded-3xl border transition-colors"
+      className="scroll-mt-20 p-3.5 sm:p-8 rounded-2xl sm:rounded-3xl border transition-colors"
     >
       <SubjectFinalsPackStrip subjectId={Number(activeSubject?.id)} />
       <div

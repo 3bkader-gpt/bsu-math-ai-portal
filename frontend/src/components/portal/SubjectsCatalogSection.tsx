@@ -191,6 +191,7 @@ export default function SubjectsCatalogSection({
 
               return (
                 <button
+                  type="button"
                   key={sub.id}
                   onClick={() => onSelectSubject(sub.id)}
                   style={{

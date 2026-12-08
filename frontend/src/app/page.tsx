@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import ThemeToggle from '@/components/ThemeToggle';
 import { StudentGamificationPill } from '@/components/gamification/StudentGamificationPill';
@@ -80,6 +80,18 @@ export default function Home() {
     activeSubject,
     displayedLectures,
   } = usePortalCatalog();
+
+  const handleSelectSubject = useCallback((id: number) => {
+    setActiveSubjectId(id);
+    window.setTimeout(() => {
+      const el = document.getElementById('active-subject-lectures');
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (window.innerWidth < 768 || rect.top > window.innerHeight * 0.65 || rect.top < 0) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 60);
+  }, [setActiveSubjectId]);
 
   const [isMicroSessionOpen, setIsMicroSessionOpen] = useState(false);
   const [isWrapUpOpen, setIsWrapUpOpen] = useState(false);
@@ -333,7 +345,7 @@ export default function Home() {
           selectedSemester={selectedSemester}
           onSemesterChange={handleSemesterChange}
           activeSubjectId={activeSubjectId}
-          onSelectSubject={setActiveSubjectId}
+          onSelectSubject={handleSelectSubject}
           isLoadingSubjects={isLoadingSubjects}
           searchQuery={searchQuery}
           isGirls={isGirls}

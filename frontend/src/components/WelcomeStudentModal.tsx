@@ -23,7 +23,10 @@ export function WelcomeStudentModal({
   const [persona, setPersona] = useState<'boys' | 'girls'>('boys');
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
+  // Initialize form state only when the modal opens (not when parent re-renders inline callbacks)
   useEffect(() => {
     if (!isOpen) return;
 
@@ -32,14 +35,38 @@ export function WelcomeStudentModal({
     setPersona(profile.persona || 'boys');
     setError(null);
 
-    // Focus input after modal renders
     const timer = setTimeout(() => {
       inputRef.current?.focus();
     }, 150);
 
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
+  const handleSkip = () => {
+    // Save as guest and proceed
+    const defaultName = persona === 'girls' ? 'عاشقة الرياضيات' : 'عاشق الرياضيات';
+    const saved = saveStudentProfileLocal(defaultName, persona);
+    if (onSaved) onSaved(saved);
+    onCloseRef.current();
+  };
+
+  const handleDismiss = () => {
+    if (isInitialOnboarding) {
+      handleSkip();
+    } else {
+      onCloseRef.current();
+    }
+  };
+
+  const handleDismissRef = useRef(handleDismiss);
+  handleDismissRef.current = handleDismiss;
+
+  useEffect(() => {
+    if (!isOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isInitialOnboarding) {
-        onClose();
+      if (e.key === 'Escape') {
+        handleDismissRef.current();
       }
     };
 
@@ -47,11 +74,10 @@ export function WelcomeStudentModal({
     document.body.style.overflow = 'hidden';
 
     return () => {
-      clearTimeout(timer);
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
-  }, [isOpen, isInitialOnboarding, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -78,15 +104,7 @@ export function WelcomeStudentModal({
     } catch {}
 
     if (onSaved) onSaved(saved);
-    onClose();
-  };
-
-  const handleSkip = () => {
-    // Save as guest and proceed
-    const defaultName = persona === 'girls' ? 'عاشقة الرياضيات' : 'عاشق الرياضيات';
-    const saved = saveStudentProfileLocal(defaultName, persona);
-    if (onSaved) onSaved(saved);
-    onClose();
+    onCloseRef.current();
   };
 
   const isGirls = persona === 'girls';
@@ -98,8 +116,8 @@ export function WelcomeStudentModal({
       aria-labelledby="welcome-student-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
       onClick={(e) => {
-        if (!isInitialOnboarding && e.target === e.currentTarget) {
-          onClose();
+        if (e.target === e.currentTarget) {
+          handleDismiss();
         }
       }}
     >
@@ -123,23 +141,21 @@ export function WelcomeStudentModal({
           }}
         />
 
-        {/* Optional Close Button (Only if not initial mandatory onboarding) */}
-        {!isInitialOnboarding && (
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-4 left-4 p-2 rounded-full border transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer z-10"
-            style={{
-              backgroundColor: 'var(--bg-surface-elevated)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-muted)',
-            }}
-            title="إغلاق"
-            aria-label="إغلاق"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
+        {/* Always allow dismissing cleanly (saves guest profile on initial onboarding) */}
+        <button
+          type="button"
+          onClick={handleDismiss}
+          className="absolute top-4 left-4 p-2 rounded-full border transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer z-10"
+          style={{
+            backgroundColor: 'var(--bg-surface-elevated)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-muted)',
+          }}
+          title={isInitialOnboarding ? 'الدخول كزائر' : 'إغلاق'}
+          aria-label={isInitialOnboarding ? 'الدخول كزائر' : 'إغلاق'}
+        >
+          <X className="w-4 h-4" />
+        </button>
 
         {/* Modal Content */}
         <div className="p-6 text-center space-y-4">
@@ -172,11 +188,15 @@ export function WelcomeStudentModal({
             >
               {isInitialOnboarding ? 'منور في منصة تانية رياضيات! 📐✨' : 'تعديل اسمك وهويتك ✏️'}
             </h2>
-            <p className="text-xs sm:text-sm font-medium mt-1 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            <label
+              htmlFor="student-name-input"
+              className="block text-xs sm:text-sm font-medium mt-1 leading-relaxed cursor-text"
+              style={{ color: 'var(--text-muted)' }}
+            >
               {isInitialOnboarding
                 ? 'اكتب اسمك عشان نخصص تجربتك ونسجل مستواك وإنجازاتك باسمك في الدفعة.'
                 : 'حدث اسمك وهوية دراستك في أي وقت لتحديث مكانتك في الليدربورد.'}
-            </p>
+            </label>
           </div>
 
           {/* Form */}
@@ -223,6 +243,7 @@ export function WelcomeStudentModal({
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
+                  aria-pressed={persona === 'boys'}
                   onClick={() => setPersona('boys')}
                   className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs ${
                     persona === 'boys'
@@ -240,6 +261,7 @@ export function WelcomeStudentModal({
 
                 <button
                   type="button"
+                  aria-pressed={persona === 'girls'}
                   onClick={() => setPersona('girls')}
                   className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs ${
                     persona === 'girls'
@@ -257,20 +279,30 @@ export function WelcomeStudentModal({
               </div>
             </div>
 
-            {/* AI Private Tutor Teaser */}
+            {/* AI Private Tutor Teaser (non-interactive note, styled neutrally so it doesn't invite taps) */}
             <div
-              className="p-3 rounded-2xl border text-right space-y-1 relative overflow-hidden"
+              className="px-3 py-2.5 rounded-xl text-right space-y-1 pointer-events-none select-none"
               style={{
-                backgroundColor: 'var(--bg-surface-elevated)',
-                borderColor: isGirls ? 'rgba(244, 63, 94, 0.25)' : 'rgba(45, 212, 191, 0.25)',
+                backgroundColor: 'var(--bg-inset)',
               }}
             >
-              <div className="flex items-center gap-1.5 font-bold text-xs" style={{ color: isGirls ? '#F43F5E' : 'var(--accent-primary)' }}>
-                <Bot className="w-3.5 h-3.5" />
-                <span>تمهيد لمدرس الذكاء الاصطناعي الخصوصي ⚡</span>
+              <div className="flex items-center justify-between gap-2 text-xs font-bold" style={{ color: 'var(--text-secondary)' }}>
+                <span className="inline-flex items-center gap-1.5">
+                  <Bot className="w-3.5 h-3.5" style={{ color: isGirls ? '#F43F5E' : 'var(--accent-primary)' }} />
+                  <span>تمهيد لمدرس الذكاء الاصطناعي الخصوصي ⚡</span>
+                </span>
+                <span
+                  className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-muted)',
+                  }}
+                >
+                  قريبًا
+                </span>
               </div>
               <p className="text-[11px] leading-relaxed font-medium" style={{ color: 'var(--text-muted)' }}>
-                بياناتك وكويزاتك هتتحفظ باسمك على جهازك، وقريبًا المدرس الذكي هيتابع نقاط ضعفك ويشرحهالك خطوة بخطوة!
+                بياناتك وكويزاتك هتتحفظ باسمك على جهازك، وقريبًا المدرس الذكي هيتابع نقاط ضعفك ويشرحهالك خطوة بخطوة.
               </p>
             </div>
 
