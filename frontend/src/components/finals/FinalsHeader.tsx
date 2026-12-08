@@ -24,7 +24,7 @@ export default function FinalsHeader({
 }: FinalsHeaderProps) {
   return (
     <header
-      className="sticky top-0 z-30 border-b backdrop-blur-md"
+      className="sticky top-0 z-30 border-b md:backdrop-blur-md"
       style={{
         backgroundColor: 'var(--bg-surface-translucent)',
         borderColor: 'var(--border-subtle)',

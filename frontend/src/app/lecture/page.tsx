@@ -3,7 +3,6 @@
 import { Suspense, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
-import 'katex/dist/katex.min.css';
 import MathRenderer from '@/components/MathRenderer';
 import StudyGuideViewer from '@/components/StudyGuideViewer';
 import FlashcardsViewer from '@/components/FlashcardsViewer';
@@ -679,7 +678,7 @@ function LectureContent() {
           backgroundColor: 'var(--bg-surface-translucent)',
           borderColor: 'var(--border-subtle)',
         }}
-        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-all duration-300 ease-in-out ${
+        className={`sticky top-0 z-40 border-b md:backdrop-blur-md transition-all duration-300 ease-in-out ${
           isHeaderVisible
             ? 'translate-y-0 opacity-100'
             : '-translate-y-full opacity-0 pointer-events-none'
@@ -1610,7 +1609,7 @@ function LectureContent() {
       {/* Phase 4.5 — Mathematical easter eggs (π / e / 1729 trivia) */}
       {easterEgg && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 md:bg-black/60 md:backdrop-blur-md animate-in fade-in"
           onClick={() => setEasterEgg(null)}
           role="dialog"
           aria-modal="true"
@@ -1724,7 +1723,7 @@ function LectureContent() {
       <button
         type="button"
         onClick={() => setIsScratchpadOpen(true)}
-        className="fixed bottom-6 left-6 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-full shadow-xl border font-bold text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md"
+        className="fixed bottom-6 left-6 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-full shadow-xl border font-bold text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 cursor-pointer md:backdrop-blur-md"
         style={{
           backgroundColor: isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.9)',
           borderColor: isDark ? 'rgba(6, 182, 212, 0.4)' : 'rgba(6, 182, 212, 0.3)',

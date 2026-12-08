@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import katex from 'katex';
+import 'katex/dist/katex.min.css';
 
 const KATEX_MACROS: Record<string, string> = {
   "\\underliner": "\\underline{r}",
@@ -69,7 +70,24 @@ interface MathRendererProps {
   block?: boolean;
 }
 
+let hieroglyphsFontRequested = false;
+const HIEROGLYPHS_REGEX = /[\u{13000}-\u{1342F}]/u;
+
 export function RawMathRenderer({ text, className = '', block = false }: MathRendererProps) {
+  useEffect(() => {
+    if (hieroglyphsFontRequested || typeof document === 'undefined' || !text) return;
+    if (!HIEROGLYPHS_REGEX.test(text)) return;
+    hieroglyphsFontRequested = true;
+    const linkId = 'bsu-hieroglyphs-font';
+    if (!document.getElementById(linkId)) {
+      const link = document.createElement('link');
+      link.id = linkId;
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap';
+      document.head.appendChild(link);
+    }
+  }, [text]);
+
   const renderedContent = useMemo(() => {
     if (!text) return null;
 

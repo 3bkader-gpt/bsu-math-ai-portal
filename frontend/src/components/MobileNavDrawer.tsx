@@ -179,7 +179,7 @@ export function MobileNavDrawer({
     <div className="fixed inset-0 z-50 flex justify-end" dir="rtl" role="dialog" aria-modal="true">
       {/* Backdrop with Blur */}
       <div 
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/70 md:bg-black/60 md:backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
         aria-hidden="true"
       />

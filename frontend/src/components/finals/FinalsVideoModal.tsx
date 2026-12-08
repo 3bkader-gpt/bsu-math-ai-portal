@@ -53,7 +53,7 @@ export default function FinalsVideoModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 md:bg-black/75 md:backdrop-blur-sm p-3 sm:p-6"
       dir="rtl"
       role="dialog"
       aria-modal="true"

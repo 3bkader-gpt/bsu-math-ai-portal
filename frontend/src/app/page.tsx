@@ -1,26 +1,19 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import ThemeToggle from '@/components/ThemeToggle';
 import { StudentGamificationPill } from '@/components/gamification/StudentGamificationPill';
 import NotificationBell from '@/components/NotificationBell';
 import content from '@/data/content.json';
 import { Search, GraduationCap, Lock, Menu } from 'lucide-react';
-import MobileNavDrawer from '@/components/MobileNavDrawer';
-import DeveloperCreditsModal from '@/components/DeveloperCreditsModal';
 import DeveloperCreditsPill from '@/components/DeveloperCreditsPill';
-import WelcomeStudentModal from '@/components/WelcomeStudentModal';
 import {
   getStudentProfileLocal,
   shouldPromptOnboarding,
   PROFILE_UPDATED_EVENT,
 } from '@/lib/studentProfile';
-import {
-  SmartResumeCard,
-  CohortChallengeWidget,
-} from '@/modules/gamification/ui';
-import DailyMicroHookCard from '@/components/home/DailyMicroHookCard';
 import FinalsHomeBanner from '@/components/finals/FinalsHomeBanner';
 import { useSmartHeaderVisibility } from '@/lib/useSmartHeaderVisibility';
 import {
@@ -32,7 +25,11 @@ import {
 import { usePortalCatalog } from '@/hooks/usePortalCatalog';
 import SubjectsCatalogSection from '@/components/portal/SubjectsCatalogSection';
 import ActiveSubjectLecturesSection from '@/components/portal/ActiveSubjectLecturesSection';
-import PortalModalsHost from '@/components/portal/PortalModalsHost';
+
+const MobileNavDrawer = dynamic(() => import('@/components/MobileNavDrawer'), { ssr: false });
+const DeveloperCreditsModal = dynamic(() => import('@/components/DeveloperCreditsModal'), { ssr: false });
+const WelcomeStudentModal = dynamic(() => import('@/components/WelcomeStudentModal'), { ssr: false });
+const PortalModalsHost = dynamic(() => import('@/components/portal/PortalModalsHost'), { ssr: false });
 
 export { CANONICAL_COURSES, SUBJECT_THEME_STYLES, mergeSubjects, type SubjectStyleConfig };
 
@@ -184,7 +181,7 @@ export default function Home() {
           backgroundColor: 'var(--bg-surface-translucent)',
           borderColor: 'var(--border-subtle)',
         }}
-        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-all duration-300 ease-in-out ${
+        className={`sticky top-0 z-40 border-b md:backdrop-blur-md transition-all duration-300 ease-in-out ${
           isHeaderVisible
             ? 'translate-y-0 opacity-100'
             : '-translate-y-full opacity-0 pointer-events-none'
@@ -412,36 +409,42 @@ export default function Home() {
         </div>
       </footer>
 
-      <MobileNavDrawer
-        isOpen={isMobileNavOpen}
-        onClose={() => setIsMobileNavOpen(false)}
-        isGirls={isGirls}
-        isDark={isDark}
-        onOpenMistakeNotebook={() => setIsMistakeNotebookOpen(true)}
-        onOpenMicroSession={() => setIsMicroSessionOpen(true)}
-        onOpenWrapUp={() => setIsWrapUpOpen(true)}
-        onOpenDevCredits={() => setIsDevCreditsOpen(true)}
-        onOpenEditProfile={() => setIsWelcomeModalOpen(true)}
-        onOpenHurdles={() => setIsHurdlesModalOpen(true)}
-        onOpenExamBuilder={() => setIsExamBuilderOpen(true)}
-        onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
-        onOpenRecoveryPlanner={() => setIsRecoveryPlannerOpen(true)}
-        onOpenFocusAmbience={() => setIsFocusAmbienceOpen(true)}
-        onOpenMathScratchpad={() => setIsMathScratchpadOpen(true)}
-        onOpenStudentBinder={() => setIsStudentBinderOpen(true)}
-      />
+      {isMobileNavOpen && (
+        <MobileNavDrawer
+          isOpen={isMobileNavOpen}
+          onClose={() => setIsMobileNavOpen(false)}
+          isGirls={isGirls}
+          isDark={isDark}
+          onOpenMistakeNotebook={() => setIsMistakeNotebookOpen(true)}
+          onOpenMicroSession={() => setIsMicroSessionOpen(true)}
+          onOpenWrapUp={() => setIsWrapUpOpen(true)}
+          onOpenDevCredits={() => setIsDevCreditsOpen(true)}
+          onOpenEditProfile={() => setIsWelcomeModalOpen(true)}
+          onOpenHurdles={() => setIsHurdlesModalOpen(true)}
+          onOpenExamBuilder={() => setIsExamBuilderOpen(true)}
+          onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
+          onOpenRecoveryPlanner={() => setIsRecoveryPlannerOpen(true)}
+          onOpenFocusAmbience={() => setIsFocusAmbienceOpen(true)}
+          onOpenMathScratchpad={() => setIsMathScratchpadOpen(true)}
+          onOpenStudentBinder={() => setIsStudentBinderOpen(true)}
+        />
+      )}
 
-      <DeveloperCreditsModal
-        isOpen={isDevCreditsOpen}
-        onClose={() => setIsDevCreditsOpen(false)}
-        isGirls={isGirls}
-      />
+      {isDevCreditsOpen && (
+        <DeveloperCreditsModal
+          isOpen={isDevCreditsOpen}
+          onClose={() => setIsDevCreditsOpen(false)}
+          isGirls={isGirls}
+        />
+      )}
 
-      <WelcomeStudentModal
-        isOpen={isWelcomeModalOpen}
-        onClose={() => setIsWelcomeModalOpen(false)}
-        isInitialOnboarding={!studentName}
-      />
+      {isWelcomeModalOpen && (
+        <WelcomeStudentModal
+          isOpen={isWelcomeModalOpen}
+          onClose={() => setIsWelcomeModalOpen(false)}
+          isInitialOnboarding={!studentName}
+        />
+      )}
 
       <PortalModalsHost
         activeSubject={activeSubject}

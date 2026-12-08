@@ -114,7 +114,7 @@ export function WelcomeStudentModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-student-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 md:bg-black/70 md:backdrop-blur-md animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           handleDismiss();
