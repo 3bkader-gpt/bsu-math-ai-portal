@@ -17,6 +17,7 @@ import {
   EXAM_SCHEDULE_PDF_URL,
   FINALS_SUBJECTS,
   daysUntil,
+  getActiveFinalsChapters,
   getCairoDateISO,
   getFinalsSubjectById,
   getTodayScheduleBlock,
@@ -58,13 +59,13 @@ export default function FinalsHubPage() {
   }, []);
 
   const totalChapters = useMemo(
-    () => FINALS_SUBJECTS.reduce((acc, s) => acc + s.chapters.length, 0),
+    () => FINALS_SUBJECTS.reduce((acc, s) => acc + getActiveFinalsChapters(s).length, 0),
     []
   );
   const completedCount = useMemo(
     () =>
       FINALS_SUBJECTS.reduce(
-        (acc, s) => acc + s.chapters.filter((c) => Boolean(doneChapters[c.id])).length,
+        (acc, s) => acc + getActiveFinalsChapters(s).filter((c) => Boolean(doneChapters[c.id])).length,
         0
       ),
     [doneChapters]
@@ -79,8 +80,9 @@ export default function FinalsHubPage() {
     for (const s of FINALS_SUBJECTS) {
       if (s.category === 'specialty') specialty += 1;
       else pedagogy += 1;
-      const done = s.chapters.filter((c) => Boolean(doneChapters[c.id])).length;
-      if (s.chapters.length === 0 || done < s.chapters.length) {
+      const active = getActiveFinalsChapters(s);
+      const done = active.filter((c) => Boolean(doneChapters[c.id])).length;
+      if (active.length === 0 || done < active.length) {
         unfinished += 1;
       }
     }
@@ -97,8 +99,9 @@ export default function FinalsHubPage() {
       if (filter === 'specialty') return s.category === 'specialty';
       if (filter === 'pedagogy') return s.category === 'pedagogy';
       if (filter === 'unfinished') {
-        const done = s.chapters.filter((c) => Boolean(doneChapters[c.id])).length;
-        return s.chapters.length === 0 || done < s.chapters.length;
+        const active = getActiveFinalsChapters(s);
+        const done = active.filter((c) => Boolean(doneChapters[c.id])).length;
+        return active.length === 0 || done < active.length;
       }
       return true;
     });
@@ -438,10 +441,11 @@ export default function FinalsHubPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {filteredSubjects.map((subject) => {
                   const days = daysUntil(subject.examDate, todayISO);
-                  const doneInSub = subject.chapters.filter((c) =>
+                  const activeInSub = getActiveFinalsChapters(subject);
+                  const doneInSub = activeInSub.filter((c) =>
                     Boolean(doneChapters[c.id])
                   ).length;
-                  const totalInSub = subject.chapters.length;
+                  const totalInSub = activeInSub.length;
                   const pct =
                     totalInSub > 0 ? Math.round((doneInSub / totalInSub) * 100) : 0;
                   const isComplete = pct === 100 && totalInSub > 0;

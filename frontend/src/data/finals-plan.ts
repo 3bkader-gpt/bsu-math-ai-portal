@@ -30,6 +30,7 @@ export interface FinalsChapter {
   videos: FinalsVideo[];
   lectureIds?: number[];
   trapNote?: string;
+  comingSoon?: boolean;
 }
 
 export interface FinalsSubject {
@@ -92,6 +93,9 @@ const f = (key: string, title: string, category: FinalsFileCategory): FinalsFile
   category,
   url: `${FINALS_STORAGE_BASE}/${key}`,
 });
+
+const streamUrl = (assetId: number): string =>
+  `https://api.bsumath.bond/api/stream/${assetId}`;
 
 export const STUDY_SCHEDULE: StudyScheduleBlock[] = [
   // Phase 1: معسكر التخصص (14 يوم قبل الامتحانات)
@@ -764,6 +768,7 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     doctor: 'د. طه إبراهيم',
     examDate: '2027-01-12',
     category: 'specialty',
+    totalVideoHours: '3 ساعات فيديو (٤ محاضرات جاهزة)',
     bookAlerts: ['بصمة د. طه: أسئلة MCQ موقفية وتفاصيل دقيقة + مسائل مباشرة (روماني، موضع زائف، كسور وحدة، ضرب شبكة).'],
     files: [
       f('finals/sub_7/zatouna.pdf', 'زتونة د. طه والامتحان — فلسفة وتاريخ الرياضيات', 'zatouna'),
@@ -771,35 +776,185 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     ],
     chapters: [
       {
-        id: 'sub7-c1',
-        title: 'الفصل 1 و 2: فلسفة الرياضيات وتاريخها',
-        pages: 'ص 7–44',
-        summary: 'المذاهب الأربعة، النسق الرياضي، القيم التربوية الـ 8، الطريقة الطولية والعرضية.',
-        lectureIds: [71, 72],
-        videos: [],
-      },
-      {
-        id: 'sub7-c2',
-        title: 'الفصل 3 و 4: أنظمة العد القديمة والرياضيات المصرية',
-        pages: 'ص 45–100',
-        summary: 'المصري، البابلي الستيني، الروماني، الإغريقي، حساب الجمل + بردية رايند وموسكو، كسور الوحدة، الموضع الزائف، الهرم الناقص.',
-        lectureIds: [75, 90],
+        id: 'sub7-l1',
+        title: 'المحاضرة 1: فلسفة الرياضيات وبنيتها',
+        pages: 'المذاهب والنسق والقيم التربوية',
+        summary: 'المذاهب الأربعة (الحدسية، المنطقية، الشكلية، البنائية)، النسق الرياضي (المعرّفات واللامعرّفات والمسلّمات)، والقيم التربوية الـ ٨.',
+        lectureIds: [9],
         videos: [
           {
-            id: 'sub7-v1',
-            title: 'النظام البابلي الستيني',
-            channel: 'قناة أنا حر',
-            duration: '18د',
-            url: 'https://www.youtube.com/watch?v=82prRQlacQ0',
+            id: 'sub7-l1-p1',
+            title: 'الجزء 1: فلسفة الرياضيات وبنيتها',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '13د',
+            url: streamUrl(152),
+          },
+          {
+            id: 'sub7-l1-p2',
+            title: 'الجزء 2: تاريخ الرياضيات والمسائل',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '14د',
+            url: streamUrl(658),
           },
         ],
       },
       {
-        id: 'sub7-c3',
-        title: 'الفصل 5 و 6: الحضارة الإسلامية والعصور الحديثة',
-        pages: 'ص 101–158',
-        summary: 'رموز القلصادي، ضرب الشبكة، معادلات الخوارزمي الـ 6، قانون الكرخي + مخترعو الرموز (+,-,×,÷,=,∞,√,∫).',
+        id: 'sub7-l2',
+        title: 'المحاضرة 2: أنظمة العد القديمة وحساب الجمل',
+        pages: 'المصري · البابلي · الروماني · الإغريقي · الجُمّل',
+        summary: 'نشأة العد، النظام المصري الهيروغليفي، البابلي الستيني (القاعدة ٦٠)، الأرقام الرومانية، الإغريقية، وحساب الجُمل عند العرب + مسائل التحويل.',
+        lectureIds: [10],
+        videos: [
+          {
+            id: 'sub7-l2-p1',
+            title: 'الجزء 1: نشأة العد والنظام المصري',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '12د',
+            url: streamUrl(170),
+          },
+          {
+            id: 'sub7-l2-p2',
+            title: 'الجزء 2: الرافدين والرومان والإغريق',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '18د',
+            url: streamUrl(659),
+          },
+          {
+            id: 'sub7-l2-p3',
+            title: 'الجزء 3: العرب وحساب الجمل والمسائل',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '19د',
+            url: streamUrl(660),
+          },
+          {
+            id: 'sub7-v1',
+            title: 'النظام البابلي الستيني (شرح إضافي)',
+            channel: 'قناة أنا حر',
+            duration: '18د',
+            url: 'https://www.youtube.com/watch?v=82prRQlacQ0',
+            isOptional: true,
+          },
+        ],
+      },
+      {
+        id: 'sub7-l3',
+        title: 'المحاضرة 3: الحساب والكسور المصرية (رايند وموسكو وعين حورس)',
+        pages: 'بردية رايند · كسور الوحدة · المضاعفة والتنصيف',
+        summary: 'بردية رايند وموسكو، كسور الوحدة وكسور عين حورس، القانون الرابع وشيت الكسور، والجمع والضرب والقسمة بالطريقة المصرية.',
+        lectureIds: [11],
+        videos: [
+          {
+            id: 'sub7-l3-p1',
+            title: 'الجزء 1: بردية رايند وبردية موسكو',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '11د',
+            url: streamUrl(141),
+          },
+          {
+            id: 'sub7-l3-p2',
+            title: 'الجزء 2: كسور الوحدة وعين حورس',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '12د',
+            url: streamUrl(661),
+          },
+          {
+            id: 'sub7-l3-p3',
+            title: 'الجزء 3: القانون الرابع وشيت الكسور',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '12د',
+            url: streamUrl(662),
+          },
+          {
+            id: 'sub7-l3-p4',
+            title: 'الجزء 4: الجمع والضرب والقسمة المصرية',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '11د',
+            url: streamUrl(663),
+          },
+          {
+            id: 'sub7-l3-p5',
+            title: 'الجزء 5: حل شيت الضرب والقسمة',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '15د',
+            url: streamUrl(664),
+          },
+        ],
+      },
+      {
+        id: 'sub7-l4',
+        title: 'المحاضرة 4: الجبر المصري (الكومة والموضع الزائف والسبع منازل)',
+        pages: 'طريقة الكومة · الموضع الزائف · مسألة السبع منازل',
+        summary: 'حل معادلات الدرجة الأولى بطريقة الموضع الزائف (الكومة)، معادلات الدرجة الثانية، مسألة السبع منازل (مجموع المتتالية الهندسية)، ومسألة المية رغيف.',
+        lectureIds: [23],
+        videos: [
+          {
+            id: 'sub7-l4-p1',
+            title: 'الجزء 1: مسائل الكومة والموضع الزائف',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '14د',
+            url: streamUrl(121),
+          },
+          {
+            id: 'sub7-l4-p2',
+            title: 'الجزء 2: الدرجة الثانية ومسألة السبع منازل',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '14د',
+            url: streamUrl(665),
+          },
+          {
+            id: 'sub7-l4-p3',
+            title: 'الجزء 3: مسائل الشيت والمية رغيف',
+            channel: 'سلسلة فلسفة وتاريخ الرياضيات',
+            duration: '15د',
+            url: streamUrl(666),
+          },
+        ],
+      },
+      {
+        id: 'sub7-l5',
+        title: 'المحاضرة 5: الهندسة المصرية وحجم الهرم الناقص ودائرة أحمس',
+        summary: 'هرم سقارة والذراع الملكي، تقريب مساحة الدائرة عند أحمس، حجم الهرم الناقص، وحبل فيثاغورس.',
+        lectureIds: [71],
+        comingSoon: true,
+        videos: [],
+      },
+      {
+        id: 'sub7-l6',
+        title: 'المحاضرة 6: تصنيف الأعداد ورموز الجبر في الحضارة الإسلامية',
+        summary: 'إسهامات الخوارزمي والقلصادي وتصنيف الأعداد والمعادلات الجبرية الست.',
+        lectureIds: [72],
+        comingSoon: true,
+        videos: [],
+      },
+      {
+        id: 'sub7-l7',
+        title: 'المحاضرة 7: العمليات الحسابية وضرب الشبكة في الحضارة الإسلامية',
+        summary: 'طريقة ضرب الشبكة وقانون الكرخي والعمليات الحسابية في التراث العربي والإسلامي.',
+        lectureIds: [75],
+        comingSoon: true,
+        videos: [],
+      },
+      {
+        id: 'sub7-l9',
+        title: 'المحاضرة 9: مراجعة الميدتيرم والكشكول الشامل',
+        summary: 'مراجعة شاملة لقوانين ومسائل النصف الأول من المنهج.',
+        lectureIds: [90],
+        comingSoon: true,
+        videos: [],
+      },
+      {
+        id: 'sub7-l10',
+        title: 'المحاضرة 10: تجميع مسائل المنهج وأسئلة الامتحانات',
+        summary: 'تجميعات المسائل المحلولة وأفكار امتحان د. طه إبراهيم.',
         lectureIds: [91],
+        comingSoon: true,
+        videos: [],
+      },
+      {
+        id: 'sub7-l11',
+        title: 'المحاضرة 11: العصور الحديثة ومخترعو الرموز الرياضية',
+        summary: 'تاريخ تطور رموز الرياضيات الحديثة (+, −, ×, ÷, =, ∞, √, ∫) وأشهر علمائها.',
+        comingSoon: true,
         videos: [],
       },
     ],
@@ -1174,6 +1329,15 @@ export function getTodayScheduleBlock(todayISO: string = getCairoDateISO()): Stu
 
 export function getFinalsSubjectById(subjectId: number): FinalsSubject | undefined {
   return FINALS_SUBJECTS.find((s) => s.subjectId === subjectId);
+}
+
+/**
+ * Returns non-placeholder chapters for readiness progress tracking.
+ * Falls back to all chapters if a subject has no active chapters yet.
+ */
+export function getActiveFinalsChapters(subject: FinalsSubject): FinalsChapter[] {
+  const ready = subject.chapters.filter((c) => !c.comingSoon);
+  return ready.length > 0 ? ready : subject.chapters;
 }
 
 export function getSubjectFoundationById(subjectId: number): SubjectFoundationMap | undefined {

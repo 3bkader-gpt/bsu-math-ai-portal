@@ -50,6 +50,9 @@ export default function FinalsVideoModal({
   if (!video) return null;
 
   const embedUrl = extractYoutubeEmbedUrl(video.url);
+  const isDirectVideo =
+    !embedUrl &&
+    (/\/api\/stream\/\d+/i.test(video.url) || /\.(mp4|webm|m4v)(\?|$)/i.test(video.url));
 
   return (
     <div
@@ -131,6 +134,16 @@ export default function FinalsVideoModal({
               className="w-full h-full"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
+            />
+          ) : isDirectVideo ? (
+            <video
+              key={video.url}
+              controls
+              autoPlay
+              playsInline
+              preload="metadata"
+              src={video.url}
+              className="w-full h-full bg-black"
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-white p-6 text-center">

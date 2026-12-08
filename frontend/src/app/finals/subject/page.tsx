@@ -22,6 +22,7 @@ import {
 import {
   FINALS_SUBJECTS,
   daysUntil,
+  getActiveFinalsChapters,
   getCairoDateISO,
   getFinalsSubjectById,
   getSubjectFoundationById,
@@ -90,7 +91,7 @@ export default function FinalsSubjectPage() {
 
       const sub = getFinalsSubjectById(resolvedId) || FINALS_SUBJECTS[0];
       trackFinalsActivity('finals_visit', { page: 'subject', subjectId: sub.subjectId }, `visit_sub_${sub.subjectId}`);
-      const firstUndone = sub.chapters.find((c) => !parsedChapters[c.id]) || sub.chapters[0];
+      const firstUndone = sub.chapters.find((c) => !c.comingSoon && !parsedChapters[c.id]) || sub.chapters[0];
       if (firstUndone) setOpenChapterId(firstUndone.id);
     } catch {}
   }, []);
@@ -123,7 +124,7 @@ export default function FinalsSubjectPage() {
     const sub = getFinalsSubjectById(nextId);
     if (sub) {
       trackFinalsActivity('finals_visit', { page: 'subject', subjectId: sub.subjectId }, `visit_sub_${sub.subjectId}`);
-      const firstUndone = sub.chapters.find((c) => !doneChapters[c.id]) || sub.chapters[0];
+      const firstUndone = sub.chapters.find((c) => !c.comingSoon && !doneChapters[c.id]) || sub.chapters[0];
       setOpenChapterId(firstUndone ? firstUndone.id : null);
     }
   };
@@ -174,8 +175,9 @@ export default function FinalsSubjectPage() {
   const days = daysUntil(subject.examDate, todayISO);
   const isUrgent = days >= 0 && days <= 3;
   const isPast = days < 0;
-  const doneInSubject = subject.chapters.filter((c) => Boolean(doneChapters[c.id])).length;
-  const totalInSubject = subject.chapters.length;
+  const activeChapters = useMemo(() => getActiveFinalsChapters(subject), [subject]);
+  const doneInSubject = activeChapters.filter((c) => Boolean(doneChapters[c.id])).length;
+  const totalInSubject = activeChapters.length;
   const pct = totalInSubject > 0 ? Math.round((doneInSubject / totalInSubject) * 100) : 0;
   const isSubjectComplete = totalInSubject > 0 && doneInSubject === totalInSubject;
   const hasFoundation = Boolean(getSubjectFoundationById(subject.subjectId));
@@ -184,8 +186,9 @@ export default function FinalsSubjectPage() {
   const nextUnfinishedSubject = useMemo(() => {
     return FINALS_SUBJECTS.find((s) => {
       if (s.subjectId === subject.subjectId) return false;
-      const done = s.chapters.filter((c) => Boolean(doneChapters[c.id])).length;
-      return s.chapters.length > 0 && done < s.chapters.length;
+      const active = getActiveFinalsChapters(s);
+      const done = active.filter((c) => Boolean(doneChapters[c.id])).length;
+      return active.length > 0 && done < active.length;
     });
   }, [subject.subjectId, doneChapters]);
 
@@ -541,11 +544,12 @@ export default function FinalsSubjectPage() {
         {tab === 'full' && (
           <section className="space-y-3">
             {subject.chapters.map((chapter, idx) => {
-              const checked = Boolean(doneChapters[chapter.id]);
+              const checked = !chapter.comingSoon && Boolean(doneChapters[chapter.id]);
               const isOpen = openChapterId === chapter.id;
               const isNextStep =
+                !chapter.comingSoon &&
                 !checked &&
-                subject.chapters.findIndex((c) => !doneChapters[c.id]) === idx;
+                subject.chapters.findIndex((c) => !c.comingSoon && !doneChapters[c.id]) === idx;
               const watchedVideosCount = chapter.videos.filter((v) =>
                 Boolean(doneVideos[v.id])
               ).length;
@@ -607,6 +611,18 @@ export default function FinalsSubjectPage() {
                               ابدأ هنا
                             </span>
                           )}
+                          {chapter.comingSoon && (
+                            <span
+                              className="px-2 py-0.5 rounded-md text-[10px] font-bold border"
+                              style={{
+                                backgroundColor: 'var(--bg-inset)',
+                                borderColor: 'var(--border-subtle)',
+                                color: 'var(--text-muted)',
+                              }}
+                            >
+                              قريبًا
+                            </span>
+                          )}
                         </div>
 
                         <div
@@ -657,6 +673,20 @@ export default function FinalsSubjectPage() {
                         >
                           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                           <span className="leading-relaxed">{chapter.trapNote}</span>
+                        </div>
+                      )}
+
+                      {chapter.comingSoon && chapter.videos.length === 0 && (
+                        <div
+                          className="text-xs px-3 py-2.5 rounded-xl border flex items-center gap-2 font-semibold"
+                          style={{
+                            backgroundColor: 'var(--bg-inset)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--text-muted)',
+                          }}
+                        >
+                          <Clock className="w-4 h-4 shrink-0" />
+                          <span>قريبًا — جاري تجهيز ورفع فيديوهات هذه المحاضرة تباعًا.</span>
                         </div>
                       )}
 
@@ -786,7 +816,11 @@ export default function FinalsSubjectPage() {
                                   color: 'var(--text-primary)',
                                 }}
                               >
-                                <span>محاضرة {i + 1}</span>
+                                <span>
+                                  {chapter.lectureIds && chapter.lectureIds.length === 1
+                                    ? 'ملخص وكويز المحاضرة على المنصة'
+                                    : `محاضرة ${i + 1}`}
+                                </span>
                                 <ExternalLink
                                   className="w-3.5 h-3.5"
                                   style={{ color: 'var(--accent)' }}
@@ -798,34 +832,36 @@ export default function FinalsSubjectPage() {
                       )}
 
                       {/* Step 3: Complete & Advance CTA */}
-                      <div className="pt-1">
-                        <button
-                          type="button"
-                          onClick={() => toggleChapter(chapter.id, !checked)}
-                          className="w-full min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer"
-                          style={
-                            checked
-                              ? {
-                                  backgroundColor: 'var(--bg-inset)',
-                                  color: 'var(--text-secondary)',
-                                  border: '1px solid var(--border-subtle)',
-                                }
-                              : {
-                                  backgroundColor: 'var(--accent)',
-                                  color: 'var(--accent-fg)',
-                                }
-                          }
-                        >
-                          <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          <span>
-                            {checked
-                              ? 'تم إنهاء هذا الباب (اضغط للتراجع)'
-                              : idx < subject.chapters.length - 1
-                                ? 'خلصت الباب ده ← افتح الباب اللي بعده'
-                                : 'خلصت آخر باب في المادة ✓'}
-                          </span>
-                        </button>
-                      </div>
+                      {!chapter.comingSoon && (
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            onClick={() => toggleChapter(chapter.id, !checked)}
+                            className="w-full min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer"
+                            style={
+                              checked
+                                ? {
+                                    backgroundColor: 'var(--bg-inset)',
+                                    color: 'var(--text-secondary)',
+                                    border: '1px solid var(--border-subtle)',
+                                  }
+                                : {
+                                    backgroundColor: 'var(--accent)',
+                                    color: 'var(--accent-fg)',
+                                  }
+                            }
+                          >
+                            <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            <span>
+                              {checked
+                                ? 'تم إنهاء هذا الباب (اضغط للتراجع)'
+                                : idx < subject.chapters.length - 1
+                                  ? 'خلصت الباب ده ← افتح الباب اللي بعده'
+                                  : 'خلصت آخر باب في المادة ✓'}
+                            </span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

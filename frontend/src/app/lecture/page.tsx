@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState, useEffect, useRef } from 'react';
+import { Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import MathRenderer from '@/components/MathRenderer';
@@ -192,6 +192,7 @@ function LectureContent() {
 
   // Lecture State
   const [lectureBundle, setLectureBundle] = useState<AcademicLectureBundle | null>(null);
+  const [selectedVideoIndex, setSelectedVideoIndex] = useState(0);
   const [subjectName, setSubjectName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -579,9 +580,24 @@ function LectureContent() {
     handleDownloadOriginalFile(`/api/study-guides/${studyGuideAsset.id}/pdf`, defaultName, 'study-guide');
   };
 
+  useEffect(() => {
+    setSelectedVideoIndex(0);
+  }, [lectureBundle?.id]);
+
   // Assets Helpers
   const audioAsset = lectureBundle?.assets?.find((a) => a.asset_type === 'audio');
-  const videoAsset = lectureBundle?.assets?.find((a) => a.asset_type === 'video');
+  const videoAssets = useMemo(() => {
+    const raw = (lectureBundle?.assets || []).filter(
+      (a) => a.asset_type === 'video' && (a.has_telegram || a.telegram_message_id)
+    );
+    return [...raw].sort((a, b) => {
+      const partA = Number((a.title || '').match(/(?:الجزء|ج)\s*(\d+)/)?.[1] ?? Number.MAX_SAFE_INTEGER);
+      const partB = Number((b.title || '').match(/(?:الجزء|ج)\s*(\d+)/)?.[1] ?? Number.MAX_SAFE_INTEGER);
+      if (partA !== partB) return partA - partB;
+      return a.id - b.id;
+    });
+  }, [lectureBundle?.assets]);
+  const videoAsset = videoAssets[selectedVideoIndex] || videoAssets[0];
   const isAudioReady = Boolean(audioAsset && (audioAsset.has_telegram || audioAsset.telegram_message_id));
   const isVideoReady = Boolean(videoAsset && (videoAsset.has_telegram || videoAsset.telegram_message_id));
 
@@ -1322,7 +1338,39 @@ function LectureContent() {
                   }}
                   className="rounded-3xl overflow-hidden border shadow-2xl"
                 >
+                  {videoAssets.length > 1 && (
+                    <div
+                      className="p-3 sm:p-4 border-b flex flex-wrap items-center gap-2"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-subtle)',
+                      }}
+                    >
+                      <span className="text-xs font-bold ml-1" style={{ color: 'var(--text-muted)' }}>
+                        أجزاء الفيديو ({videoAssets.length}):
+                      </span>
+                      {videoAssets.map((va, idx) => {
+                        const isSel = idx === selectedVideoIndex;
+                        return (
+                          <button
+                            key={va.id}
+                            type="button"
+                            onClick={() => setSelectedVideoIndex(idx)}
+                            className="px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer"
+                            style={{
+                              backgroundColor: isSel ? 'var(--accent)' : 'var(--bg-inset)',
+                              borderColor: isSel ? 'var(--accent)' : 'var(--border-subtle)',
+                              color: isSel ? 'var(--accent-fg)' : 'var(--text-primary)',
+                            }}
+                          >
+                            {va.title || `الجزء ${idx + 1}`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   <video
+                    key={videoAsset.id}
                     controls
                     playsInline
                     preload="metadata"
@@ -1353,23 +1401,41 @@ function LectureContent() {
                     onEnded={() => {
                       videoDetectorRef.current?.onEnded();
                       flushResumeState();
+                      if (selectedVideoIndex < videoAssets.length - 1) {
+                        setSelectedVideoIndex((prev) => prev + 1);
+                      }
                     }}
                   >
                     {content.videoTab.unsupported}
                   </video>
                   <div
-                    className="p-5 flex items-center justify-between text-xs sm:text-sm font-medium border-t border-white/10"
+                    className="p-5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium border-t border-white/10"
                     style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-muted)' }}
                   >
                     <span className="font-bold text-sm sm:text-base" style={{ color: 'var(--text-primary)' }}>
                       {videoAsset.title}
                     </span>
-                    <span className="font-mono">
-                      {content.videoTab.fileSizeFormat.replace(
-                        '{size}',
-                        (((videoAsset.file_size_bytes || 0) / (1024 * 1024)).toFixed(1))
+                    <div className="flex items-center gap-3">
+                      {videoAssets.length > 1 && selectedVideoIndex < videoAssets.length - 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedVideoIndex((prev) => prev + 1)}
+                          className="px-3 py-1 rounded-lg text-xs font-bold cursor-pointer"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          الجزء التالي ←
+                        </button>
                       )}
-                    </span>
+                      <span className="font-mono">
+                        {content.videoTab.fileSizeFormat.replace(
+                          '{size}',
+                          (((videoAsset.file_size_bytes || 0) / (1024 * 1024)).toFixed(1))
+                        )}
+                      </span>
+                    </div>
                   </div>
 
                   {videoAsset.telegram_message_id && (
