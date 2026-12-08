@@ -114,11 +114,34 @@ const SCHEMA_JSON_LD = {
   ],
 };
 
+// Set to false (or revert this commit) to restore the portal immediately.
+const SITE_PAUSED = true;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  if (SITE_PAUSED) {
+    return (
+      <html lang="ar" dir="rtl" className={`${cairo.variable} ${outfit.variable}`} suppressHydrationWarning>
+        <body className="min-h-screen antialiased flex items-center justify-center p-6 bg-[#0B0F14] text-[#F1F5F9]">
+          <main className="w-full max-w-md rounded-3xl border border-white/10 bg-[#131A22] p-8 text-center shadow-2xl space-y-4">
+            <div className="mx-auto w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl">
+              ⏸️
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+              المنصة متوقفة مؤقتًا
+            </h1>
+            <p className="text-sm leading-relaxed text-slate-300">
+              تم إيقاف المنصة مؤقتًا في الوقت الحالي. سيتم الإعلان في حال إعادة التشغيل.
+            </p>
+          </main>
+        </body>
+      </html>
+    );
+  }
+
   return (
     <html lang="ar" dir="rtl" className={`${cairo.variable} ${outfit.variable} overflow-x-clip max-w-[100vw]`} suppressHydrationWarning>
       <head>
