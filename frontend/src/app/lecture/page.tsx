@@ -601,6 +601,15 @@ function LectureContent() {
   const isAudioReady = Boolean(audioAsset && (audioAsset.has_telegram || audioAsset.telegram_message_id));
   const isVideoReady = Boolean(videoAsset && (videoAsset.has_telegram || videoAsset.telegram_message_id));
 
+  useEffect(() => {
+    if (!lectureBundle || tabParam) return;
+    const saved = getLocalResumeState();
+    if (saved && saved.lectureId === lectureBundle.id && saved.lastTab) return;
+    if (!isAudioReady && isVideoReady) {
+      setActiveTabState('video');
+    }
+  }, [lectureBundle, tabParam, isAudioReady, isVideoReady]);
+
   const originalPdfAssets = [...(lectureBundle?.assets || []).filter(
     (a) =>
       (a.asset_type === 'original_pdf' || a.asset_type === 'pdf') &&
