@@ -378,7 +378,7 @@ export default function FinalsHubPage() {
                     <BookOpen className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-sm">كتب الدكاترة PDF (١٢ كتاب)</div>
+                    <div className="font-bold text-sm">كتب الدكاترة PDF (١١ مادة)</div>
                     <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
                       كل كتب الدكاترة للتخصص والتربوي — فتح وتحميل مباشر
                     </div>

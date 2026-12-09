@@ -5,11 +5,20 @@ export interface FullTextbook {
   subjectId: number;
   category: 'specialty' | 'pedagogy';
   title: string;
+  shortLabel?: string;
   doctor: string;
   key: string;
   url: string;
   sizeLabel: string;
   note?: string;
+}
+
+export interface FullCourseBookGroup {
+  subjectId: number;
+  category: 'specialty' | 'pedagogy';
+  title: string;
+  doctor: string;
+  books: FullTextbook[];
 }
 
 const b = (
@@ -20,12 +29,14 @@ const b = (
   doctor: string,
   key: string,
   sizeLabel: string,
-  note?: string
+  note?: string,
+  shortLabel?: string
 ): FullTextbook => ({
   id,
   subjectId,
   category,
   title,
+  shortLabel,
   doctor,
   key,
   url: `${FINALS_STORAGE_BASE}/${key}`,
@@ -80,15 +91,6 @@ export const FULL_TEXTBOOKS: FullTextbook[] = [
     '1.1 ميجا'
   ),
   b(
-    'book-numtheory-orig',
-    10,
-    'specialty',
-    'كتاب مقدمة في نظرية العدد والمنطق (الأصلي)',
-    'د. محمد حسين',
-    'finals/books/numtheory_orig_book.pdf',
-    '20.9 ميجا'
-  ),
-  b(
     'book-numtheory-trans',
     10,
     'specialty',
@@ -96,7 +98,19 @@ export const FULL_TEXTBOOKS: FullTextbook[] = [
     'د. محمد حسين',
     'finals/books/numtheory_trans_book.pdf',
     '3.5 ميجا',
-    'نسخة مترجمة كاملة'
+    'نسخة مترجمة كاملة',
+    'الكامل المترجم'
+  ),
+  b(
+    'book-numtheory-orig',
+    10,
+    'specialty',
+    'كتاب مقدمة في نظرية العدد والمنطق (الأصلي)',
+    'د. محمد حسين',
+    'finals/books/numtheory_orig_book.pdf',
+    '20.9 ميجا',
+    'النسخة الأصلية',
+    'الكتاب الأصلي'
   ),
   b(
     'book-phil',
@@ -148,3 +162,26 @@ export const FULL_TEXTBOOKS: FullTextbook[] = [
 export function getBooksForSubject(subjectId: number): FullTextbook[] {
   return FULL_TEXTBOOKS.filter((book) => book.subjectId === subjectId);
 }
+
+const GROUP_TITLE_OVERRIDE: Record<number, string> = {
+  10: 'كتاب نظرية العدد والمنطق',
+};
+
+export const FULL_COURSE_BOOK_GROUPS: FullCourseBookGroup[] = (() => {
+  const map = new Map<number, FullCourseBookGroup>();
+  for (const book of FULL_TEXTBOOKS) {
+    const existing = map.get(book.subjectId);
+    if (existing) {
+      existing.books.push(book);
+    } else {
+      map.set(book.subjectId, {
+        subjectId: book.subjectId,
+        category: book.category,
+        title: GROUP_TITLE_OVERRIDE[book.subjectId] ?? book.title,
+        doctor: book.doctor,
+        books: [book],
+      });
+    }
+  }
+  return Array.from(map.values());
+})();

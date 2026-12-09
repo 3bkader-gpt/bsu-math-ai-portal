@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, Download, ExternalLink, Search } from 'lucide-react';
-import { FULL_TEXTBOOKS } from '@/data/full-books';
+import { FULL_COURSE_BOOK_GROUPS } from '@/data/full-books';
 
 interface FullBooksSectionProps {
   variant?: 'home' | 'page';
@@ -14,22 +14,23 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
   const [query, setQuery] = useState('');
 
   const specialtyCount = useMemo(
-    () => FULL_TEXTBOOKS.filter((b) => b.category === 'specialty').length,
+    () => FULL_COURSE_BOOK_GROUPS.filter((g) => g.category === 'specialty').length,
     []
   );
   const pedagogyCount = useMemo(
-    () => FULL_TEXTBOOKS.filter((b) => b.category === 'pedagogy').length,
+    () => FULL_COURSE_BOOK_GROUPS.filter((g) => g.category === 'pedagogy').length,
     []
   );
 
-  const visibleBooks = useMemo(() => {
+  const visibleGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return FULL_TEXTBOOKS.filter((book) => {
-      if (filter !== 'all' && book.category !== filter) return false;
+    return FULL_COURSE_BOOK_GROUPS.filter((group) => {
+      if (filter !== 'all' && group.category !== filter) return false;
       if (!q) return true;
       return (
-        book.title.toLowerCase().includes(q) ||
-        book.doctor.toLowerCase().includes(q)
+        group.title.toLowerCase().includes(q) ||
+        group.doctor.toLowerCase().includes(q) ||
+        group.books.some((book) => book.title.toLowerCase().includes(q))
       );
     });
   }, [filter, query]);
@@ -74,7 +75,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
                   color: 'var(--accent)',
                 }}
               >
-                {FULL_TEXTBOOKS.length} كتاب كامل
+                {FULL_COURSE_BOOK_GROUPS.length} مادة
               </span>
             </div>
             <p className="text-xs sm:text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
@@ -109,7 +110,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
           }}
         >
           {[
-            { id: 'all' as const, label: `الكل (${FULL_TEXTBOOKS.length})` },
+            { id: 'all' as const, label: `الكل (${FULL_COURSE_BOOK_GROUPS.length})` },
             { id: 'specialty' as const, label: `التخصص (${specialtyCount})` },
             { id: 'pedagogy' as const, label: `التربوي (${pedagogyCount})` },
           ].map((tab) => {
@@ -154,7 +155,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
       </div>
 
       {/* Books Grid */}
-      {visibleBooks.length === 0 ? (
+      {visibleGroups.length === 0 ? (
         <div
           className="rounded-2xl border p-6 text-center text-xs sm:text-sm font-semibold"
           style={{
@@ -167,11 +168,13 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {visibleBooks.map((book) => {
-            const isSpecialty = book.category === 'specialty';
+          {visibleGroups.map((group) => {
+            const isSpecialty = group.category === 'specialty';
+            const primaryBook = group.books[0];
+            const extraBooks = group.books.slice(1);
             return (
               <div
-                key={book.id}
+                key={group.subjectId}
                 className="rounded-2xl border p-3.5 flex flex-col justify-between gap-3 transition-colors hover:border-[var(--border-strong)]"
                 style={{
                   backgroundColor: 'var(--bg-inset)',
@@ -198,7 +201,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
                         color: 'var(--text-secondary)',
                       }}
                     >
-                      {book.sizeLabel}
+                      {group.books.length > 1 ? 'مترجم + أصلي' : primaryBook.sizeLabel}
                     </span>
                   </div>
 
@@ -206,48 +209,99 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
                     className="text-xs sm:text-sm font-extrabold leading-snug line-clamp-2"
                     style={{ color: 'var(--text-primary)' }}
                   >
-                    {book.title}
+                    {group.title}
                   </h4>
 
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
-                    <span>{book.doctor}</span>
-                    {book.note && (
+                    <span>{group.doctor}</span>
+                    {group.books.length > 1 && (
                       <>
                         <span className="opacity-50">·</span>
-                        <span style={{ color: 'var(--accent)' }}>{book.note}</span>
+                        <span style={{ color: 'var(--accent)' }}>متاح الكامل المترجم والأصلي</span>
                       </>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
-                  <a
-                    href={book.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 min-h-[38px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90"
-                    style={{
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--accent-fg)',
-                    }}
-                  >
-                    <Download className="w-3.5 h-3.5 shrink-0" />
-                    <span>فتح / تحميل PDF</span>
-                  </a>
+                {extraBooks.length === 0 ? (
+                  <div className="flex items-center gap-2 pt-1">
+                    <a
+                      href={primaryBook.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 min-h-[38px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90"
+                      style={{
+                        backgroundColor: 'var(--accent)',
+                        color: 'var(--accent-fg)',
+                      }}
+                    >
+                      <Download className="w-3.5 h-3.5 shrink-0" />
+                      <span>فتح / تحميل PDF</span>
+                    </a>
 
-                  <Link
-                    href={`/finals/subject?id=${book.subjectId}`}
-                    className="min-h-[38px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center shrink-0 transition-colors hover:border-[var(--border-strong)]"
-                    style={{
-                      backgroundColor: 'var(--bg-surface)',
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-secondary)',
-                    }}
-                    title="ملخصات وفيديوهات المادة في وضع الفاينال"
-                  >
-                    الفاينال
-                  </Link>
-                </div>
+                    <Link
+                      href={`/finals/subject?id=${group.subjectId}`}
+                      className="min-h-[38px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center shrink-0 transition-colors hover:border-[var(--border-strong)]"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-secondary)',
+                      }}
+                      title="ملخصات وفيديوهات المادة في وضع الفاينال"
+                    >
+                      الفاينال
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="space-y-1.5 pt-1">
+                    <a
+                      href={primaryBook.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full min-h-[38px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90"
+                      style={{
+                        backgroundColor: 'var(--accent)',
+                        color: 'var(--accent-fg)',
+                      }}
+                    >
+                      <Download className="w-3.5 h-3.5 shrink-0" />
+                      <span>{primaryBook.shortLabel || 'الكامل المترجم'} ({primaryBook.sizeLabel})</span>
+                    </a>
+
+                    <div className="flex items-center gap-2">
+                      {extraBooks.map((extraBook) => (
+                        <a
+                          key={extraBook.id}
+                          href={extraBook.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-h-[36px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors hover:border-[var(--border-strong)]"
+                          style={{
+                            backgroundColor: 'var(--bg-surface)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          <Download className="w-3 h-3 shrink-0" style={{ color: 'var(--accent)' }} />
+                          <span>{extraBook.shortLabel || extraBook.title} ({extraBook.sizeLabel})</span>
+                        </a>
+                      ))}
+
+                      <Link
+                        href={`/finals/subject?id=${group.subjectId}`}
+                        className="min-h-[36px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center shrink-0 transition-colors hover:border-[var(--border-strong)]"
+                        style={{
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--text-secondary)',
+                        }}
+                        title="ملخصات وفيديوهات المادة في وضع الفاينال"
+                      >
+                        الفاينال
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}

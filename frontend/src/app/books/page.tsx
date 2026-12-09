@@ -15,7 +15,7 @@ export default function FullBooksPage() {
         backHref="/"
         backLabel="الرئيسية"
         title="كتب الدكاترة PDF"
-        readinessLabel="١٢ كتاب"
+        readinessLabel="١١ مادة"
       />
 
       <main className="max-w-5xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-7">

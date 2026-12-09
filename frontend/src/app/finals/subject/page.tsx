@@ -897,80 +897,115 @@ export default function FinalsSubjectPage() {
               }
               return (
                 <>
-                  {subjectBooks.map((book) => (
-                    <a
-                      key={book.id}
-                      href={book.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() =>
-                        trackFinalsActivity('finals_pdf_open', {
-                          subjectId: subject.subjectId,
-                          fileKey: book.key,
-                          category: 'full_book',
-                        })
-                      }
-                      className="p-4 rounded-2xl border flex items-center justify-between gap-3 transition-colors hover:border-[var(--border-strong)]"
+                  {subjectBooks.length > 0 && (
+                    <div
+                      className="p-4 rounded-2xl border space-y-3"
                       style={{
                         backgroundColor: 'var(--bg-surface)',
                         borderColor: 'var(--accent)',
                         boxShadow: 'var(--card-shadow)',
                       }}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                          style={{
-                            backgroundColor: 'var(--accent-soft)',
-                            color: 'var(--accent)',
-                          }}
-                        >
-                          <BookOpen className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span
-                              className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
-                              style={{
-                                backgroundColor: 'var(--accent-soft)',
-                                color: 'var(--accent)',
-                              }}
-                            >
-                              الكتاب الكامل PDF
-                            </span>
-                            <span
-                              className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
-                              style={{
-                                backgroundColor: 'var(--bg-inset)',
-                                color: 'var(--text-secondary)',
-                              }}
-                            >
-                              {book.sizeLabel}
-                            </span>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                            style={{
+                              backgroundColor: 'var(--accent-soft)',
+                              color: 'var(--accent)',
+                            }}
+                          >
+                            <BookOpen className="w-5 h-5" />
                           </div>
-                          <div className="text-sm sm:text-base font-extrabold truncate">
-                            {book.title}
-                          </div>
-                          {book.note && (
-                            <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
-                              {book.note}
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
+                                style={{
+                                  backgroundColor: 'var(--accent-soft)',
+                                  color: 'var(--accent)',
+                                }}
+                              >
+                                كتاب الدكتور PDF
+                              </span>
+                              <span
+                                className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
+                                style={{
+                                  backgroundColor: 'var(--bg-inset)',
+                                  color: 'var(--text-secondary)',
+                                }}
+                              >
+                                {subjectBooks.length > 1 ? 'مترجم + أصلي' : subjectBooks[0].sizeLabel}
+                              </span>
                             </div>
-                          )}
+                            <div className="text-sm sm:text-base font-extrabold truncate">
+                              {subjectBooks.length > 1 ? `كتاب ${subject.name}` : subjectBooks[0].title}
+                            </div>
+                          </div>
                         </div>
+
+                        {subjectBooks.length === 1 && (
+                          <a
+                            href={subjectBooks[0].url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() =>
+                              trackFinalsActivity('finals_pdf_open', {
+                                subjectId: subject.subjectId,
+                                fileKey: subjectBooks[0].key,
+                                category: 'full_book',
+                              })
+                            }
+                            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[38px] rounded-xl text-xs font-extrabold"
+                            style={{
+                              backgroundColor: 'var(--accent)',
+                              color: 'var(--accent-fg)',
+                            }}
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>افتح الكتاب</span>
+                          </a>
+                        )}
                       </div>
 
-                      <span
-                        className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl text-xs font-extrabold"
-                        style={{
-                          backgroundColor: 'var(--accent)',
-                          color: 'var(--accent-fg)',
-                        }}
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        <span className="hidden xs:inline">افتح الكتاب</span>
-                      </span>
-                    </a>
-                  ))}
+                      {subjectBooks.length > 1 && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {subjectBooks.map((book, idx) => (
+                            <a
+                              key={book.id}
+                              href={book.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() =>
+                                trackFinalsActivity('finals_pdf_open', {
+                                  subjectId: subject.subjectId,
+                                  fileKey: book.key,
+                                  category: 'full_book',
+                                })
+                              }
+                              className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3 min-h-[38px] rounded-xl text-xs font-extrabold border transition-opacity hover:opacity-90"
+                              style={
+                                idx === 0
+                                  ? {
+                                      backgroundColor: 'var(--accent)',
+                                      borderColor: 'var(--accent)',
+                                      color: 'var(--accent-fg)',
+                                    }
+                                  : {
+                                      backgroundColor: 'var(--bg-inset)',
+                                      borderColor: 'var(--border-subtle)',
+                                      color: 'var(--text-primary)',
+                                    }
+                              }
+                            >
+                              <Download className="w-3.5 h-3.5 shrink-0" />
+                              <span>{book.shortLabel || book.title} ({book.sizeLabel})</span>
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {subject.files.map((file) => {
                 const meta = fileCategoryMeta(file.category);

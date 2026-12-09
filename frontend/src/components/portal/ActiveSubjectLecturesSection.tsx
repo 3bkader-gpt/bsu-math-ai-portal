@@ -205,7 +205,7 @@ export default function ActiveSubjectLecturesSection({
               title={`${book.title} — ${book.sizeLabel}`}
             >
               <span>📘</span>
-              <span>{subjectBooks.length > 1 ? book.title : `الكتاب الكامل PDF (${book.sizeLabel})`}</span>
+              <span>{subjectBooks.length > 1 ? `${book.shortLabel || book.title} (${book.sizeLabel})` : `كتاب الدكتور PDF (${book.sizeLabel})`}</span>
             </a>
           ));
         })()}
