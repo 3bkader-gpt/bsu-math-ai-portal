@@ -688,7 +688,7 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     subjectId: 2,
     name: 'استاتيكا (٢) — التحليل الاتجاهي ومركز الثقل',
     shortName: 'استاتيكا 2',
-    doctor: 'د. آية ماهر',
+    doctor: 'د. آية',
     examDate: '2027-01-05',
     category: 'specialty',
     totalVideoHours: '4.4 ساعات',
