@@ -341,7 +341,7 @@ export default function Home() {
               }}
             >
               <span>📚</span>
-              <span>الكتب الكاملة PDF (١٢ كتاب)</span>
+              <span>كتب الدكاترة (١٢ كتاب PDF)</span>
             </Link>
           </div>
         </div>

@@ -14,7 +14,7 @@ export default function FullBooksPage() {
       <FinalsHeader
         backHref="/"
         backLabel="الرئيسية"
-        title="الكتب الكاملة PDF"
+        title="كتب الدكاترة PDF"
         readinessLabel="١٢ كتاب"
       />
 

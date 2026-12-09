@@ -64,7 +64,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
                 className="text-base sm:text-xl font-black tracking-tight"
                 style={{ color: 'var(--text-primary)' }}
               >
-                الكتب الكاملة للمواد (PDF)
+                كتب الدكاترة الكاملة (PDF)
               </h3>
               <span
                 className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold border tabular-nums"
@@ -78,7 +78,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
               </span>
             </div>
             <p className="text-xs sm:text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
-              جميع الكتب والمقررات الدراسية كاملة بصيغة PDF للتحميل المباشر والمذاكرة.
+              جميع كتب الدكاترة والمقررات الدراسية كاملة بصيغة PDF للتحميل المباشر والمذاكرة.
             </p>
           </div>
         </div>
@@ -93,7 +93,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
               color: 'var(--text-primary)',
             }}
           >
-            <span>فتح صفحة الكتب الكاملة</span>
+            <span>فتح صفحة كتب الدكاترة</span>
             <ExternalLink className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
           </Link>
         )}

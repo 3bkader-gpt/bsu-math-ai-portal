@@ -299,7 +299,7 @@ export function MobileNavDrawer({
               >
                 <div className="flex items-center gap-2">
                   <span className="text-base">📚</span>
-                  <span>الكتب الكاملة PDF (١٢ كتاب)</span>
+                  <span>كتب الدكاترة PDF (١٢ كتاب)</span>
                 </div>
                 <ChevronLeft className="w-4 h-4 opacity-70" />
               </Link>
