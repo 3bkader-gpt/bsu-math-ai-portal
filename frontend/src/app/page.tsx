@@ -25,6 +25,7 @@ import {
 import { usePortalCatalog } from '@/hooks/usePortalCatalog';
 import SubjectsCatalogSection from '@/components/portal/SubjectsCatalogSection';
 import ActiveSubjectLecturesSection from '@/components/portal/ActiveSubjectLecturesSection';
+import FullBooksSection from '@/components/books/FullBooksSection';
 
 const MobileNavDrawer = dynamic(() => import('@/components/MobileNavDrawer'), { ssr: false });
 const DeveloperCreditsModal = dynamic(() => import('@/components/DeveloperCreditsModal'), { ssr: false });
@@ -329,6 +330,33 @@ export default function Home() {
             />
             <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 mt-0.5 pointer-events-none" style={{ color: 'var(--text-muted)' }} />
           </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <a
+              href="#full-books-section"
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-xl border text-xs sm:text-sm font-extrabold transition-colors hover:border-[var(--border-strong)]"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--accent)',
+                color: 'var(--accent)',
+              }}
+            >
+              <span>📚</span>
+              <span>الكتب الكاملة PDF (١٢ كتاب)</span>
+            </a>
+            <Link
+              href="/books"
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-xl border text-xs sm:text-sm font-bold transition-colors hover:border-[var(--border-strong)]"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <span>🔗</span>
+              <span>صفحة الكتب المستقلة</span>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -369,6 +397,8 @@ export default function Home() {
             onOpenStudentBinder={() => setIsStudentBinderOpen(true)}
           />
         )}
+
+        <FullBooksSection variant="home" />
       </main>
 
       {/* Academic Footer with subtle Admin Link */}

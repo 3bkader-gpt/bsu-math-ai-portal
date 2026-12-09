@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { 
   X, 
   Sun, 
@@ -286,6 +287,23 @@ export function MobileNavDrawer({
             </h3>
             
             <div className="space-y-1">
+              <Link
+                href="/books"
+                onClick={onClose}
+                className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-extrabold transition-all hover:scale-[1.01] active:scale-[0.99]"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  borderColor: 'var(--accent)',
+                  color: 'var(--accent)',
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-base">📚</span>
+                  <span>الكتب الكاملة PDF (١٢ كتاب)</span>
+                </div>
+                <ChevronLeft className="w-4 h-4 opacity-70" />
+              </Link>
+
               {onOpenMistakeNotebook && (
                 <button
                   onClick={() => {

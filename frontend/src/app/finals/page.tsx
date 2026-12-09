@@ -362,6 +362,33 @@ export default function FinalsHubPage() {
                   style={{ color: 'var(--text-muted)' }}
                 />
               </Link>
+
+              <Link
+                href="/books"
+                className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-inset)] group"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    <BookOpen className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm">الكتب الكاملة PDF (١٢ كتاب)</div>
+                    <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
+                      كل كتب التخصص والتربوي كاملة — فتح وتحميل مباشر
+                    </div>
+                  </div>
+                </div>
+                <ChevronLeft
+                  className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                  style={{ color: 'var(--text-muted)' }}
+                />
+              </Link>
             </nav>
           </aside>
 

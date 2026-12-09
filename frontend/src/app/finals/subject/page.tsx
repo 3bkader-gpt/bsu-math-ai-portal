@@ -30,6 +30,7 @@ import {
 } from '@/data/finals-plan';
 import FinalsVideoModal, { type ActiveVideoState } from '@/components/finals/FinalsVideoModal';
 import FinalsHeader from '@/components/finals/FinalsHeader';
+import { getBooksForSubject } from '@/data/full-books';
 import { trackFinalsActivity } from '@/lib/finalsTelemetry';
 import { formatArabicDateFull, formatChapterUnit, formatVideoHours } from '@/lib/finalsFormatters';
 
@@ -869,27 +870,109 @@ export default function FinalsSubjectPage() {
           </section>
         )}
 
-        {/* Tab 2: Rescue (PDFs & Files) */}
+        {/* Tab 2: Rescue (PDFs & Files + Full Textbooks) */}
         {tab === 'rescue' && (
           <section className="space-y-2.5">
-            {subject.files.length === 0 ? (
-              <div
-                className="rounded-2xl border p-8 text-center space-y-2"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                }}
-              >
-                <BookOpen
-                  className="w-7 h-7 mx-auto"
-                  style={{ color: 'var(--accent)' }}
-                />
-                <div className="font-bold text-sm">
-                  هذه المادة تعتمد على منصة الدكتور ومحاضرات المنصة.
-                </div>
-              </div>
-            ) : (
-              subject.files.map((file) => {
+            {(() => {
+              const subjectBooks = getBooksForSubject(subject.subjectId);
+              const hasAnyResources = subjectBooks.length > 0 || subject.files.length > 0;
+              if (!hasAnyResources) {
+                return (
+                  <div
+                    className="rounded-2xl border p-8 text-center space-y-2"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                  >
+                    <BookOpen
+                      className="w-7 h-7 mx-auto"
+                      style={{ color: 'var(--accent)' }}
+                    />
+                    <div className="font-bold text-sm">
+                      هذه المادة تعتمد على منصة الدكتور ومحاضرات المنصة.
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <>
+                  {subjectBooks.map((book) => (
+                    <a
+                      key={book.id}
+                      href={book.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackFinalsActivity('finals_pdf_open', {
+                          subjectId: subject.subjectId,
+                          fileKey: book.key,
+                          category: 'full_book',
+                        })
+                      }
+                      className="p-4 rounded-2xl border flex items-center justify-between gap-3 transition-colors hover:border-[var(--border-strong)]"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--accent)',
+                        boxShadow: 'var(--card-shadow)',
+                      }}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          <BookOpen className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
+                              style={{
+                                backgroundColor: 'var(--accent-soft)',
+                                color: 'var(--accent)',
+                              }}
+                            >
+                              الكتاب الكامل PDF
+                            </span>
+                            <span
+                              className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
+                              style={{
+                                backgroundColor: 'var(--bg-inset)',
+                                color: 'var(--text-secondary)',
+                              }}
+                            >
+                              {book.sizeLabel}
+                            </span>
+                          </div>
+                          <div className="text-sm sm:text-base font-extrabold truncate">
+                            {book.title}
+                          </div>
+                          {book.note && (
+                            <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
+                              {book.note}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <span
+                        className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl text-xs font-extrabold"
+                        style={{
+                          backgroundColor: 'var(--accent)',
+                          color: 'var(--accent-fg)',
+                        }}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span className="hidden xs:inline">افتح الكتاب</span>
+                      </span>
+                    </a>
+                  ))}
+
+                  {subject.files.map((file) => {
                 const meta = fileCategoryMeta(file.category);
                 const badgeStyle =
                   meta.tone === 'warn'
@@ -951,8 +1034,10 @@ export default function FinalsSubjectPage() {
                     </span>
                   </a>
                 );
-              })
-            )}
+              })}
+                </>
+              );
+            })()}
           </section>
         )}
       </main>

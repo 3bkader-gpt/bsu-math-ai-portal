@@ -16,6 +16,7 @@ import {
 import content from '@/data/content.json';
 import StaplePin3D from '@/components/StaplePin3D';
 import SubjectFinalsPackStrip from '@/components/finals/SubjectFinalsPackStrip';
+import { getBooksForSubject } from '@/data/full-books';
 import { AcademicSubject } from '@/types/academic';
 import { SUBJECT_THEME_STYLES, getDoctorTrackDetails } from '@/lib/subjectMeta';
 import { PortalLectureItem, CohortMomentumMap } from '@/hooks/usePortalCatalog';
@@ -187,6 +188,27 @@ export default function ActiveSubjectLecturesSection({
             <span>{tool.label}</span>
           </button>
         ))}
+        {(() => {
+          const subjectBooks = getBooksForSubject(Number(activeSubject?.id));
+          return subjectBooks.map((book) => (
+            <a
+              key={book.id}
+              href={book.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-xl border text-xs sm:text-sm font-extrabold transition-colors hover:border-[var(--border-strong)] shrink-0"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--accent)',
+                color: 'var(--accent)',
+              }}
+              title={`${book.title} — ${book.sizeLabel}`}
+            >
+              <span>📘</span>
+              <span>{subjectBooks.length > 1 ? book.title : `الكتاب الكامل PDF (${book.sizeLabel})`}</span>
+            </a>
+          ));
+        })()}
       </div>
 
       {/* Doctor / Professor Tracks Switcher */}
