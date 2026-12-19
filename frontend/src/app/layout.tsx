@@ -132,6 +132,19 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
+                  if (location.hostname === 'bsu-math-ai-portal.pages.dev' || location.hostname === 'www.bsumath.bond') {
+                    var target = 'https://bsumath.bond' + location.pathname + location.search + location.hash;
+                    if ('serviceWorker' in navigator) {
+                      navigator.serviceWorker.getRegistrations().then(function(regs) {
+                        regs.forEach(function(r) { r.unregister(); });
+                      }).finally(function() {
+                        location.replace(target);
+                      });
+                    } else {
+                      location.replace(target);
+                    }
+                    return;
+                  }
                   var persona = localStorage.getItem('bsu_portal_persona') || 'boys';
                   if (persona !== 'boys' && persona !== 'girls') persona = 'boys';
                   var mode = localStorage.getItem('bsu_portal_mode');

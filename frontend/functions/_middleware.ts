@@ -10,6 +10,16 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   const { request } = context;
   const url = new URL(request.url);
 
+  // Canonical host redirect (Cloudflare Pages _redirects ignores hostnames).
+  // Keep /sw.js exempt so browsers never reject cross-origin SW update checks.
+  if (
+    (url.hostname === 'bsu-math-ai-portal.pages.dev' || url.hostname === 'www.bsumath.bond') &&
+    url.pathname !== '/sw.js'
+  ) {
+    const target = `https://bsumath.bond${url.pathname}${url.search}`;
+    return Response.redirect(target, 301);
+  }
+
   // Markdown Content Negotiation on `/` for AI crawlers & agents
   if (url.pathname === '/' || url.pathname === '') {
     const accept = request.headers.get('accept') || '';
