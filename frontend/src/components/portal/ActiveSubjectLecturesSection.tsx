@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -59,6 +59,13 @@ export default function ActiveSubjectLecturesSection({
   onOpenStudentBinder,
 }: ActiveSubjectLecturesSectionProps) {
   const router = useRouter();
+  const [activeSection, setActiveSection] = useState<'exam-night' | 'term'>('exam-night');
+
+  // Reset active section when switching subjects so each subject opens cleanly
+  useEffect(() => {
+    const { examNightLectures } = splitLecturesBySection(displayedLectures);
+    setActiveSection(examNightLectures.length > 0 ? 'exam-night' : 'term');
+  }, [activeSubject?.id]);
 
   const baseActiveConfig = SUBJECT_THEME_STYLES[activeSubject?.name || ''] || {
     charm: '🎀',
@@ -597,9 +604,74 @@ export default function ActiveSubjectLecturesSection({
             );
           };
 
+          const hasBothSections = examNightLectures.length > 0 && termLectures.length > 0;
+          const visibleSection: 'exam-night' | 'term' = hasBothSections
+            ? activeSection
+            : examNightLectures.length > 0
+            ? 'exam-night'
+            : 'term';
+
           return (
-            <div className="space-y-8">
-              {examNightLectures.length > 0 && (
+            <div className="space-y-5">
+              {hasBothSections && (
+                <div
+                  className="p-1.5 rounded-2xl border grid grid-cols-2 gap-1.5"
+                  style={{
+                    backgroundColor: 'var(--bg-inset)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
+                  role="tablist"
+                  aria-label="أقسام المادة"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={visibleSection === 'exam-night'}
+                    onClick={() => setActiveSection('exam-night')}
+                    className="min-h-[44px] px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2"
+                    style={{
+                      backgroundColor: visibleSection === 'exam-night' ? 'var(--accent)' : 'transparent',
+                      color: visibleSection === 'exam-night' ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    <span>🔥 ليالي الامتحانات</span>
+                    <span
+                      className="text-[11px] px-2 py-0.5 rounded-lg tabular-nums"
+                      style={{
+                        backgroundColor: visibleSection === 'exam-night' ? 'rgba(0,0,0,0.16)' : 'var(--bg-surface)',
+                        color: visibleSection === 'exam-night' ? 'var(--accent-fg)' : 'var(--text-muted)',
+                      }}
+                    >
+                      {examNightLectures.length}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={visibleSection === 'term'}
+                    onClick={() => setActiveSection('term')}
+                    className="min-h-[44px] px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2"
+                    style={{
+                      backgroundColor: visibleSection === 'term' ? 'var(--bg-surface)' : 'transparent',
+                      color: visibleSection === 'term' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                      boxShadow: visibleSection === 'term' ? 'var(--card-shadow)' : 'none',
+                    }}
+                  >
+                    <span>📚 محاضرات الترم</span>
+                    <span
+                      className="text-[11px] px-2 py-0.5 rounded-lg tabular-nums"
+                      style={{
+                        backgroundColor: visibleSection === 'term' ? 'var(--bg-inset)' : 'var(--bg-surface)',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      {termLectures.length}
+                    </span>
+                  </button>
+                </div>
+              )}
+
+              {visibleSection === 'exam-night' && examNightLectures.length > 0 && (
                 <div className="space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -640,7 +712,7 @@ export default function ActiveSubjectLecturesSection({
                 </div>
               )}
 
-              {termLectures.length > 0 && (
+              {visibleSection === 'term' && termLectures.length > 0 && (
                 <div className="space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">

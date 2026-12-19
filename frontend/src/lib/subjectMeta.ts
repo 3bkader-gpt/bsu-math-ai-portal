@@ -437,6 +437,8 @@ export const mergeSubjects = (backendSubjects: any[]): AcademicSubject[] => {
 const EXAM_NIGHT_PATTERNS = [
   'ليلة الامتحان',
   'حل امتحان',
+  'حل الامتحان',
+  'الامتحانين السابقين',
   'مراجعة مجمعة',
   'مراجعة نهائية',
   'المراجعة النهائية',

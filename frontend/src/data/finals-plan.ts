@@ -521,7 +521,7 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
         id: 'sub3-rev',
         title: 'المراجعة النهائية وحل الامتحانين السابقين (ليلة الامتحان)',
         summary: 'مراجعة شاملة مركزة على س1 و س2 والبطاقات، س3 الاسطمبة الذهبية لتحضير الدرس، وحل الامتحانين السابقين بالكامل.',
-        lectureIds: [105],
+        lectureIds: [105, 106, 107],
         videos: [
           {
             id: 'sub3-rev-p1',
