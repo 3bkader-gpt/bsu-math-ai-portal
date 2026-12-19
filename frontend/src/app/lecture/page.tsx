@@ -1307,21 +1307,6 @@ function LectureContent() {
                       </button>
                     ))}
                   </div>
-
-                  {/* Telegram Audio Link */}
-                  {audioAsset.telegram_message_id && (
-                    <div className="pt-2 flex justify-center">
-                      <a
-                        href={`https://t.me/c/4453609138/${audioAsset.telegram_message_id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold transition-all shadow-sm hover:scale-105 active:scale-95 text-white"
-                        style={{ backgroundColor: '#229ED9' }}
-                      >
-                        <span>فتح واستماع في تطبيق تليجرام ✈️</span>
-                      </a>
-                    </div>
-                  )}
                 </div>
               ) : (
                 <div className="text-center py-16 space-y-4 max-w-md mx-auto" style={{ color: 'var(--text-muted)' }}>
@@ -1471,20 +1456,6 @@ function LectureContent() {
                       </span>
                     </div>
                   </div>
-
-                  {videoAsset.telegram_message_id && (
-                    <div className="p-4 bg-black/40 flex justify-center border-t border-white/5">
-                      <a
-                        href={`https://t.me/c/4453609138/${videoAsset.telegram_message_id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all shadow-sm hover:scale-105 active:scale-95 text-white"
-                        style={{ backgroundColor: '#229ED9' }}
-                      >
-                        <span>مشاهدة وتحميل في تطبيق تليجرام 🎬</span>
-                      </a>
-                    </div>
-                  )}
                 </div>
               ) : (
                 <div className="text-center py-16 space-y-4 max-w-md mx-auto" style={{ color: 'var(--text-muted)' }}>
