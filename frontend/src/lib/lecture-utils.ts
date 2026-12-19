@@ -108,6 +108,27 @@ export const getOriginalPdfDetails = (pdf: any, lectureNum?: number): OriginalPd
     };
   }
 
+  const isZatounaOrExam =
+    rawTitle.includes('زتونة') ||
+    rawTitle.includes('مراجعة') ||
+    rawTitle.includes('امتحان');
+
+  if (isZatounaOrExam) {
+    const cleanTitle = rawTitle.replace(/\.pdf$/i, '').trim() || 'ملخص ومراجعة';
+    const isExam = rawTitle.includes('امتحان') && !rawTitle.includes('زتونة');
+    return {
+      id: pdf.id,
+      isBook: true,
+      badgeText: isExam ? 'امتحان' : 'الزتونة',
+      badgeEmoji: isExam ? '📝' : '🔥',
+      title: cleanTitle,
+      subtitle: isExam ? 'ملف امتحان ومراجعة للحل المباشر' : 'ملخص مركز ومراجعة شاملة للمقرر',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename: `${cleanTitle}.pdf`,
+    };
+  }
+
   if (isBook) {
     const bookTopic = rawTitle
       .replace(/\.pdf$/i, '')

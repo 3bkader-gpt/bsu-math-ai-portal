@@ -108,25 +108,6 @@ import { playSound } from '@/lib/audio/soundEngine';
 import { triggerConfetti } from '@/lib/effects/confetti';
 import { recordCohortContribution } from '@/modules/gamification/supabase/cohortChallenge';
 
-const DEFAULT_MATH_FLASHCARDS: Flashcard[] = [
-  {
-    question: 'ما هو تعريف المشتقة الاتجاهية لدالة القياس ∇f؟',
-    answer: 'هي معدل تغير الدالة f في اتجاه متجه الوحدة u، وتساوي حاصل الضرب القياسي: Du f = ∇f · u',
-  },
-  {
-    question: 'متى يقال لمجال متجهي F إنه محافظ (Conservative Field)؟',
-    answer: 'إذا وجد دالة جهد قياسية φ بحيث F = ∇φ، ويكافئ ذلك هندسياً أن دوران المجال curl(F) = 0.',
-  },
-  {
-    question: 'ما هو الشرط الضروري والكافي لتعامد منحنيين في المستوى الإقليدي؟',
-    answer: 'أن يكون حاصل ضرب ميلي المماسين عند نقطة التقاطع يساوي -1، أي m1 · m2 = -1.',
-  },
-  {
-    question: 'ما هو تعريف فضاء المتجهات التآلفي (Affine Space)؟',
-    answer: 'هو فضاء هندسي يمكن فيه الانتقال بين النقاط بمتجهات الإزاحة دون الاعتماد على نقطة أصل ثابتة.',
-  },
-];
-
 function LectureLoadingSkeleton() {
   return (
     <div
@@ -462,7 +443,7 @@ function LectureContent() {
         if (cardsAsset) {
           if (cardsAsset.content_text) {
             const parsed = parseFlashcardsMarkdown(cardsAsset.content_text);
-            const finalCards = parsed && parsed.length > 0 ? parsed : DEFAULT_MATH_FLASHCARDS;
+            const finalCards = parsed && parsed.length > 0 ? parsed : [];
             setFlashcards(finalCards);
             flashcardDetectorRef.current?.setTotalCards(finalCards.length);
           } else if (cardsAsset.stream_url) {
@@ -471,19 +452,19 @@ function LectureContent() {
               .then((text) => {
                 if (isMounted) {
                   const parsed = parseFlashcardsMarkdown(text);
-                  const finalCards = parsed && parsed.length > 0 ? parsed : DEFAULT_MATH_FLASHCARDS;
+                  const finalCards = parsed && parsed.length > 0 ? parsed : [];
                   setFlashcards(finalCards);
                   flashcardDetectorRef.current?.setTotalCards(finalCards.length);
                 }
               })
               .catch(() => {
-                if (isMounted) setFlashcards(DEFAULT_MATH_FLASHCARDS);
+                if (isMounted) setFlashcards([]);
               });
           } else {
-            setFlashcards(DEFAULT_MATH_FLASHCARDS);
+            setFlashcards([]);
           }
         } else {
-          setFlashcards(DEFAULT_MATH_FLASHCARDS);
+          setFlashcards([]);
         }
 
         // Parse Mind Map (`mind_map_json`)
