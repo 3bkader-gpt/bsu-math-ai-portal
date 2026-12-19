@@ -365,7 +365,11 @@ export default function FinalsHubPage() {
 
               <Link
                 href="/books"
-                className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-inset)] group"
+                className="group rounded-2xl border p-3.5 flex items-center justify-between gap-3 transition-colors hover:border-[var(--border-strong)]"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                }}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div

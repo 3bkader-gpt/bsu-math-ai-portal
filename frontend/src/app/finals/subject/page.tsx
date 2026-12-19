@@ -183,6 +183,8 @@ export default function FinalsSubjectPage() {
   const isSubjectComplete = totalInSubject > 0 && doneInSubject === totalInSubject;
   const hasFoundation = Boolean(getSubjectFoundationById(subject.subjectId));
   const videoHours = formatVideoHours(subject.totalVideoHours);
+  const quickZatounaFile = subject.files.find((f) => f.category === 'zatouna');
+  const quickExamFile = subject.files.find((f) => f.category === 'exam');
 
   const nextUnfinishedSubject = useMemo(() => {
     return FINALS_SUBJECTS.find((s) => {
@@ -375,30 +377,78 @@ export default function FinalsSubjectPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
+              {quickZatounaFile && (
+                <a
+                  href={quickZatounaFile.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackFinalsActivity('finals_pdf_open', {
+                      subjectId: subject.subjectId,
+                      fileKey: quickZatounaFile.key,
+                      category: quickZatounaFile.category,
+                      source: 'subject_overview_quick',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl border text-xs font-bold transition-opacity hover:opacity-90"
+                  style={{
+                    borderColor: 'var(--accent)',
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent)',
+                  }}
+                >
+                  <FileText className="w-3.5 h-3.5 shrink-0" />
+                  <span>فتح الزتونة PDF</span>
+                </a>
+              )}
+              {quickExamFile && (
+                <a
+                  href={quickExamFile.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackFinalsActivity('finals_pdf_open', {
+                      subjectId: subject.subjectId,
+                      fileKey: quickExamFile.key,
+                      category: quickExamFile.category,
+                      source: 'subject_overview_quick',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl border text-xs font-bold transition-opacity hover:opacity-90"
+                  style={{
+                    borderColor: 'var(--status-urgent)',
+                    backgroundColor: 'var(--status-urgent-bg)',
+                    color: 'var(--status-urgent)',
+                  }}
+                >
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  <span>الامتحان المحلول</span>
+                </a>
+              )}
               {hasFoundation && (
                 <Link
                   href={`/finals/foundation?subject=${subject.subjectId}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)]"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)]"
                   style={{
                     borderColor: 'var(--border-subtle)',
                     backgroundColor: 'var(--bg-inset)',
                     color: 'var(--text-secondary)',
                   }}
                 >
-                  <Layers className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                  <span>محتاج تأسيس للمادة؟</span>
+                  <Layers className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                  <span>تأسيس المادة</span>
                 </Link>
               )}
               <Link
                 href="/finals/schedule"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)]"
+                className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)]"
                 style={{
                   borderColor: 'var(--border-subtle)',
                   backgroundColor: 'var(--bg-inset)',
                   color: 'var(--text-secondary)',
                 }}
               >
-                <Calendar className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+                <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
                 <span>خطة الأيام</span>
               </Link>
             </div>
