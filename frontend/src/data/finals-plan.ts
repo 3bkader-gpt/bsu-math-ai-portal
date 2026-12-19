@@ -175,7 +175,7 @@ export const STUDY_SCHEDULE: StudyScheduleBlock[] = [
     endDate: '2026-12-23',
     subjectId: 3,
     title: 'تدريس مصغر (١)',
-    subtitle: 'الاسطمبة الذهبية لتحضير الدرس + امتحان المنصة (الامتحان 12/24)',
+    subtitle: 'مراجعة ليلة الامتحان (٣ فيديوهات) + الاسطمبة الذهبية + حل الامتحانين السابقين + الزتونة (الامتحان 12/24)',
     modeHint: 'rescue',
   },
   {
@@ -289,7 +289,7 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     category: 'pedagogy',
     totalVideoHours: '3.1 ساعات فيديو (٦ أبواب + مراجعة + ٦ امتحانات)',
     files: [
-      f('finals/sub_5/zatouna.pdf', 'زتونة تكنولوجيا التعليم والامتحان', 'zatouna'),
+      f('finals/sub_5/zatouna.pdf', 'زتونة تكنولوجيا التعليم والامتحان (المقرر فقط)', 'zatouna'),
       f('finals/sub_5/midterm_exam.pdf', 'امتحان ميد تكنولوجيا التعليم والتحول الرقمي (10/10)', 'exam'),
     ],
     chapters: [
@@ -480,9 +480,9 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     doctor: 'د. عبدالرحمن برعي',
     examDate: '2026-12-24',
     category: 'pedagogy',
-    totalVideoHours: '29د اختياري',
+    totalVideoHours: '23د مراجعة مركزة (٣ فيديوهات) + 29د اختياري',
     files: [
-      f('finals/sub_3/zatouna.pdf', 'الاسطمبة الذهبية وزتونة د. عبدالرحمن (تحضير الدرس 15 درجة)', 'zatouna'),
+      f('finals/sub_3/zatouna.pdf', 'زتونة تدريس مصغر ١ (المقرر فقط — الاسطمبة الذهبية والبطاقات)', 'zatouna'),
       f('finals/sub_3/platform_exam.pdf', 'امتحان المنصة — تدريس مصغر 1 (10/10)', 'exam'),
     ],
     chapters: [
@@ -516,6 +516,35 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
         summary: 'التهيئة، الوسائل، الشرح (50 كلمة/د)، التواصل ونموذج فلاندرز، الأسئلة (5–10 ثوانٍ)، التعزيز، إدارة الصف، الغلق.',
         lectureIds: [50, 51, 52, 53, 54, 55, 56, 57],
         videos: [],
+      },
+      {
+        id: 'sub3-rev',
+        title: 'المراجعة النهائية وحل الامتحانين السابقين (ليلة الامتحان)',
+        summary: 'مراجعة شاملة مركزة على س1 و س2 والبطاقات، س3 الاسطمبة الذهبية لتحضير الدرس، وحل الامتحانين السابقين بالكامل.',
+        lectureIds: [105],
+        videos: [
+          {
+            id: 'sub3-rev-p1',
+            title: 'الفيديو الأول: س1 و س2 وبطاقات الملاحظة',
+            channel: 'سلسلة تدريس مصغر',
+            duration: '9د',
+            url: streamUrl(716),
+          },
+          {
+            id: 'sub3-rev-p2',
+            title: 'الفيديو الثاني: س3 الاسطمبة الذهبية لتحضير الدرس',
+            channel: 'سلسلة تدريس مصغر',
+            duration: '6د',
+            url: streamUrl(717),
+          },
+          {
+            id: 'sub3-rev-p3',
+            title: 'الفيديو الثالث: حل الامتحانين السابقين بالكامل',
+            channel: 'سلسلة تدريس مصغر',
+            duration: '8د',
+            url: streamUrl(718),
+          },
+        ],
       },
     ],
   },
