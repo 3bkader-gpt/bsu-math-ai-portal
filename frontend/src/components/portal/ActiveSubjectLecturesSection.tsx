@@ -309,7 +309,7 @@ export default function ActiveSubjectLecturesSection({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-3 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
           {displayedLectures.map((lec) => {
             const isReady =
               lec.is_ready !== undefined
@@ -323,6 +323,8 @@ export default function ActiveSubjectLecturesSection({
               !lec.has_quiz &&
               !lec.has_guide &&
               !lec.has_flashcards;
+            const mInfo = cohortMomentum[lec.id] || cohortMomentum[String(lec.id)];
+            const momentumBadge = mInfo?.badge || mInfo?.badge_text;
 
             return (
               <div
@@ -332,7 +334,7 @@ export default function ActiveSubjectLecturesSection({
                   backgroundColor: 'var(--bg-surface-elevated)',
                   borderColor: isReady ? 'var(--border-subtle)' : 'var(--border-prominent)',
                 }}
-                className={`lecture-card p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border transition-all flex flex-col justify-between shadow-sm relative overflow-hidden ${
+                className={`lecture-card p-4 sm:p-5 rounded-2xl sm:rounded-3xl border transition-all flex flex-col justify-between shadow-sm relative overflow-hidden min-w-0 ${
                   isReady
                     ? 'cursor-pointer group hover:border-cyan-500 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0'
                     : 'opacity-85 select-none'
@@ -341,11 +343,12 @@ export default function ActiveSubjectLecturesSection({
                 {isReady && (
                   <StaplePin3D
                     isGirls={isGirls}
-                    className="absolute top-2 left-2 sm:top-3 sm:left-3 group-hover:scale-110 group-hover:-translate-y-0.5"
+                    className="absolute top-3 left-3 group-hover:scale-110 group-hover:-translate-y-0.5"
                   />
                 )}
-                <div className="mb-4">
-                  <div className="lecture-card-header-inner gap-2.5 sm:gap-4">
+                <div className="mb-4 space-y-3 min-w-0">
+                  {/* Top row: number badge + doctor badge, clear of top-left pin */}
+                  <div className="flex items-center gap-3 pl-8 min-w-0">
                     <div
                       style={{
                         backgroundColor: isReady
@@ -374,71 +377,70 @@ export default function ActiveSubjectLecturesSection({
                             : `${activeSubjectGlow}50`
                           : 'var(--border-subtle)',
                       }}
-                      className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-base sm:text-xl shrink-0 border shadow-md"
+                      className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-base sm:text-lg shrink-0 border shadow-sm"
                     >
                       {isGirls ? `🌸 ${lec.lecture_num}` : lec.lecture_num}
                     </div>
-                    <div className="min-w-0 flex-1 w-full space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                        {lec.doctor && (
-                          <span
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs sm:text-sm font-bold border whitespace-nowrap"
-                            style={{
-                              backgroundColor: lec.doctor.includes('مروة')
-                                ? 'rgba(236, 72, 153, 0.12)'
-                                : 'rgba(59, 130, 246, 0.12)',
-                              borderColor: lec.doctor.includes('مروة')
-                                ? 'rgba(236, 72, 153, 0.3)'
-                                : 'rgba(59, 130, 246, 0.3)',
-                              color: lec.doctor.includes('مروة') ? '#ec4899' : '#3b82f6',
-                            }}
-                          >
-                            {lec.doctor.includes('مروة') ? '👩‍🏫' : '👨‍🏫'} {lec.doctor} {isGirls ? '🌸' : ''}
-                          </span>
-                        )}
-                        {(() => {
-                          const mInfo = cohortMomentum[lec.id] || cohortMomentum[String(lec.id)];
-                          const badge = mInfo?.badge || mInfo?.badge_text;
-                          if (!badge) return null;
-                          return (
-                            <span
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold border whitespace-nowrap animate-pulse"
-                              style={{
-                                backgroundColor: isDark ? 'rgba(245, 158, 11, 0.15)' : 'rgba(254, 243, 199, 0.9)',
-                                borderColor: isDark ? 'rgba(245, 158, 11, 0.4)' : 'rgba(245, 158, 11, 0.5)',
-                                color: isDark ? '#FBBF24' : '#B45309',
-                              }}
-                              title={`نشاط طلاب الدفعة: ${mInfo.weekly_activity_count} تفاعل هذا الأسبوع`}
-                            >
-                              {badge}
-                            </span>
-                          );
-                        })()}
-                      </div>
-                      <h4
-                        className="font-extrabold text-sm sm:text-xl transition-colors group-hover:text-cyan-500 dark:group-hover:text-cyan-400 break-words leading-snug"
-                        style={{ color: 'var(--text-primary)' }}
+                    {lec.doctor && (
+                      <span
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border max-w-full truncate"
+                        style={{
+                          backgroundColor: lec.doctor.includes('مروة')
+                            ? 'rgba(236, 72, 153, 0.12)'
+                            : 'rgba(59, 130, 246, 0.12)',
+                          borderColor: lec.doctor.includes('مروة')
+                            ? 'rgba(236, 72, 153, 0.3)'
+                            : 'rgba(59, 130, 246, 0.3)',
+                          color: lec.doctor.includes('مروة') ? '#ec4899' : '#3b82f6',
+                        }}
                       >
-                        {lec.title}
-                      </h4>
-                      <p className="text-xs sm:text-sm font-medium mt-1 break-words leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                        {isReady
-                          ? isVideoSeries
-                            ? lec.has_video
-                              ? 'فيديو الشرح وملفات المحاضرة متاحة 🎬📘'
-                              : 'ملفات المحاضرة ومسائلها متاحة (الفيديو قريبًا) 📘⏳'
-                            : resourceCount >= 5
-                            ? isGirls
-                              ? 'المحاضرة مكتملة بجميع المصادر 🎀✨'
-                              : 'المحاضرة مكتملة بجميع مصادر المذاكرة (5/5)'
-                            : isGirls
-                            ? `متاح ${resourceCount} من 5 مصادر للمذاكرة 🌸`
-                            : `متاح ${resourceCount} من 5 مصادر للمذاكرة`
-                          : isGirls
-                          ? 'قيد المعالجة السحابية بروقان ⏳'
-                          : 'قيد المعالجة السحابية'}
-                      </p>
+                        {lec.doctor.includes('مروة') ? '👩‍🏫' : '👨‍🏫'} {lec.doctor} {isGirls ? '🌸' : ''}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Full-width momentum badge (wraps cleanly, never clipped) */}
+                  {momentumBadge && (
+                    <div className="min-w-0">
+                      <span
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border max-w-full leading-snug"
+                        style={{
+                          backgroundColor: isDark ? 'rgba(245, 158, 11, 0.15)' : 'rgba(254, 243, 199, 0.9)',
+                          borderColor: isDark ? 'rgba(245, 158, 11, 0.4)' : 'rgba(245, 158, 11, 0.5)',
+                          color: isDark ? '#FBBF24' : '#B45309',
+                        }}
+                        title={`نشاط طلاب الدفعة: ${mInfo.weekly_activity_count} تفاعل هذا الأسبوع`}
+                      >
+                        {momentumBadge}
+                      </span>
                     </div>
+                  )}
+
+                  {/* Full-width title and status subtitle */}
+                  <div className="space-y-1.5 min-w-0">
+                    <h4
+                      className="font-extrabold text-base sm:text-lg transition-colors group-hover:text-cyan-500 dark:group-hover:text-cyan-400 leading-snug"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      {lec.title}
+                    </h4>
+                    <p className="text-xs sm:text-sm font-medium leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                      {isReady
+                        ? isVideoSeries
+                          ? lec.has_video
+                            ? 'فيديو الشرح وملفات المحاضرة متاحة'
+                            : 'ملفات المحاضرة ومسائلها متاحة (الفيديو قريبًا)'
+                          : resourceCount >= 5
+                          ? isGirls
+                            ? 'المحاضرة مكتملة بجميع المصادر 🎀✨'
+                            : 'المحاضرة مكتملة بجميع مصادر المذاكرة (5/5)'
+                          : isGirls
+                          ? `متاح ${resourceCount} من 5 مصادر للمذاكرة 🌸`
+                          : `متاح ${resourceCount} من 5 مصادر للمذاكرة`
+                        : isGirls
+                        ? 'قيد المعالجة السحابية بروقان ⏳'
+                        : 'قيد المعالجة السحابية'}
+                    </p>
                   </div>
                 </div>
 
