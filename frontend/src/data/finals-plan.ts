@@ -287,7 +287,7 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     doctor: 'د. إيمان',
     examDate: '2026-12-22',
     category: 'pedagogy',
-    totalVideoHours: '2.9 ساعات فيديو (٦ أبواب + مراجعة + امتحانين)',
+    totalVideoHours: '3.1 ساعات فيديو (٦ أبواب + مراجعة + ٦ امتحانات)',
     files: [
       f('finals/sub_5/zatouna.pdf', 'زتونة تكنولوجيا التعليم والامتحان', 'zatouna'),
       f('finals/sub_5/midterm_exam.pdf', 'امتحان ميد تكنولوجيا التعليم والتحول الرقمي (10/10)', 'exam'),
@@ -453,6 +453,21 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
             channel: 'سلسلة تكنولوجيا التعليم',
             duration: '7د',
             url: streamUrl(714),
+          },
+        ],
+      },
+      {
+        id: 'sub5-exam-3',
+        title: 'مراجعة مجمعة لباقي الـ 4 امتحانات السابقة (64 سؤال مقرر)',
+        summary: 'حل ومراجعة مجمعة للأسئلة المقررة من باقي الامتحانات السابقة الأربعة (64 سؤال) في فيديو واحد.',
+        lectureIds: [104],
+        videos: [
+          {
+            id: 'sub5-exam-3-p1',
+            title: 'مراجعة مجمعة لباقي الامتحانات السابقة (64 سؤال مقرر)',
+            channel: 'سلسلة تكنولوجيا التعليم',
+            duration: '12د',
+            url: streamUrl(715),
           },
         ],
       },
