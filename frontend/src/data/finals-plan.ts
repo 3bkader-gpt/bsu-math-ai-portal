@@ -287,7 +287,7 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     doctor: 'د. إيمان',
     examDate: '2026-12-22',
     category: 'pedagogy',
-    totalVideoHours: '2.7 ساعات فيديو (٦ أبواب + مراجعة)',
+    totalVideoHours: '2.9 ساعات فيديو (٦ أبواب + مراجعة + حل امتحان)',
     files: [
       f('finals/sub_5/zatouna.pdf', 'زتونة تكنولوجيا التعليم والامتحان', 'zatouna'),
       f('finals/sub_5/midterm_exam.pdf', 'امتحان ميد تكنولوجيا التعليم والتحول الرقمي (10/10)', 'exam'),
@@ -423,6 +423,21 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
             channel: 'سلسلة تكنولوجيا التعليم',
             duration: '21د',
             url: streamUrl(671),
+          },
+        ],
+      },
+      {
+        id: 'sub5-exam-1',
+        title: 'حل امتحان سابق: امتحان تكنولوجيا التعليم 2025-2026',
+        summary: 'حل مفصل لأسئلة امتحان تكنولوجيا التعليم والتحول الرقمي (2025-2026) بالخطوات والتوضيح.',
+        lectureIds: [102],
+        videos: [
+          {
+            id: 'sub5-exam-1-p1',
+            title: 'حل امتحان 2025-2026 — تكنولوجيا التعليم والتحول الرقمي',
+            channel: 'سلسلة تكنولوجيا التعليم',
+            duration: '10د',
+            url: streamUrl(713),
           },
         ],
       },
