@@ -61,10 +61,24 @@ export default function ActiveSubjectLecturesSection({
   const router = useRouter();
   const [activeSection, setActiveSection] = useState<'exam-night' | 'term'>('exam-night');
 
+  // Compute exam-night lectures from ALL subjectLectures so multi-doctor filters
+  // (e.g. د/ مروة vs د/ وليد) never hide shared exam-night reviews.
+  const allNonFailedLectures = subjectLectures.filter((l) => l.status !== 'failed');
+  const { examNightLectures, termLectures: allTermLectures } = splitLecturesBySection(allNonFailedLectures);
+  const { termLectures: filteredTermLectures } = splitLecturesBySection(displayedLectures);
+  const hasBothSections = examNightLectures.length > 0 && allTermLectures.length > 0;
+  const visibleSection: 'exam-night' | 'term' = hasBothSections
+    ? activeSection
+    : examNightLectures.length > 0
+    ? 'exam-night'
+    : 'term';
+
   // Reset active section when switching subjects so each subject opens cleanly
   useEffect(() => {
-    const { examNightLectures } = splitLecturesBySection(displayedLectures);
-    setActiveSection(examNightLectures.length > 0 ? 'exam-night' : 'term');
+    const { examNightLectures: ex } = splitLecturesBySection(
+      subjectLectures.filter((l) => l.status !== 'failed')
+    );
+    setActiveSection(ex.length > 0 ? 'exam-night' : 'term');
   }, [activeSubject?.id]);
 
   const baseActiveConfig = SUBJECT_THEME_STYLES[activeSubject?.name || ''] || {
@@ -218,8 +232,8 @@ export default function ActiveSubjectLecturesSection({
         })()}
       </div>
 
-      {/* Doctor / Professor Tracks Switcher */}
-      {activeSubject?.doctors && activeSubject.doctors.length > 1 && (
+      {/* Doctor / Professor Tracks Switcher (only applies to term lectures) */}
+      {visibleSection === 'term' && activeSubject?.doctors && activeSubject.doctors.length > 1 && (
         <div className="flex items-center gap-2.5 mb-6 overflow-x-auto pb-2 scrollbar-none">
           {activeSubject.doctors.map((doc) => {
             const isSelected = selectedDoctor === doc;
@@ -317,7 +331,7 @@ export default function ActiveSubjectLecturesSection({
         </div>
       ) : (
         (() => {
-          const { examNightLectures, termLectures } = splitLecturesBySection(displayedLectures);
+          const termLectures = filteredTermLectures;
 
           const renderLectureCard = (
             lec: PortalLectureItem,
@@ -604,13 +618,6 @@ export default function ActiveSubjectLecturesSection({
             );
           };
 
-          const hasBothSections = examNightLectures.length > 0 && termLectures.length > 0;
-          const visibleSection: 'exam-night' | 'term' = hasBothSections
-            ? activeSection
-            : examNightLectures.length > 0
-            ? 'exam-night'
-            : 'term';
-
           return (
             <div className="space-y-5">
               {hasBothSections && (
@@ -665,7 +672,7 @@ export default function ActiveSubjectLecturesSection({
                         color: 'var(--text-muted)',
                       }}
                     >
-                      {termLectures.length}
+                      {allTermLectures.length}
                     </span>
                   </button>
                 </div>
