@@ -728,9 +728,9 @@ function LectureContent() {
       >
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
           
-          {/* Back to Courses Link */}
+          {/* Back to Subject / Courses Link */}
           <Link
-            href="/"
+            href={lectureBundle?.subject_id ? `/subject?id=${lectureBundle.subject_id}` : '/'}
             className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] rounded-xl border text-xs sm:text-sm font-bold transition-colors hover:border-[var(--border-strong)] group shrink-0"
             style={{
               backgroundColor: 'var(--bg-surface)',
@@ -739,7 +739,7 @@ function LectureContent() {
             }}
           >
             <ArrowRight className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform shrink-0" style={{ color: 'var(--accent)' }} />
-            <span className="hidden sm:inline">رجوع للمقررات</span>
+            <span className="hidden sm:inline">{lectureBundle?.subject_id ? 'رجوع للمادة' : 'رجوع للمقررات'}</span>
             <span className="sm:hidden">رجوع</span>
           </Link>
 

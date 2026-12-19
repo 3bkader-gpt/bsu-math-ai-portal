@@ -433,3 +433,34 @@ export const mergeSubjects = (backendSubjects: any[]): AcademicSubject[] => {
 
   return [...canonicalList, ...dynamicSubjects];
 };
+
+const EXAM_NIGHT_PATTERNS = [
+  'ليلة الامتحان',
+  'حل امتحان',
+  'مراجعة مجمعة',
+  'مراجعة نهائية',
+  'المراجعة النهائية',
+  'ملخص ومراجعة الميدتيرم',
+];
+
+/** Classifies whether a lecture belongs to the "ليالي الامتحانات" section vs "محاضرات الترم". */
+export function isExamNightLecture(title: string | null | undefined): boolean {
+  if (!title) return false;
+  return EXAM_NIGHT_PATTERNS.some((pattern) => title.includes(pattern));
+}
+
+export function splitLecturesBySection<T extends { title: string }>(lectures: T[]): {
+  examNightLectures: T[];
+  termLectures: T[];
+} {
+  const examNightLectures: T[] = [];
+  const termLectures: T[] = [];
+  for (const lec of lectures) {
+    if (isExamNightLecture(lec.title)) {
+      examNightLectures.push(lec);
+    } else {
+      termLectures.push(lec);
+    }
+  }
+  return { examNightLectures, termLectures };
+}

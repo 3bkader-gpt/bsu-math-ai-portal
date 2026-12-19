@@ -38,7 +38,7 @@ export type CohortMomentumMap = Record<
   }
 >;
 
-export function usePortalCatalog() {
+export function usePortalCatalog(forcedSubjectId?: number | null) {
   // Instant 0ms hydration: load from cache or canonical courses immediately
   const [subjects, setSubjects] = useState<AcademicSubject[]>(() => {
     if (typeof window !== 'undefined') {
@@ -55,8 +55,11 @@ export function usePortalCatalog() {
 
   const [selectedSemester, setSelectedSemester] = useState<1 | 2>(1);
 
-  // Default active subject: Differential Geometry (id 11) with instant active state
+  // Default active subject: forcedSubjectId -> saved localStorage -> Differential Geometry (id 11)
   const [activeSubjectId, setActiveSubjectId] = useState<number | null>(() => {
+    if (typeof forcedSubjectId === 'number' && Number.isFinite(forcedSubjectId)) {
+      return forcedSubjectId;
+    }
     if (typeof window !== 'undefined') {
       try {
         const saved = localStorage.getItem('bsu_active_subject_id');
@@ -65,6 +68,12 @@ export function usePortalCatalog() {
     }
     return 11;
   });
+
+  useEffect(() => {
+    if (typeof forcedSubjectId === 'number' && Number.isFinite(forcedSubjectId)) {
+      setActiveSubjectId(forcedSubjectId);
+    }
+  }, [forcedSubjectId]);
 
   const [selectedDoctor, setSelectedDoctor] = useState<string>('الكل');
 
@@ -164,6 +173,9 @@ export function usePortalCatalog() {
         const term1 = unified.filter((s) => (s.semester ?? 1) === 1);
         const diff = term1.find((s) => s.name === 'هندسة تفاضلية');
         setActiveSubjectId((prev) => {
+          if (typeof forcedSubjectId === 'number' && unified.some((s) => s.id === forcedSubjectId)) {
+            return forcedSubjectId;
+          }
           if (prev && unified.some((s) => s.id === prev)) return prev;
           return diff ? diff.id : (term1[0]?.id ?? unified[0]?.id ?? null);
         });

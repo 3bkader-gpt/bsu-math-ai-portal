@@ -18,7 +18,7 @@ import StaplePin3D from '@/components/StaplePin3D';
 import SubjectFinalsPackStrip from '@/components/finals/SubjectFinalsPackStrip';
 import { getBooksForSubject } from '@/data/full-books';
 import { AcademicSubject } from '@/types/academic';
-import { SUBJECT_THEME_STYLES, getDoctorTrackDetails } from '@/lib/subjectMeta';
+import { SUBJECT_THEME_STYLES, getDoctorTrackDetails, splitLecturesBySection } from '@/lib/subjectMeta';
 import { PortalLectureItem, CohortMomentumMap } from '@/hooks/usePortalCatalog';
 
 interface ActiveSubjectLecturesSectionProps {
@@ -309,8 +309,14 @@ export default function ActiveSubjectLecturesSection({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-          {displayedLectures.map((lec) => {
+        (() => {
+          const { examNightLectures, termLectures } = splitLecturesBySection(displayedLectures);
+
+          const renderLectureCard = (
+            lec: PortalLectureItem,
+            displayNumber: number,
+            variant: 'exam-night' | 'term'
+          ) => {
             const isReady =
               lec.is_ready !== undefined
                 ? lec.is_ready
@@ -325,6 +331,7 @@ export default function ActiveSubjectLecturesSection({
               !lec.has_flashcards;
             const mInfo = cohortMomentum[lec.id] || cohortMomentum[String(lec.id)];
             const momentumBadge = mInfo?.badge || mInfo?.badge_text;
+            const isExamCard = variant === 'exam-night';
 
             return (
               <div
@@ -332,7 +339,11 @@ export default function ActiveSubjectLecturesSection({
                 onClick={isReady ? () => router.push(`/lecture?id=${lec.id}`) : undefined}
                 style={{
                   backgroundColor: 'var(--bg-surface-elevated)',
-                  borderColor: isReady ? 'var(--border-subtle)' : 'var(--border-prominent)',
+                  borderColor: isExamCard
+                    ? 'var(--accent)'
+                    : isReady
+                    ? 'var(--border-subtle)'
+                    : 'var(--border-prominent)',
                 }}
                 className={`lecture-card p-4 sm:p-5 rounded-2xl sm:rounded-3xl border transition-all flex flex-col justify-between shadow-sm relative overflow-hidden min-w-0 ${
                   isReady
@@ -347,11 +358,13 @@ export default function ActiveSubjectLecturesSection({
                   />
                 )}
                 <div className="mb-4 space-y-3 min-w-0">
-                  {/* Top row: number badge + doctor badge, clear of top-left pin */}
+                  {/* Top row: number badge + doctor/section badge, clear of top-left pin */}
                   <div className="flex items-center gap-3 pl-8 min-w-0">
                     <div
                       style={{
-                        backgroundColor: isReady
+                        backgroundColor: isExamCard
+                          ? 'var(--accent-soft)'
+                          : isReady
                           ? isGirls
                             ? isDark
                               ? 'rgba(255, 101, 132, 0.2)'
@@ -360,7 +373,9 @@ export default function ActiveSubjectLecturesSection({
                             ? `${activeSubjectGlow}25`
                             : 'var(--accent-primary)'
                           : 'var(--bg-surface)',
-                        color: isReady
+                        color: isExamCard
+                          ? 'var(--accent)'
+                          : isReady
                           ? isGirls
                             ? isDark
                               ? '#FF87A2'
@@ -369,7 +384,9 @@ export default function ActiveSubjectLecturesSection({
                             ? activeSubjectGlow
                             : '#ffffff'
                           : 'var(--text-muted)',
-                        borderColor: isReady
+                        borderColor: isExamCard
+                          ? 'var(--accent)'
+                          : isReady
                           ? isGirls
                             ? isDark
                               ? 'rgba(255, 101, 132, 0.4)'
@@ -379,24 +396,38 @@ export default function ActiveSubjectLecturesSection({
                       }}
                       className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-base sm:text-lg shrink-0 border shadow-sm"
                     >
-                      {isGirls ? `🌸 ${lec.lecture_num}` : lec.lecture_num}
+                      {isExamCard ? '🔥' : isGirls ? `🌸 ${displayNumber}` : displayNumber}
                     </div>
-                    {lec.doctor && (
-                      <span
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border max-w-full truncate"
-                        style={{
-                          backgroundColor: lec.doctor.includes('مروة')
-                            ? 'rgba(236, 72, 153, 0.12)'
-                            : 'rgba(59, 130, 246, 0.12)',
-                          borderColor: lec.doctor.includes('مروة')
-                            ? 'rgba(236, 72, 153, 0.3)'
-                            : 'rgba(59, 130, 246, 0.3)',
-                          color: lec.doctor.includes('مروة') ? '#ec4899' : '#3b82f6',
-                        }}
-                      >
-                        {lec.doctor.includes('مروة') ? '👩‍🏫' : '👨‍🏫'} {lec.doctor} {isGirls ? '🌸' : ''}
-                      </span>
-                    )}
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                      {isExamCard && (
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-extrabold border"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            borderColor: 'var(--accent)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          ليلة الامتحان
+                        </span>
+                      )}
+                      {lec.doctor && (
+                        <span
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold border max-w-full truncate"
+                          style={{
+                            backgroundColor: lec.doctor.includes('مروة')
+                              ? 'rgba(236, 72, 153, 0.12)'
+                              : 'rgba(59, 130, 246, 0.12)',
+                            borderColor: lec.doctor.includes('مروة')
+                              ? 'rgba(236, 72, 153, 0.3)'
+                              : 'rgba(59, 130, 246, 0.3)',
+                            color: lec.doctor.includes('مروة') ? '#ec4899' : '#3b82f6',
+                          }}
+                        >
+                          {lec.doctor.includes('مروة') ? '👩‍🏫' : '👨‍🏫'} {lec.doctor} {isGirls ? '🌸' : ''}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Full-width momentum badge (wraps cleanly, never clipped) */}
@@ -564,8 +595,94 @@ export default function ActiveSubjectLecturesSection({
                 </div>
               </div>
             );
-          })}
-        </div>
+          };
+
+          return (
+            <div className="space-y-8">
+              {examNightLectures.length > 0 && (
+                <div className="space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-8 h-8 rounded-xl flex items-center justify-center text-base border shrink-0"
+                        style={{
+                          backgroundColor: 'var(--accent-soft)',
+                          borderColor: 'var(--accent)',
+                          color: 'var(--accent)',
+                        }}
+                      >
+                        🔥
+                      </span>
+                      <div>
+                        <h4 className="text-base sm:text-lg font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                          ليالي الامتحانات
+                        </h4>
+                        <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                          مراجعات ليلة الامتحان، حل الامتحانات السابقة، والزتونة المركزة
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className="text-xs font-extrabold px-2.5 py-1 rounded-lg border tabular-nums"
+                      style={{
+                        backgroundColor: 'var(--accent-soft)',
+                        borderColor: 'var(--accent)',
+                        color: 'var(--accent)',
+                      }}
+                    >
+                      {examNightLectures.length} {examNightLectures.length === 1 ? 'فيديو / مراجعة' : 'فيديوهات ومراجعات'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                    {examNightLectures.map((lec, i) => renderLectureCard(lec, i + 1, 'exam-night'))}
+                  </div>
+                </div>
+              )}
+
+              {termLectures.length > 0 && (
+                <div className="space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-8 h-8 rounded-xl flex items-center justify-center text-base border shrink-0"
+                        style={{
+                          backgroundColor: 'var(--bg-inset)',
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        📚
+                      </span>
+                      <div>
+                        <h4 className="text-base sm:text-lg font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                          محاضرات الترم
+                        </h4>
+                        <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                          شرح أبواب ومحاضرات المنهج الأساسية بالكامل
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className="text-xs font-extrabold px-2.5 py-1 rounded-lg border tabular-nums"
+                      style={{
+                        backgroundColor: 'var(--bg-inset)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      {termLectures.length} {termLectures.length === 1 ? 'محاضرة' : 'محاضرات'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                    {termLectures.map((lec) => renderLectureCard(lec, lec.lecture_num, 'term'))}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()
       )}
     </section>
   );

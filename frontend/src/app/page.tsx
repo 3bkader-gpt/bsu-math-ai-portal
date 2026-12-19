@@ -24,7 +24,6 @@ import {
 } from '@/lib/subjectMeta';
 import { usePortalCatalog } from '@/hooks/usePortalCatalog';
 import SubjectsCatalogSection from '@/components/portal/SubjectsCatalogSection';
-import ActiveSubjectLecturesSection from '@/components/portal/ActiveSubjectLecturesSection';
 
 const MobileNavDrawer = dynamic(() => import('@/components/MobileNavDrawer'), { ssr: false });
 const DeveloperCreditsModal = dynamic(() => import('@/components/DeveloperCreditsModal'), { ssr: false });
@@ -64,14 +63,9 @@ export default function Home() {
     selectedSemester,
     activeSubjectId,
     setActiveSubjectId,
-    selectedDoctor,
-    setSelectedDoctor,
-    subjectLectures,
-    isLoadingLectures,
-    isLoadingSubjects,
     searchQuery,
     setSearchQuery,
-    cohortMomentum,
+    isLoadingSubjects,
     handleSemesterChange,
     filteredSubjects,
     activeSubject,
@@ -80,14 +74,6 @@ export default function Home() {
 
   const handleSelectSubject = useCallback((id: number) => {
     setActiveSubjectId(id);
-    window.setTimeout(() => {
-      const el = document.getElementById('active-subject-lectures');
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (window.innerWidth < 768 || rect.top > window.innerHeight * 0.65 || rect.top < 0) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 60);
   }, [setActiveSubjectId]);
 
   const [isMicroSessionOpen, setIsMicroSessionOpen] = useState(false);
@@ -347,7 +333,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Main Content Layout — Calm, uncluttered: Finals CTA + Subjects + Active Subject */}
+      {/* Main Content Layout — Calm, uncluttered: Finals CTA + Standalone Subject Pages Grid */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6" suppressHydrationWarning>
         <FinalsHomeBanner />
 
@@ -363,27 +349,6 @@ export default function Home() {
           isGirls={isGirls}
           isDark={isDark}
         />
-
-        {activeSubject && (
-          <ActiveSubjectLecturesSection
-            activeSubject={activeSubject}
-            subjectLectures={subjectLectures}
-            displayedLectures={displayedLectures}
-            selectedDoctor={selectedDoctor}
-            onSelectDoctor={setSelectedDoctor}
-            isLoadingLectures={isLoadingLectures}
-            cohortMomentum={cohortMomentum}
-            isGirls={isGirls}
-            isDark={isDark}
-            onOpenExamBuilder={() => setIsExamBuilderOpen(true)}
-            onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
-            onOpenHurdles={() => setIsHurdlesModalOpen(true)}
-            onOpenRecoveryPlanner={() => setIsRecoveryPlannerOpen(true)}
-            onOpenFocusAmbience={() => setIsFocusAmbienceOpen(true)}
-            onOpenMathScratchpad={() => setIsMathScratchpadOpen(true)}
-            onOpenStudentBinder={() => setIsStudentBinderOpen(true)}
-          />
-        )}
       </main>
 
       {/* Academic Footer with subtle Admin Link */}

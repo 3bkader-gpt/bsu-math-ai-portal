@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import content from '@/data/content.json';
 import { AcademicSubject } from '@/types/academic';
@@ -190,9 +191,9 @@ export default function SubjectsCatalogSection({
               const activeGlowColor = isGirls ? styleConfig.glowColor : styleConfig.boysGlowColor;
 
               return (
-                <button
-                  type="button"
+                <Link
                   key={sub.id}
+                  href={`/subject?id=${sub.id}`}
                   onClick={() => onSelectSubject(sub.id)}
                   style={{
                     backgroundColor: isActive ? 'var(--bg-inset)' : 'var(--bg-surface)',
@@ -262,7 +263,7 @@ export default function SubjectsCatalogSection({
                     </span>
                     <ChevronLeft className="w-3.5 h-3.5 opacity-70 transition-transform group-hover:-translate-x-1 shrink-0" />
                   </div>
-                </button>
+                </Link>
               );
             })}
           </div>
