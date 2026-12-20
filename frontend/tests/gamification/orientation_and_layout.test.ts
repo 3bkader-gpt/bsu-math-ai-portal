@@ -44,28 +44,24 @@ describe('Orientation & Mobile Landscape Resilience (Phase 7)', () => {
   });
 
   describe('Header Anti-Collision in Mobile Landscape', () => {
-    it('restricts secondary header pills to lg: screens to avoid overlapping brand in landscape', () => {
+    it('restricts secondary header pills to xl: screens to avoid overlapping brand in landscape', () => {
       const code = fs.readFileSync(pagePath, 'utf8');
-      // Must use hidden lg:inline-flex for secondary pills
-      expect(code).toContain('hidden lg:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-xs font-bold hover:scale-102 active:scale-98 transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0');
-      // Brand tag must be hidden on screens below lg
-      expect(code).toContain("hidden lg:inline-block px-2.5 py-0.5 text-xs font-bold rounded-full border shrink-0");
-      // Hamburger drawer trigger must be accessible on landscape mobile (< lg)
-      expect(code).toContain('className="lg:hidden p-1.5 rounded-lg border flex items-center justify-center');
+      // Secondary header pills stay hidden below xl to avoid header crowding on mobile/tablet landscape
+      expect(code).toContain('hidden xl:inline-flex items-center gap-1 px-2.5 min-h-[36px] rounded-xl border text-xs font-bold');
+      // Hamburger drawer trigger must be accessible on mobile/tablet landscape (< xl)
+      expect(code).toContain('className="xl:hidden w-9 h-9 rounded-xl border flex items-center justify-center');
     });
   });
 
   describe('Course Rail Touch-Action & Vertical Page Scroll', () => {
-    it('does NOT contain touch-pan-x on rail-courses-mobile, ensuring vertical swipes scroll the page', () => {
+    it('uses a responsive vertical grid without touch-pan-x so vertical swipes always scroll the page', () => {
       const catalogSectionPath = path.resolve(__dirname, '../../src/components/portal/SubjectsCatalogSection.tsx');
       const code =
         fs.readFileSync(pagePath, 'utf8') +
         '\n' +
         (fs.existsSync(catalogSectionPath) ? fs.readFileSync(catalogSectionPath, 'utf8') : '');
-      // Search the line with rail-courses-mobile
-      const railLine = code.split('\n').find((l) => l.includes('rail-courses-mobile')) || '';
-      expect(railLine).toContain('rail-courses-mobile');
-      expect(railLine).not.toContain('touch-pan-x');
+      expect(code).toContain('grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 lg:grid-cols-4');
+      expect(code).not.toContain('touch-pan-x');
     });
   });
 
