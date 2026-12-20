@@ -197,7 +197,7 @@ export const STUDY_SCHEDULE: StudyScheduleBlock[] = [
     endDate: '2026-12-28',
     subjectId: 1,
     title: 'إدارة المعرفة',
-    subtitle: 'الـ 4 فصول + SECI + التكليفات الأربعة (الامتحان 12/29)',
+    subtitle: 'ليالي الامتحان (فيديوهين: شرح المقرر المحدد + حل 18 سؤال والأفخاخ) + الزتونة (الامتحان 12/29)',
     modeHint: 'rescue',
   },
   {
@@ -623,9 +623,10 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     doctor: 'د. عزام',
     examDate: '2026-12-29',
     category: 'pedagogy',
+    totalVideoHours: '14د مراجعة مركزة (فيديوهين)',
     bookAlerts: ['تصحيح خطأ جدول نموذج SECI في الكتاب ص 38–39 (موضح في الزتونة).'],
     files: [
-      f('finals/sub_1/zatouna.pdf', 'زتونة د. عزام — إدارة المعرفة', 'zatouna'),
+      f('finals/sub_1/zatouna.pdf', 'زتونة إدارة المعرفة (المقرر فقط — د. عزام)', 'zatouna'),
       f('finals/sub_1/assignments.pdf', 'تكليفات إدارة المعرفة الأربعة (د. عزام)', 'sheet'),
     ],
     chapters: [
@@ -644,6 +645,28 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
         pages: 'ص 54–83',
         summary: 'ليونارد بارتون، دوفي، جينكس وأولفمان، السلمي + مجتمعات الممارسة، الهياكل الـ 5، دور CKO والقيادة الموقفية.',
         videos: [],
+      },
+      {
+        id: 'sub1-rev',
+        title: 'ليالي الامتحان: شرح المقرر المحدد وحل 18 سؤال والأفخاخ',
+        summary: 'شرح مركز للمقرر المحدد فقط في إدارة المعرفة + حل 18 سؤال وأهم الأفخاخ المتوقعة.',
+        lectureIds: [111, 112],
+        videos: [
+          {
+            id: 'sub1-rev-p1',
+            title: 'الفيديو الأول: شرح المقرر المحدد',
+            channel: 'سلسلة إدارة المعرفة',
+            duration: '7د',
+            url: streamUrl(724),
+          },
+          {
+            id: 'sub1-rev-p2',
+            title: 'الفيديو الثاني: حل 18 سؤال والأفخاخ المتوقعة',
+            channel: 'سلسلة إدارة المعرفة',
+            duration: '7د',
+            url: streamUrl(726),
+          },
+        ],
       },
     ],
   },
