@@ -6,6 +6,7 @@
 **Department of Mathematics • Faculty of Education (General) • Beni-Suef University**
 *(2nd Year • 1st Term • 12 Official Academic Courses & Assigned Faculty)*
 
+[![Live Platform](https://img.shields.io/badge/Live-bsumath.bond-10B981.svg?logo=cloudflare&logoColor=white)](https://bsumath.bond)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js%2016%20App%20Router-black.svg?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg?logo=react&logoColor=black)](https://react.dev/)
@@ -17,7 +18,7 @@
 
 **Dual-Edition Experience (Boys & Girls) • Egyptian Arabic Audio Podcasts • Blackboard Video Walkthroughs • KaTeX Mathematical Engine • Multi-Doctor Syllabus Tracks**
 
-[System Architecture](#-system-architecture) • [Dual-Edition Design System](#-dual-edition-design-system) • [12 Official Courses](#-12-official-academic-courses) • [Key Features](#-key-features) • [Quick Start](#-quick-start)
+[🌐 Live Platform](https://bsumath.bond) • [System Architecture](#-system-architecture) • [Dual-Edition Design System](#-dual-edition-design-system) • [12 Official Courses](#-12-official-academic-courses) • [Key Features](#-key-features) • [Quick Start](#-quick-start)
 
 </div>
 
