@@ -683,10 +683,40 @@ export default function LectureQuizEngine({
                   return null;
                 })()}
 
-                {/* Question Statement */}
-                <div className="text-lg sm:text-2xl font-extrabold leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-                  <MathRenderer text={q.question} />
-                </div>
+                {/* Question Statement (extract leading [chapter · tag] into a small pill above) */}
+                {(() => {
+                  const tagMatch = q.question.match(/^\[([^\]]+)\]\s*([\s\S]*)$/);
+                  const tagText = tagMatch ? tagMatch[1].trim() : null;
+                  const cleanQuestion = tagMatch ? tagMatch[2].trim() : q.question;
+                  const isTrapTag = Boolean(tagText && tagText.includes('فخ'));
+                  return (
+                    <div className="space-y-2.5">
+                      {tagText && (
+                        <div>
+                          <span
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold leading-none"
+                            style={{
+                              backgroundColor: isTrapTag
+                                ? 'var(--status-urgent-bg)'
+                                : 'var(--accent-soft)',
+                              borderColor: isTrapTag
+                                ? 'var(--status-urgent)'
+                                : 'var(--accent)',
+                              color: isTrapTag
+                                ? 'var(--status-urgent)'
+                                : 'var(--accent)',
+                            }}
+                          >
+                            {isTrapTag ? '⚠️' : '📌'} {tagText}
+                          </span>
+                        </div>
+                      )}
+                      <div className="text-lg sm:text-2xl font-extrabold leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                        <MathRenderer text={cleanQuestion} />
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Interactive Hero Reaction Card */}
                 {isAnswered &&
