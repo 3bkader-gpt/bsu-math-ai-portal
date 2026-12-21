@@ -1048,7 +1048,9 @@ function LectureContent() {
               ...(lectureBundle.status !== 'completed' || isAudioReady
                 ? [{ id: 'audio' as const, label: isGirls ? content.personas.girls.tabs.audio : content.personas.boys.tabs.audio, icon: Headphones, count: null }]
                 : []),
-              { id: 'video' as const, label: isGirls ? content.personas.girls.tabs.video : content.personas.boys.tabs.video, icon: Video, count: videoAssets.length > 1 ? videoAssets.length : null },
+              ...(lectureBundle.status !== 'completed' || videoAssets.length > 0
+                ? [{ id: 'video' as const, label: isGirls ? content.personas.girls.tabs.video : content.personas.boys.tabs.video, icon: Video, count: videoAssets.length > 1 ? videoAssets.length : null }]
+                : []),
               ...(lectureBundle.status !== 'completed' || hasQuizAsset || quizQuestions.length > 0
                 ? [{ id: 'quiz' as const, label: isGirls ? content.personas.girls.tabs.quiz : content.personas.boys.tabs.quiz, icon: HelpCircle, count: quizQuestions.length > 0 ? quizQuestions.length : null }]
                 : []),
