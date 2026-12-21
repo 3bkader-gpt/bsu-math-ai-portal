@@ -598,11 +598,45 @@ function LectureContent() {
   useEffect(() => {
     if (!lectureBundle || tabParam) return;
     const saved = getLocalResumeState();
-    if (saved && saved.lectureId === lectureBundle.id && saved.lastTab) return;
-    if (!isAudioReady && (isVideoReady || isCompletedVideoOnly)) {
-      setActiveTabState('video');
+    const savedTab =
+      saved && saved.lectureId === lectureBundle.id ? saved.lastTab : null;
+    const isSavedTabAvailable =
+      savedTab === 'audio' ? isAudioReady :
+      savedTab === 'video' ? (isVideoReady || isCompletedVideoOnly) :
+      savedTab === 'quiz' ? (hasQuizAsset || quizQuestions.length > 0) :
+      savedTab === 'guide' ? hasGuideAsset :
+      savedTab === 'flashcards' ? (hasCardsAsset || flashcards.length > 0) :
+      savedTab === 'mindmap' ? hasMindMapAsset :
+      false;
+    if (savedTab && (lectureBundle.status !== 'completed' || isSavedTabAvailable)) {
+      return;
     }
-  }, [lectureBundle, tabParam, isAudioReady, isVideoReady, isCompletedVideoOnly]);
+    if (!isAudioReady) {
+      if (isVideoReady || isCompletedVideoOnly) {
+        setActiveTabState('video');
+      } else if (hasQuizAsset || quizQuestions.length > 0) {
+        setActiveTabState('quiz');
+      } else if (hasGuideAsset) {
+        setActiveTabState('guide');
+      } else if (hasCardsAsset || flashcards.length > 0) {
+        setActiveTabState('flashcards');
+      } else if (hasMindMapAsset) {
+        setActiveTabState('mindmap');
+      }
+    }
+  }, [
+    lectureBundle,
+    tabParam,
+    isAudioReady,
+    isVideoReady,
+    isCompletedVideoOnly,
+    hasQuizAsset,
+    hasGuideAsset,
+    hasCardsAsset,
+    hasMindMapAsset,
+    quizQuestions.length,
+    flashcards.length,
+  ]);
 
   const originalPdfAssets = [...(lectureBundle?.assets || []).filter(
     (a) =>
