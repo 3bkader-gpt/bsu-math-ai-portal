@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
-  ChevronDown,
   ChevronLeft,
   Clock,
   FileText,
@@ -32,13 +31,13 @@ interface ActiveSubjectLecturesSectionProps {
   cohortMomentum: CohortMomentumMap;
   isGirls: boolean;
   isDark: boolean;
-  onOpenExamBuilder: () => void;
-  onOpenFormulaSheet: () => void;
-  onOpenHurdles: () => void;
-  onOpenRecoveryPlanner: () => void;
-  onOpenFocusAmbience: () => void;
-  onOpenMathScratchpad: () => void;
-  onOpenStudentBinder: () => void;
+  onOpenExamBuilder?: () => void;
+  onOpenFormulaSheet?: () => void;
+  onOpenHurdles?: () => void;
+  onOpenRecoveryPlanner?: () => void;
+  onOpenFocusAmbience?: () => void;
+  onOpenMathScratchpad?: () => void;
+  onOpenStudentBinder?: () => void;
 }
 
 function getShortFileLabel(category: string, title: string): string {
@@ -61,13 +60,6 @@ export default function ActiveSubjectLecturesSection({
   cohortMomentum,
   isGirls,
   isDark,
-  onOpenExamBuilder,
-  onOpenFormulaSheet,
-  onOpenHurdles,
-  onOpenRecoveryPlanner,
-  onOpenFocusAmbience,
-  onOpenMathScratchpad,
-  onOpenStudentBinder,
 }: ActiveSubjectLecturesSectionProps) {
   const [activeSection, setActiveSection] = useState<'exam-night' | 'term'>('exam-night');
   const autoSwitchedForRef = useRef<string | null>(null);
@@ -105,16 +97,9 @@ export default function ActiveSubjectLecturesSection({
   const isUrgent = examDays !== null && examDays >= 0 && examDays <= 3;
   const subjectBooks = getBooksForSubject(Number(activeSubject?.id));
   const hasQuickFiles = Boolean((finalsSub && finalsSub.files.length > 0) || subjectBooks.length > 0);
-
-  const studyTools = [
-    { onClick: onOpenExamBuilder, emoji: '⚡', label: 'محاكي الامتحانات' },
-    { onClick: onOpenFormulaSheet, emoji: '📐', label: 'كشكول القوانين' },
-    { onClick: onOpenHurdles, emoji: '🎯', label: 'أصعب الفخاخ' },
-    { onClick: onOpenRecoveryPlanner, emoji: '📅', label: 'خطة الإنقاذ' },
-    { onClick: onOpenFocusAmbience, emoji: '🧘', label: 'ركن التركيز' },
-    { onClick: onOpenMathScratchpad, emoji: '✏️', label: 'مسودة الرياضيات' },
-    { onClick: onOpenStudentBinder, emoji: '📌', label: 'كشكول ملاحظاتي' },
-  ];
+  const populatedDoctors = (activeSubject?.doctors || []).filter(
+    (doc) => allTermLectures.some((l) => l.doctor === doc)
+  );
 
   const renderLectureRow = (
     lec: PortalLectureItem,
@@ -374,12 +359,12 @@ export default function ActiveSubjectLecturesSection({
         </div>
       )}
 
-      {/* Doctor Tracks Switcher (term tab only, multi-doctor subjects only) */}
-      {visibleSection === 'term' && activeSubject?.doctors && activeSubject.doctors.length > 1 && (
+      {/* Doctor Tracks Switcher (term tab only, only when 2+ tracks actually have term lectures) */}
+      {visibleSection === 'term' && populatedDoctors.length > 1 && (
         <div className="flex items-center gap-2 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
-          {activeSubject.doctors.map((doc) => {
+          {populatedDoctors.map((doc) => {
             const isSelected = selectedDoctor === doc;
-            const count = subjectLectures.filter((l) => l.doctor === doc).length;
+            const count = allTermLectures.filter((l) => l.doctor === doc).length;
             const track = getDoctorTrackDetails(activeSubject.name, doc);
             return (
               <button
@@ -394,9 +379,7 @@ export default function ActiveSubjectLecturesSection({
                 }}
               >
                 <span>{track.label}</span>
-                <span className="text-[11px] opacity-75 tabular-nums">
-                  {count > 0 ? count : 'قريباً'}
-                </span>
+                <span className="text-[11px] opacity-75 tabular-nums">{count}</span>
               </button>
             );
           })}
@@ -450,48 +433,6 @@ export default function ActiveSubjectLecturesSection({
           {filteredTermLectures.map((lec) => renderLectureRow(lec, lec.lecture_num, 'term'))}
         </div>
       )}
-
-      {/* Quiet Collapsible Study Tools Drawer (keeps all 7 tools accessible without clutter) */}
-      <details
-        className="group rounded-2xl border overflow-hidden"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
-        }}
-      >
-        <summary
-          className="flex items-center justify-between gap-2 px-4 py-3 text-xs sm:text-sm font-bold cursor-pointer select-none list-none"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          <span className="flex items-center gap-2">
-            <span>🛠️</span>
-            <span>أدوات المذاكرة</span>
-            <span className="text-[11px] font-semibold opacity-65 tabular-nums">(7)</span>
-          </span>
-          <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180 opacity-65" />
-        </summary>
-        <div
-          className="px-3 pb-3 pt-2 border-t flex flex-wrap items-center gap-2"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          {studyTools.map((tool) => (
-            <button
-              key={tool.label}
-              type="button"
-              onClick={tool.onClick}
-              className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer"
-              style={{
-                backgroundColor: 'var(--bg-inset)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
-            >
-              <span>{tool.emoji}</span>
-              <span>{tool.label}</span>
-            </button>
-          ))}
-        </div>
-      </details>
 
       {/* Keep unused persona vars referenced cleanly without visual noise */}
       <span className="hidden" data-persona={isGirls ? 'girls' : 'boys'} data-mode={isDark ? 'dark' : 'light'} />

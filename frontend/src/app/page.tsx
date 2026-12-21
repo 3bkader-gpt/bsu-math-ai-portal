@@ -212,7 +212,7 @@ export default function Home() {
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer whitespace-nowrap shrink-0"
               title="كراسة الأخطاء الذكية وتكرار لايتنر"
             >
               <span>🧠</span>
@@ -242,7 +242,9 @@ export default function Home() {
             >
               <span>☕ استريح</span>
             </button>
-            <StudentGamificationPill isGirls={isGirls} isDark={isDark} />
+            <div className="hidden md:inline-flex">
+              <StudentGamificationPill isGirls={isGirls} isDark={isDark} />
+            </div>
             <NotificationBell isGirls={isGirls} isDark={isDark} />
             {studentName && (
               <button

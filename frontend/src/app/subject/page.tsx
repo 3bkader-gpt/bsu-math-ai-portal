@@ -3,13 +3,14 @@
 import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowRight, GraduationCap } from 'lucide-react';
+import { ArrowRight, GraduationCap, Menu } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import NotificationBell from '@/components/NotificationBell';
 import ActiveSubjectLecturesSection from '@/components/portal/ActiveSubjectLecturesSection';
 import { usePortalCatalog } from '@/hooks/usePortalCatalog';
 import { useSmartHeaderVisibility } from '@/lib/useSmartHeaderVisibility';
 
+const MobileNavDrawer = dynamic(() => import('@/components/MobileNavDrawer'), { ssr: false });
 const PortalModalsHost = dynamic(() => import('@/components/portal/PortalModalsHost'), { ssr: false });
 
 function readSubjectIdFromUrl(): number | null {
@@ -76,6 +77,7 @@ export default function SubjectDetailPage() {
     displayedLectures,
   } = usePortalCatalog(urlSubjectId);
 
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isMicroSessionOpen, setIsMicroSessionOpen] = useState(false);
   const [isWrapUpOpen, setIsWrapUpOpen] = useState(false);
   const [isMistakeNotebookOpen, setIsMistakeNotebookOpen] = useState(false);
@@ -158,7 +160,23 @@ export default function SubjectDetailPage() {
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <NotificationBell isGirls={isGirls} isDark={isDark} />
-            <ThemeToggle />
+            <div className="hidden md:inline-flex">
+              <ThemeToggle />
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen(true)}
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--accent)',
+              }}
+              className="w-9 h-9 rounded-xl border flex items-center justify-center transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
+              title="القائمة وأدوات المذاكرة"
+              aria-label="القائمة وأدوات المذاكرة"
+            >
+              <Menu className="w-4.5 h-4.5" />
+            </button>
           </div>
         </div>
       </header>
@@ -238,6 +256,25 @@ export default function SubjectDetailPage() {
           </div>
         )}
       </main>
+
+      {isMobileNavOpen && (
+        <MobileNavDrawer
+          isOpen={isMobileNavOpen}
+          onClose={() => setIsMobileNavOpen(false)}
+          isGirls={isGirls}
+          isDark={isDark}
+          onOpenMistakeNotebook={() => setIsMistakeNotebookOpen(true)}
+          onOpenMicroSession={() => setIsMicroSessionOpen(true)}
+          onOpenWrapUp={() => setIsWrapUpOpen(true)}
+          onOpenHurdles={() => setIsHurdlesModalOpen(true)}
+          onOpenExamBuilder={() => setIsExamBuilderOpen(true)}
+          onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
+          onOpenRecoveryPlanner={() => setIsRecoveryPlannerOpen(true)}
+          onOpenFocusAmbience={() => setIsFocusAmbienceOpen(true)}
+          onOpenMathScratchpad={() => setIsMathScratchpadOpen(true)}
+          onOpenStudentBinder={() => setIsStudentBinderOpen(true)}
+        />
+      )}
 
       <PortalModalsHost
         activeSubject={activeSubject}

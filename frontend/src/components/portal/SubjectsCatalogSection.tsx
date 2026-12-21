@@ -164,7 +164,7 @@ export default function SubjectsCatalogSection({
             <span className="text-xs opacity-80">{filteredSubjects.length} مادة</span>
           </div>
 
-          <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-3.5 pt-1">
             {filteredSubjects.map((sub) => {
               const isActive = sub.id === activeSubjectId;
               const baseStyleConfig = SUBJECT_THEME_STYLES[sub.name] || {
@@ -184,7 +184,6 @@ export default function SubjectsCatalogSection({
                   ? { ...baseStyleConfig, ...sub.theme_config }
                   : baseStyleConfig;
 
-              const activeCharm = isGirls ? styleConfig.charm : styleConfig.boysCharm;
               const activeBadgeTag = isGirls ? styleConfig.badgeTag : styleConfig.boysBadgeTag;
               const activeDarkBadge = isGirls ? styleConfig.darkBadge : styleConfig.boysDarkBadge;
               const activeLightBadge = isGirls ? styleConfig.lightBadge : styleConfig.boysLightBadge;
@@ -198,70 +197,33 @@ export default function SubjectsCatalogSection({
                   style={{
                     backgroundColor: isActive ? 'var(--bg-inset)' : 'var(--bg-surface)',
                     borderColor: isActive ? 'var(--accent)' : 'var(--border-subtle)',
-                    boxShadow: 'var(--card-shadow)',
                   }}
-                  className="relative p-4 rounded-2xl border text-right transition-colors flex flex-col justify-between gap-3 cursor-pointer group min-w-0 hover:border-[var(--border-strong)]"
+                  className="relative p-3 md:p-4 rounded-2xl border text-right transition-colors flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 cursor-pointer group min-w-0 hover:border-[var(--border-strong)]"
                 >
-                  {isActive && (
-                    <div className="absolute -top-2.5 right-3 z-10">
-                      <span
-                        className="text-[10px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1"
-                        style={{
-                          backgroundColor: 'var(--accent)',
-                          color: 'var(--accent-fg)',
-                        }}
-                      >
-                        {isGirls ? '🎀 المختارة' : 'المقرر النشط'}
-                      </span>
+                  <div className="flex flex-row md:flex-col items-center md:items-start gap-3 md:gap-2 min-w-0 flex-1">
+                    <div
+                      className={`w-10 h-10 md:w-11 md:h-11 rounded-xl border flex items-center justify-center font-bold text-lg shrink-0 select-none leading-none ${
+                        isDark ? activeDarkBadge : activeLightBadge
+                      }`}
+                    >
+                      <span className="flex items-center justify-center">{sub.icon || sub.name.slice(0, 2)}</span>
                     </div>
-                  )}
-
-                  <div>
-                    <div className="relative w-9 h-9 sm:w-11 sm:h-11 mb-2">
-                      <div
-                        className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl border flex items-center justify-center font-bold text-base sm:text-lg shadow-sm transition-transform duration-200 group-hover:scale-105 select-none leading-none ${
-                          isDark ? activeDarkBadge : activeLightBadge
-                        }`}
-                      >
-                        <span className="flex items-center justify-center">{sub.icon || sub.name.slice(0, 2)}</span>
-                      </div>
-
-                      {isGirls && activeCharm && (
-                        <div
-                          className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full border shadow-sm flex items-center justify-center text-xs select-none leading-none pointer-events-none"
-                          style={{
-                            backgroundColor: isDark ? '#28162F' : '#FFFFFF',
-                            borderColor: isDark ? `${activeGlowColor}80` : '#F2CBD5',
-                          }}
-                        >
-                          {activeCharm}
-                        </div>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <h4 className="font-bold text-sm line-clamp-2 md:line-clamp-2 leading-snug" style={{ color: 'var(--text-primary)' }}>
+                        {sub.name}
+                      </h4>
+                      {sub.canonicalDoctor && (
+                        <p className="text-[11px] sm:text-xs font-medium truncate" style={{ color: 'var(--text-muted)' }}>
+                          {sub.canonicalDoctor}
+                        </p>
                       )}
                     </div>
-                    <h4 className="font-bold text-xs sm:text-sm line-clamp-2 leading-tight break-words" style={{ color: 'var(--text-primary)' }}>
-                      {sub.name}
-                    </h4>
-                    {sub.canonicalDoctor && (
-                      <span
-                        className="inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded-md mt-1 truncate max-w-full border"
-                        style={{
-                          backgroundColor: isDark ? `${activeGlowColor}18` : `${activeGlowColor}12`,
-                          color: activeGlowColor,
-                          borderColor: `${activeGlowColor}35`,
-                        }}
-                      >
-                        {sub.canonicalDoctor.includes('مروة') || sub.canonicalDoctor.includes('ايه') || sub.canonicalDoctor.includes('ايمان')
-                          ? '👩‍🏫'
-                          : '👨‍🏫'}{' '}
-                        {sub.canonicalDoctor} {isGirls ? '🌸' : ''}
-                      </span>
-                    )}
                   </div>
-                  <div className="mt-2.5 flex items-center justify-between text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
-                    <span className="font-semibold text-xs sm:text-sm whitespace-nowrap" style={{ color: activeGlowColor }}>
+                  <div className="flex items-center justify-between md:mt-2 text-xs shrink-0 md:shrink" style={{ color: 'var(--text-muted)' }}>
+                    <span className="hidden md:inline font-semibold text-xs whitespace-nowrap" style={{ color: activeGlowColor }}>
                       {activeBadgeTag}
                     </span>
-                    <ChevronLeft className="w-3.5 h-3.5 opacity-70 transition-transform group-hover:-translate-x-1 shrink-0" />
+                    <ChevronLeft className="w-4 h-4 opacity-60 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0" />
                   </div>
                 </Link>
               );

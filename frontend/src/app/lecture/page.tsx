@@ -761,13 +761,15 @@ function LectureContent() {
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl border text-xs font-bold hover:scale-102 active:scale-98 transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl border text-xs font-bold hover:scale-102 active:scale-98 transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
               title="كراسة الأخطاء الذكية وتكرار لايتنر"
             >
               <span>🧠</span>
               <span className="hidden sm:inline">كراسة الأخطاء</span>
             </button>
-            <StudentGamificationPill isGirls={currentPersona === 'girls'} isDark={currentMode === 'dark'} />
+            <div className="hidden md:inline-flex">
+              <StudentGamificationPill isGirls={currentPersona === 'girls'} isDark={currentMode === 'dark'} />
+            </div>
             <NotificationBell isGirls={currentPersona === 'girls'} isDark={currentMode === 'dark'} />
             <div className="hidden md:inline-flex">
               <ThemeToggle />
