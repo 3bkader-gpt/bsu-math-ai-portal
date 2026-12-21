@@ -27,6 +27,7 @@ import {
 } from '@/lib/lecture-utils';
 import { trackQuizQuestionAnswered } from '@/modules/telemetry';
 import { isExamNightLecture } from '@/lib/subjectMeta';
+import { supabase } from '@/modules/gamification/supabase/client';
 import { SessionFlowBar, ConfidenceSelector } from '@/modules/gamification/ui';
 import {
   nextHintAction,
@@ -143,17 +144,70 @@ export default function LectureQuizEngine({
   useEffect(() => {
     if (!lectureBundle?.id || typeof window === 'undefined') return;
     hasSavedThisRunRef.current = false;
-    try {
-      const raw = localStorage.getItem('bsu_quiz_history_v1');
-      if (!raw) {
-        setSavedHistory(null);
-        return;
+    let cancelled = false;
+
+    const loadHistory = async () => {
+      try {
+        const raw = localStorage.getItem('bsu_quiz_history_v1');
+        if (raw) {
+          const map = JSON.parse(raw) as Record<string, QuizHistoryEntry>;
+          const local = map[String(lectureBundle.id)];
+          if (local) {
+            if (!cancelled) setSavedHistory(local);
+            return;
+          }
+        }
+      } catch {}
+
+      // Fallback: hydrate from Supabase lecture_progress (covers older attempts & cross-device)
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const uid = sessionData?.session?.user?.id;
+        if (!uid) {
+          if (!cancelled) setSavedHistory(null);
+          return;
+        }
+        const { data } = await supabase
+          .from('lecture_progress')
+          .select('quiz_completed, quiz_score, quiz_total, updated_at')
+          .eq('user_id', uid)
+          .eq('lecture_id', lectureBundle.id)
+          .maybeSingle();
+
+        if (
+          !cancelled &&
+          data?.quiz_completed &&
+          typeof data.quiz_score === 'number' &&
+          typeof data.quiz_total === 'number' &&
+          data.quiz_total > 0
+        ) {
+          const hydrated: QuizHistoryEntry = {
+            lastScore: data.quiz_score,
+            bestScore: data.quiz_score,
+            total: data.quiz_total,
+            attempts: 1,
+            completedAt: data.updated_at || new Date().toISOString(),
+            wrongCount: Math.max(0, data.quiz_total - data.quiz_score),
+          };
+          setSavedHistory(hydrated);
+          try {
+            const raw = localStorage.getItem('bsu_quiz_history_v1');
+            const map = (raw ? JSON.parse(raw) : {}) as Record<string, QuizHistoryEntry>;
+            map[String(lectureBundle.id)] = hydrated;
+            localStorage.setItem('bsu_quiz_history_v1', JSON.stringify(map));
+          } catch {}
+        } else if (!cancelled) {
+          setSavedHistory(null);
+        }
+      } catch {
+        if (!cancelled) setSavedHistory(null);
       }
-      const map = JSON.parse(raw) as Record<string, QuizHistoryEntry>;
-      setSavedHistory(map[String(lectureBundle.id)] ?? null);
-    } catch {
-      setSavedHistory(null);
-    }
+    };
+
+    loadHistory();
+    return () => {
+      cancelled = true;
+    };
   }, [lectureBundle?.id]);
 
   const handleResetQuiz = () => {
