@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { X, Heart, Code2, GraduationCap, CheckCircle2, Lightbulb } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 interface DeveloperCreditsModalProps {
   isOpen: boolean;
@@ -11,18 +12,27 @@ interface DeveloperCreditsModalProps {
 
 export function DeveloperCreditsModal({ isOpen, onClose, isGirls = false }: DeveloperCreditsModalProps) {
   const [hasCheered, setHasCheered] = useState(false);
-  const [cheerCount, setCheerCount] = useState(128);
+  const [cheerCount, setCheerCount] = useState<number | null>(null);
+  const [isCheering, setIsCheering] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    // Load saved cheer count
+    let cancelled = false;
+
     try {
-      const savedCheer = localStorage.getItem('bsu_dev_cheers');
-      if (savedCheer) setCheerCount(parseInt(savedCheer, 10));
       const userCheered = localStorage.getItem('bsu_dev_user_cheered');
       if (userCheered) setHasCheered(true);
     } catch {}
+
+    fetch(`${API_BASE_URL}/api/stats/cheers`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data && typeof data.count === 'number') {
+          setCheerCount(data.count);
+        }
+      })
+      .catch(() => {});
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -32,20 +42,36 @@ export function DeveloperCreditsModal({ isOpen, onClose, isGirls = false }: Deve
     document.body.style.overflow = 'hidden';
 
     return () => {
+      cancelled = true;
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
   }, [isOpen, onClose]);
 
-  const handleCheer = () => {
-    if (hasCheered) return;
-    const next = cheerCount + 1;
-    setCheerCount(next);
+  const handleCheer = async () => {
+    if (hasCheered || isCheering) return;
+    setIsCheering(true);
     setHasCheered(true);
+    setCheerCount((prev) => (prev === null ? 1 : prev + 1));
     try {
-      localStorage.setItem('bsu_dev_cheers', next.toString());
       localStorage.setItem('bsu_dev_user_cheered', 'true');
     } catch {}
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/stats/cheers`, {
+        method: 'POST',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data?.count === 'number') {
+          setCheerCount(data.count);
+        }
+      }
+    } catch {
+      // Keep optimistic state if network blips; user stays marked cheered locally
+    } finally {
+      setIsCheering(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -297,7 +323,7 @@ export function DeveloperCreditsModal({ isOpen, onClose, isGirls = false }: Deve
               title={hasCheered ? 'تم تسجيل دعوتك الحلوة 🤍' : 'اضغط لدعوة حلوة للمطور'}
             >
               <Heart className={`w-4 h-4 ${hasCheered ? 'text-emerald-500 fill-emerald-500' : 'text-rose-500 fill-rose-500/20'}`} />
-              <span>دعوة حلوة ({cheerCount})</span>
+              <span>{cheerCount !== null ? `دعوة حلوة (${cheerCount})` : 'دعوة حلوة'}</span>
             </button>
           </div>
 

@@ -137,3 +137,59 @@ def get_cohort_momentum(db: Session = Depends(get_db)):
     except Exception as exc:
         logger.warning(f"Failed fetching cohort momentum: {exc}")
         return {"momentum": {}}
+
+
+_CHEERS_KEY = "dev_cheers"
+
+
+def _ensure_site_counters_table(db: Session) -> None:
+    db.execute(text("""
+        CREATE TABLE IF NOT EXISTS public.site_counters (
+            key TEXT PRIMARY KEY,
+            value BIGINT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+    """))
+    db.execute(text("""
+        INSERT INTO public.site_counters (key, value)
+        VALUES (:k, 0)
+        ON CONFLICT (key) DO NOTHING;
+    """), {"k": _CHEERS_KEY})
+    db.commit()
+
+
+@router.get("/cheers")
+def get_dev_cheers(db: Session = Depends(get_db)):
+    """Returns the real shared 'دعوة حلوة' counter from Postgres."""
+    try:
+        _ensure_site_counters_table(db)
+        row = db.execute(
+            text("SELECT value FROM public.site_counters WHERE key = :k"),
+            {"k": _CHEERS_KEY},
+        ).fetchone()
+        return {"count": int(row[0]) if row else 0}
+    except Exception as exc:
+        db.rollback()
+        logger.warning(f"Failed fetching dev cheers: {exc}")
+        return {"count": 0}
+
+
+@router.post("/cheers")
+def increment_dev_cheers(db: Session = Depends(get_db)):
+    """Atomically increments and returns the real shared 'دعوة حلوة' counter."""
+    try:
+        _ensure_site_counters_table(db)
+        row = db.execute(text("""
+            INSERT INTO public.site_counters (key, value, updated_at)
+            VALUES (:k, 1, NOW())
+            ON CONFLICT (key) DO UPDATE
+            SET value = public.site_counters.value + 1,
+                updated_at = NOW()
+            RETURNING value;
+        """), {"k": _CHEERS_KEY}).fetchone()
+        db.commit()
+        return {"count": int(row[0]) if row else 1}
+    except Exception as exc:
+        db.rollback()
+        logger.warning(f"Failed incrementing dev cheers: {exc}")
+        return {"count": None}
