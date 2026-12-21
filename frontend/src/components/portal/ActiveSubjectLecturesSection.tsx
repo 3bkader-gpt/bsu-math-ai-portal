@@ -344,6 +344,13 @@ export default function ActiveSubjectLecturesSection({
                 : lec.status === 'completed' && (lec.study_resources_count || lec.assets_count) > 0;
             const resourceCount =
               lec.study_resources_count !== undefined ? lec.study_resources_count : lec.assets_count;
+            const isQuizOnly =
+              lec.status === 'completed' &&
+              Boolean(lec.has_quiz) &&
+              !lec.has_audio &&
+              !lec.has_video &&
+              !lec.has_guide &&
+              !lec.has_flashcards;
             const isVideoSeries =
               lec.status === 'completed' &&
               !lec.has_audio &&
@@ -478,7 +485,9 @@ export default function ActiveSubjectLecturesSection({
                     </h4>
                     <p className="text-xs sm:text-sm font-medium leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                       {isReady
-                        ? isVideoSeries
+                        ? isQuizOnly
+                          ? 'امتحان تفاعلي مع التصحيح والشرح الفوري'
+                          : isVideoSeries
                           ? lec.has_video
                             ? 'فيديو الشرح وملفات المحاضرة متاحة'
                             : 'ملفات المحاضرة ومسائلها متاحة (الفيديو قريبًا)'
@@ -501,7 +510,24 @@ export default function ActiveSubjectLecturesSection({
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-                    {isVideoSeries ? (
+                    {isQuizOnly ? (
+                      <>
+                        <span className="flex items-center gap-1 text-amber-500 dark:text-amber-400 font-bold opacity-100">
+                          <HelpCircle className="w-4 h-4" />
+                          <span>امتحان تفاعلي</span>
+                        </span>
+                        <span
+                          className="mr-1 text-xs font-bold px-2.5 py-0.5 rounded-full border shadow-2xs"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            borderColor: 'var(--accent)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          تصحيح فوري
+                        </span>
+                      </>
+                    ) : isVideoSeries ? (
                       <>
                         <span
                           className={`flex items-center gap-1 transition-opacity ${

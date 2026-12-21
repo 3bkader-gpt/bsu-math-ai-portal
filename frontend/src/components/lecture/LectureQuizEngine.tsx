@@ -922,14 +922,6 @@ export default function LectureQuizEngine({
                     );
                   })()}
 
-                {/* Confidence Selector */}
-                <ConfidenceSelector
-                  selected={confidenceLevels[qIdx] ?? 'medium'}
-                  onChange={(lvl) => setConfidenceLevels((prev) => ({ ...prev, [qIdx]: lvl }))}
-                  disabled={isAnswered}
-                  isGirls={isGirls}
-                />
-
                 {/* Options Buttons */}
                 <div className="space-y-3 pt-2">
                   {q.options.map((opt, optIdx) => {
