@@ -377,7 +377,7 @@ export default function LectureQuizEngine({
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-4">
       {/* Phase 3.4 — 25-min structured flow indicator (pure UI island) */}
-      {quizQuestions.length > 0 && <SessionFlowBar isGirls={isGirls} />}
+      {quizQuestions.length > 0 && !isMinimalExam && <SessionFlowBar isGirls={isGirls} />}
       {quizQuestions.length === 0 ? (
         <div className="text-center py-20 space-y-4" style={{ color: 'var(--text-muted)' }}>
           <HelpCircle className="w-16 h-16 mx-auto mb-3 opacity-40 animate-pulse" />
@@ -399,7 +399,7 @@ export default function LectureQuizEngine({
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-3 sm:space-y-5">
           {/* Phase 7: 1v1 Challenger Banner */}
           {duelData && (
             <div
@@ -428,157 +428,88 @@ export default function LectureQuizEngine({
             </div>
           )}
 
-          {/* Quiz Progress & Score Card */}
+          {/* Compact Quiz Control Bar (merges progress, actions & previous attempt into one thin strip) */}
           <div
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
               boxShadow: 'var(--card-shadow)',
             }}
-            className="p-6 sm:p-8 rounded-3xl border space-y-5"
+            className="px-3.5 py-2.5 sm:px-5 sm:py-3.5 rounded-2xl border space-y-2.5"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div
-                  style={{
-                    backgroundColor: 'var(--bg-surface-elevated)',
-                    borderColor: 'var(--border-prominent)',
-                    color: 'var(--accent-primary)',
-                  }}
-                  className="w-14 h-14 rounded-2xl border flex items-center justify-center font-black text-xl shadow-sm"
+            {/* Row 1: Counter + Compact Actions */}
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className="text-sm sm:text-base font-black tabular-nums whitespace-nowrap"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  {quizQuestions.length}
-                </div>
-                <div>
-                  <h3 className="font-black text-xl" style={{ color: 'var(--text-primary)' }}>
-                    {content.quizTab.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm font-semibold mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                    {content.quizTab.progressFormat
-                      .replace('{solved}', Object.keys(userAnswers).length.toString())
-                      .replace('{total}', quizQuestions.length.toString())}
-                  </p>
-                </div>
+                  {Object.keys(userAnswers).length} / {quizQuestions.length}
+                </span>
+                {score !== null && (
+                  <span
+                    style={{
+                      backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                      borderColor: 'var(--accent-emerald)',
+                      color: 'var(--accent-emerald)',
+                    }}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border font-bold text-[11px] sm:text-xs tabular-nums"
+                  >
+                    <Award className="w-3.5 h-3.5" />
+                    <span>
+                      {score}/{quizQuestions.length} ({Math.round((score / quizQuestions.length) * 100)}%)
+                    </span>
+                  </span>
+                )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                {score !== null && (
-                  <>
-                    <div
-                      style={{
-                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                        borderColor: 'var(--accent-emerald)',
-                        color: 'var(--accent-emerald)',
-                      }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl border font-bold text-sm shadow-sm"
-                    >
-                      <Award className="w-5 h-5" />
-                      <span>
-                        {content.quizTab.scoreFormat
-                          .replace('{score}', score.toString())
-                          .replace('{total}', quizQuestions.length.toString())
-                          .replace('{percent}', Math.round((score / quizQuestions.length) * 100).toString())}
-                      </span>
-                    </div>
-
-                    {!isMinimalExam && maxCombo >= 2 && (
-                      <div
-                        style={{
-                          backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                          borderColor: '#F59E0B',
-                          color: '#F59E0B',
-                        }}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border font-black text-xs sm:text-sm shadow-sm"
-                      >
-                        <Flame className="w-4 h-4 text-amber-500" />
-                        <span>أطول كومبو: x{maxCombo} 🔥</span>
-                      </div>
-                    )}
-
-                    {/* Viral 1v1 Challenge Button */}
-                    {!isMinimalExam && (
-                      <button
-                        type="button"
-                        onClick={handleShareDuel}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-black transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-xs"
-                        style={{
-                          backgroundColor: 'rgba(59, 130, 246, 0.15)',
-                          borderColor: 'rgba(59, 130, 246, 0.5)',
-                          color: isDark ? '#93C5FD' : '#1D4ED8',
-                        }}
-                        title="شارك نتيجتك مع زمايلك في رابط تحدي مباشر على واتساب"
-                      >
-                        <Swords className="w-4 h-4" />
-                        <span>{copiedDuel ? 'تم نسخ التحدي! 📋' : '⚔️ اتحدى صاحبك (1v1)'}</span>
-                      </button>
-                    )}
-
-                    {/* Viral 9:16 Story Card Button */}
-                    {!isMinimalExam && (
-                      <button
-                        type="button"
-                        disabled={isGeneratingStory}
-                        onClick={handleExportStoryCard}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-black transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-xs disabled:opacity-50"
-                        style={{
-                          backgroundColor: 'rgba(234, 179, 8, 0.15)',
-                          borderColor: 'rgba(234, 179, 8, 0.5)',
-                          color: isDark ? '#FDE047' : '#B45309',
-                        }}
-                        title="توليف كارت استوري احترافي بجودة 1080x1920 لحالة الواتساب والإنستغرام"
-                      >
-                        <Sparkles className="w-4 h-4" />
-                        <span>{isGeneratingStory ? 'جاري التوليف... ⏳' : '📸 كارت الاستوري (9:16)'}</span>
-                      </button>
-                    )}
-                  </>
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                {score !== null && !isMinimalExam && maxCombo >= 2 && (
+                  <div
+                    style={{
+                      backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                      borderColor: '#F59E0B',
+                      color: '#F59E0B',
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-black text-[11px]"
+                  >
+                    <Flame className="w-3.5 h-3.5 text-amber-500" />
+                    <span>x{maxCombo}</span>
+                  </div>
                 )}
 
-                {Object.keys(userAnswers).length > 0 && (
+                {score !== null && !isMinimalExam && (
                   <button
-                    onClick={() => {
-                      setUserAnswers({});
-                      setShowHints({});
-                      setHintTier({});
-                      setConfidenceLevels({});
-                      setScore(null);
-                      setConsecutiveWrong(0);
-                      setAnswerFeedback({});
-                      setShowEthicalExit(false);
-                      setCombo(0);
-                      setMaxCombo(0);
-                      setComboBrokenAlert(false);
-                      correctStreakRef.current = 0;
-                      burnoutShownRef.current = false;
-                      questionStartTimesRef.current = {};
-                      quizDetectorRef.current?.reset();
-                      setQuizQuestions((prev) =>
-                        prev.map((q) => {
-                          const items = q.options.map((opt, idx) => ({
-                            opt,
-                            isCorrect: idx === q.correctIndex,
-                          }));
-                          for (let i = items.length - 1; i > 0; i--) {
-                            const j = Math.floor(Math.random() * (i + 1));
-                            [items[i], items[j]] = [items[j], items[i]];
-                          }
-                          return {
-                            ...q,
-                            options: items.map((it) => it.opt),
-                            correctIndex: items.findIndex((it) => it.isCorrect),
-                          };
-                        })
-                      );
-                    }}
+                    type="button"
+                    onClick={handleShareDuel}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-all cursor-pointer"
                     style={{
-                      backgroundColor: 'var(--bg-surface-elevated)',
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-secondary)',
+                      backgroundColor: 'rgba(59, 130, 246, 0.12)',
+                      borderColor: 'rgba(59, 130, 246, 0.4)',
+                      color: isDark ? '#93C5FD' : '#1D4ED8',
                     }}
-                    className="px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 cursor-pointer hover:border-blue-400"
+                    title="شارك نتيجتك مع زمايلك في رابط تحدي مباشر على واتساب"
                   >
-                    <RotateCcw className="w-4 h-4" />
-                    <span>{content.quizTab.retryButton}</span>
+                    <Swords className="w-3.5 h-3.5" />
+                    <span>{copiedDuel ? 'تم النسخ!' : 'تحدي 1v1'}</span>
+                  </button>
+                )}
+
+                {score !== null && !isMinimalExam && (
+                  <button
+                    type="button"
+                    disabled={isGeneratingStory}
+                    onClick={handleExportStoryCard}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
+                    style={{
+                      backgroundColor: 'rgba(234, 179, 8, 0.12)',
+                      borderColor: 'rgba(234, 179, 8, 0.4)',
+                      color: isDark ? '#FDE047' : '#B45309',
+                    }}
+                    title="توليف كارت استوري احترافي بجودة 1080x1920 لحالة الواتساب والإنستغرام"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{isGeneratingStory ? '...' : 'استوري'}</span>
                   </button>
                 )}
 
@@ -586,15 +517,31 @@ export default function LectureQuizEngine({
                   type="button"
                   onClick={() => setShowMistakeNotebook(true)}
                   style={{
-                    backgroundColor: 'rgba(99, 102, 241, 0.12)',
-                    borderColor: 'var(--accent-primary)',
-                    color: 'var(--accent-primary)',
+                    backgroundColor: 'rgba(99, 102, 241, 0.10)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--accent)',
                   }}
-                  className="px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95 shadow-xs"
+                  className="px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer hover:border-[var(--border-strong)]"
                 >
-                  <Brain className="w-4 h-4" />
-                  <span>كراسة الأخطاء 🧠</span>
+                  <Brain className="w-3.5 h-3.5 shrink-0" />
+                  <span>كراسة الأخطاء</span>
                 </button>
+
+                {(Object.keys(userAnswers).length > 0 || savedHistory) && (
+                  <button
+                    type="button"
+                    onClick={handleResetQuiz}
+                    style={{
+                      backgroundColor: 'var(--bg-inset)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-secondary)',
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer hover:border-[var(--border-strong)]"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                    <span>إعادة</span>
+                  </button>
+                )}
 
                 {showEthicalExit && (
                   <button
@@ -605,84 +552,60 @@ export default function LectureQuizEngine({
                       borderColor: 'var(--accent-emerald)',
                       color: ethicalExitPanelOpen ? '#ffffff' : 'var(--accent-emerald)',
                     }}
-                    className="px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95 shadow-xs animate-in fade-in"
+                    className="px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Coffee className="w-4 h-4" />
+                    <Coffee className="w-3.5 h-3.5" />
                     <span>{ETHICAL_EXIT.button(isGirls ? 'girls' : 'boys')}</span>
                   </button>
                 )}
               </div>
-
-              {showEthicalExit && ethicalExitPanelOpen && (
-                <div
-                  className="p-4 rounded-2xl border flex items-start justify-between gap-3 animate-in fade-in"
-                  style={{
-                    backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                    borderColor: 'var(--accent-emerald)',
-                  }}
-                >
-                  <p className="text-xs sm:text-sm font-black leading-relaxed flex-1" style={{ color: 'var(--text-primary)' }}>
-                    {ETHICAL_EXIT.headline(isGirls ? 'girls' : 'boys')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setEthicalWrapUpOpen(true)}
-                    className="px-4 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer transition-all hover:scale-105 active:scale-95"
-                    style={{ backgroundColor: 'var(--accent-emerald)', color: '#ffffff' }}
-                  >
-                    عرض ملخص يومك 📊
-                  </button>
-                </div>
-              )}
             </div>
 
-            {/* Progress Bar */}
-            <div className="w-full h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-surface-elevated)' }}>
+            {/* Thin Progress Bar */}
+            <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-inset)' }}>
               <div
                 className="h-full transition-all duration-300"
                 style={{
-                  backgroundColor: 'var(--accent-primary)',
+                  backgroundColor: 'var(--accent)',
                   width: `${(Object.keys(userAnswers).length / quizQuestions.length) * 100}%`,
                 }}
               />
             </div>
-          </div>
 
-          {/* Previous Attempt History Banner (shown when returning after finishing before) */}
-          {savedHistory && Object.keys(userAnswers).length === 0 && (
-            <div
-              className="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              style={{
-                backgroundColor: 'var(--status-done-bg)',
-                borderColor: 'var(--status-done)',
-              }}
-            >
-              <div className="space-y-0.5 min-w-0">
-                <div className="font-extrabold text-sm flex items-center gap-2" style={{ color: 'var(--status-done)' }}>
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>امتحنت الامتحان ده قبل كده</span>
-                </div>
-                <p className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                  آخر نتيجة: <strong className="tabular-nums">{savedHistory.lastScore}/{savedHistory.total}</strong> ({Math.round((savedHistory.lastScore / Math.max(1, savedHistory.total)) * 100)}%)
-                  {' · '}أعلى درجة: <strong className="tabular-nums">{savedHistory.bestScore}/{savedHistory.total}</strong>
-                  {' · '}عدد المحاولات: <strong className="tabular-nums">{savedHistory.attempts}</strong>
-                </p>
+            {/* Quiet Previous Attempt Line (integrated inside the same strip) */}
+            {savedHistory && Object.keys(userAnswers).length === 0 && (
+              <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold flex-wrap" style={{ color: 'var(--text-muted)' }}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--status-done)' }} />
+                <span>
+                  أعلى درجة: <strong className="tabular-nums" style={{ color: 'var(--text-primary)' }}>{savedHistory.bestScore}/{savedHistory.total}</strong> ({Math.round((savedHistory.bestScore / Math.max(1, savedHistory.total)) * 100)}%)
+                  {' · '}
+                  {savedHistory.attempts === 1 ? 'محاولة واحدة' : `${savedHistory.attempts} محاولات`}
+                </span>
               </div>
-              <button
-                type="button"
-                onClick={handleResetQuiz}
-                className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[38px] rounded-xl border text-xs font-bold cursor-pointer"
+            )}
+
+            {showEthicalExit && ethicalExitPanelOpen && (
+              <div
+                className="p-3 rounded-xl border flex items-start justify-between gap-3 animate-in fade-in"
                 style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--status-done)',
-                  color: 'var(--status-done)',
+                  backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                  borderColor: 'var(--accent-emerald)',
                 }}
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>إعادة الامتحان</span>
-              </button>
-            </div>
-          )}
+                <p className="text-xs font-black leading-relaxed flex-1" style={{ color: 'var(--text-primary)' }}>
+                  {ETHICAL_EXIT.headline(isGirls ? 'girls' : 'boys')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEthicalWrapUpOpen(true)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-black shrink-0 cursor-pointer"
+                  style={{ backgroundColor: 'var(--accent-emerald)', color: '#ffffff' }}
+                >
+                  عرض ملخص يومك 📊
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Gentle Combo Broken Alert */}
           {!isMinimalExam && comboBrokenAlert && (

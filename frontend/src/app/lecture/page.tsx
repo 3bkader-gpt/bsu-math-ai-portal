@@ -826,85 +826,65 @@ function LectureContent() {
         </div>
       </header>
 
-      {/* Main Spacious Lecture Page Body */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-6">
+      {/* Main Lecture Page Body */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-2.5 sm:py-6 space-y-2.5 sm:space-y-5">
         
-        {/* Lecture Hero Banner Card */}
+        {/* Compact Lecture Header */}
         <section
           style={{
             backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-strong)',
+            borderColor: 'var(--border-subtle)',
             boxShadow: 'var(--card-shadow)',
           }}
-          className="relative overflow-hidden p-4 sm:p-6 rounded-2xl border flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors"
+          className="px-3.5 py-2.5 sm:p-5 rounded-2xl border transition-colors"
         >
-          <div
-            className="absolute top-0 inset-x-0 h-[3px]"
-            style={{ backgroundColor: 'var(--accent)' }}
-          />
-          <div className="flex items-start sm:items-center gap-3.5 sm:gap-5 min-w-0 flex-1">
-            {/* Big Lecture Number */}
-            <div
-              style={{
-                backgroundColor: 'var(--accent)',
-                color: 'var(--accent-fg)',
-              }}
-              className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl flex items-center justify-center font-extrabold text-base sm:text-2xl tabular-nums shrink-0"
-            >
-              {isGirls ? `🌸 ${lectureBundle.lecture_num}` : lectureBundle.lecture_num}
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <div className="flex items-center gap-1.5 min-w-0 text-[11px] sm:text-xs font-bold flex-wrap">
+              <span className="truncate" style={{ color: 'var(--accent)' }}>
+                {subjectName || 'المقرر الدراسي'}
+              </span>
+              {lectureBundle.doctor && (
+                <>
+                  <span style={{ color: 'var(--text-muted)' }}>·</span>
+                  <span className="truncate" style={{ color: 'var(--text-muted)' }}>
+                    {lectureBundle.doctor}
+                  </span>
+                </>
+              )}
+              {quizQuestions.length > 0 && (
+                <>
+                  <span style={{ color: 'var(--text-muted)' }}>·</span>
+                  <span className="tabular-nums shrink-0" style={{ color: 'var(--text-muted)' }}>
+                    {quizQuestions.length} سؤال
+                  </span>
+                </>
+              )}
             </div>
 
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span
-                  className="text-xs font-bold"
-                  style={{ color: 'var(--accent)' }}
-                >
-                  {subjectName || 'المقرر الدراسي'}
-                </span>
-                <span style={{ color: 'var(--text-muted)' }}>·</span>
-                <span className="text-xs font-bold" style={{ color: 'var(--status-done)' }}>
-                  {isGirls ? 'جاهزة ومية مية 🎀' : 'المحاضرة متاحة'}
-                </span>
-                {lectureBundle.doctor && (
-                  <>
-                    <span className="sm:hidden" style={{ color: 'var(--text-muted)' }}>·</span>
-                    <span className="text-xs font-bold sm:hidden" style={{ color: 'var(--text-muted)' }}>
-                      {lectureBundle.doctor}
-                    </span>
-                  </>
-                )}
-              </div>
-
-              <h1
-                className="text-base sm:text-2xl font-extrabold leading-snug break-words"
-                style={{ color: 'var(--text-primary)' }}
+            {lectureBundle.subject_id && getFinalsSubjectById(Number(lectureBundle.subject_id)) && (
+              <Link
+                href={`/finals/subject?id=${lectureBundle.subject_id}&mode=full`}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors hover:border-[var(--border-strong)]"
+                style={{
+                  backgroundColor: 'var(--bg-inset)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--accent)',
+                }}
               >
-                {lectureBundle.title}
-              </h1>
-
-              <p className="text-xs sm:text-sm font-medium break-words" style={{ color: 'var(--text-muted)' }}>
-                {isGirls 
-                  ? 'كل المصادر مشروحة ومترتبة عشان تذاكري بروقان وتركيز 🌸' 
-                  : 'جميع المصادر الأكاديمية مشروحة ومفصلة للمذاكرة الذكية'}
-              </p>
-            </div>
+                <span>وضع الفاينال</span>
+                <ChevronLeft className="w-3 h-3 shrink-0" />
+              </Link>
+            )}
           </div>
 
-          {lectureBundle.subject_id && getFinalsSubjectById(Number(lectureBundle.subject_id)) && (
-            <Link
-              href={`/finals/subject?id=${lectureBundle.subject_id}&mode=full`}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[40px] rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition-colors hover:border-[var(--border-strong)]"
-              style={{
-                backgroundColor: 'var(--bg-inset)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--accent)',
-              }}
-            >
-              <span>وضع الفاينال للمادة</span>
-              <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
-            </Link>
-          )}
+          <h1
+            className="text-sm sm:text-xl font-extrabold leading-snug line-clamp-2"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {subjectName
+              ? lectureBundle.title.replace(new RegExp(`\\s*[—-]\\s*${subjectName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s*\\([^)]*\\))?`, 'g'), '').trim() || lectureBundle.title
+              : lectureBundle.title}
+          </h1>
         </section>
 
         {/* Original Materials Bar (الكشكول بخط اليد ومن الكتاب) */}
@@ -1070,69 +1050,75 @@ function LectureContent() {
           </div>
         )}
 
-        {/* Unified Recessed Navigation Dock */}
-        <nav
-          style={{
-            backgroundColor: 'var(--bg-inset)',
-            borderColor: 'var(--border-subtle)',
-          }}
-          className="relative rounded-2xl border p-1.5 transition-colors overflow-hidden"
-          aria-label="أقسام المحاضرة"
-        >
-          <div className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain py-0.5 px-1 pe-4 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
-            {[
-              ...(lectureBundle.status !== 'completed' || isAudioReady
-                ? [{ id: 'audio' as const, label: isGirls ? content.personas.girls.tabs.audio : content.personas.boys.tabs.audio, icon: Headphones, count: null }]
-                : []),
-              ...(lectureBundle.status !== 'completed' || videoAssets.length > 0
-                ? [{ id: 'video' as const, label: isGirls ? content.personas.girls.tabs.video : content.personas.boys.tabs.video, icon: Video, count: videoAssets.length > 1 ? videoAssets.length : null }]
-                : []),
-              ...(lectureBundle.status !== 'completed' || hasQuizAsset || quizQuestions.length > 0
-                ? [{ id: 'quiz' as const, label: isGirls ? content.personas.girls.tabs.quiz : content.personas.boys.tabs.quiz, icon: HelpCircle, count: quizQuestions.length > 0 ? quizQuestions.length : null }]
-                : []),
-              ...(lectureBundle.status !== 'completed' || hasGuideAsset
-                ? [{ id: 'guide' as const, label: isGirls ? content.personas.girls.tabs.guide : content.personas.boys.tabs.guide, icon: FileText, count: null }]
-                : []),
-              ...(lectureBundle.status !== 'completed' || hasCardsAsset || flashcards.length > 0
-                ? [{ id: 'flashcards' as const, label: isGirls ? content.personas.girls.tabs.flashcards : content.personas.boys.tabs.flashcards, icon: Layers, count: flashcards.length > 0 ? flashcards.length : null }]
-                : []),
-              ...(mindMapData ? [{ id: 'mindmap' as const, label: isGirls ? content.personas.girls.tabs.mindmap : content.personas.boys.tabs.mindmap, icon: Brain, count: countMindMapNodes(mindMapData) }] : []),
-            ].map((item) => {
-              const isActive = activeTab === item.id;
-              const IconComp = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  ref={isActive ? activeTabRef : null}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className="shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 min-h-[40px] rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none"
-                  style={{
-                    backgroundColor: isActive ? 'var(--accent)' : 'transparent',
-                    color: isActive ? 'var(--accent-fg)' : 'var(--text-secondary)',
-                  }}
-                >
-                  {!isGirls && <IconComp className="w-4 h-4 shrink-0" />}
-                  <span className="shrink-0">{item.label}</span>
-                  {item.count !== null && (
-                    <span
-                      className="inline-flex items-center justify-center text-[11px] font-extrabold px-1.5 py-0.5 rounded-md tabular-nums shrink-0"
+        {/* Unified Recessed Navigation Dock (hidden automatically when only 1 tab exists) */}
+        {(() => {
+          const lectureTabs = [
+            ...(lectureBundle.status !== 'completed' || isAudioReady
+              ? [{ id: 'audio' as const, label: isGirls ? content.personas.girls.tabs.audio : content.personas.boys.tabs.audio, icon: Headphones, count: null }]
+              : []),
+            ...(lectureBundle.status !== 'completed' || videoAssets.length > 0
+              ? [{ id: 'video' as const, label: isGirls ? content.personas.girls.tabs.video : content.personas.boys.tabs.video, icon: Video, count: videoAssets.length > 1 ? videoAssets.length : null }]
+              : []),
+            ...(lectureBundle.status !== 'completed' || hasQuizAsset || quizQuestions.length > 0
+              ? [{ id: 'quiz' as const, label: isGirls ? content.personas.girls.tabs.quiz : content.personas.boys.tabs.quiz, icon: HelpCircle, count: quizQuestions.length > 0 ? quizQuestions.length : null }]
+              : []),
+            ...(lectureBundle.status !== 'completed' || hasGuideAsset
+              ? [{ id: 'guide' as const, label: isGirls ? content.personas.girls.tabs.guide : content.personas.boys.tabs.guide, icon: FileText, count: null }]
+              : []),
+            ...(lectureBundle.status !== 'completed' || hasCardsAsset || flashcards.length > 0
+              ? [{ id: 'flashcards' as const, label: isGirls ? content.personas.girls.tabs.flashcards : content.personas.boys.tabs.flashcards, icon: Layers, count: flashcards.length > 0 ? flashcards.length : null }]
+              : []),
+            ...(mindMapData ? [{ id: 'mindmap' as const, label: isGirls ? content.personas.girls.tabs.mindmap : content.personas.boys.tabs.mindmap, icon: Brain, count: countMindMapNodes(mindMapData) }] : []),
+          ];
+          if (lectureTabs.length <= 1) return null;
+          return (
+            <nav
+              style={{
+                backgroundColor: 'var(--bg-inset)',
+                borderColor: 'var(--border-subtle)',
+              }}
+              className="relative rounded-2xl border p-1.5 transition-colors overflow-hidden"
+              aria-label="أقسام المحاضرة"
+            >
+              <div className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain py-0.5 px-1 pe-4 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
+                {lectureTabs.map((item) => {
+                  const isActive = activeTab === item.id;
+                  const IconComp = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      ref={isActive ? activeTabRef : null}
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      className="shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 min-h-[40px] rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none"
                       style={{
-                        backgroundColor: isActive ? 'rgba(0, 0, 0, 0.14)' : 'var(--bg-surface)',
-                        color: isActive ? 'var(--accent-fg)' : 'var(--text-muted)',
+                        backgroundColor: isActive ? 'var(--accent)' : 'transparent',
+                        color: isActive ? 'var(--accent-fg)' : 'var(--text-secondary)',
                       }}
                     >
-                      {item.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
+                      {!isGirls && <IconComp className="w-4 h-4 shrink-0" />}
+                      <span className="shrink-0">{item.label}</span>
+                      {item.count !== null && (
+                        <span
+                          className="inline-flex items-center justify-center text-[11px] font-extrabold px-1.5 py-0.5 rounded-md tabular-nums shrink-0"
+                          style={{
+                            backgroundColor: isActive ? 'rgba(0, 0, 0, 0.14)' : 'var(--bg-surface)',
+                            color: isActive ? 'var(--accent-fg)' : 'var(--text-muted)',
+                          }}
+                        >
+                          {item.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          );
+        })()}
 
         {/* Tab Content Display Area */}
-        <div className="pt-2">
+        <div className="pt-0.5 sm:pt-2">
 
           {/* TAB 1: AUDIO PODCAST */}
           {activeTab === 'audio' && (
@@ -1815,11 +1801,11 @@ function LectureContent() {
         </div>
       </footer>
 
-      {/* Floating Quick Scratchpad FAB (Feature 4) */}
+      {/* Floating Quick Scratchpad FAB (hidden on mobile quiz view so it never overlaps question cards; still in mobile drawer) */}
       <button
         type="button"
         onClick={() => setIsScratchpadOpen(true)}
-        className="fixed bottom-6 left-6 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-full shadow-xl border font-bold text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 cursor-pointer md:backdrop-blur-md"
+        className={`fixed bottom-6 left-6 z-40 items-center gap-2 px-3.5 py-2.5 rounded-full shadow-xl border font-bold text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 cursor-pointer md:backdrop-blur-md ${activeTab === 'quiz' ? 'hidden sm:flex' : 'flex'}`}
         style={{
           backgroundColor: isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.9)',
           borderColor: isDark ? 'rgba(6, 182, 212, 0.4)' : 'rgba(6, 182, 212, 0.3)',
