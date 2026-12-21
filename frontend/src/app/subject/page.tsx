@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight, GraduationCap } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
-import { StudentGamificationPill } from '@/components/gamification/StudentGamificationPill';
 import NotificationBell from '@/components/NotificationBell';
 import ActiveSubjectLecturesSection from '@/components/portal/ActiveSubjectLecturesSection';
 import { usePortalCatalog } from '@/hooks/usePortalCatalog';
@@ -158,17 +157,16 @@ export default function SubjectDetailPage() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <StudentGamificationPill isGirls={isGirls} isDark={isDark} />
             <NotificationBell isGirls={isGirls} isDark={isDark} />
             <ThemeToggle />
           </div>
         </div>
       </header>
 
-      {/* 1-Tap Subject Switcher Strip */}
+      {/* 1-Tap Subject Switcher Strip (desktop only — keeps mobile above-the-fold calm) */}
       {term1Subjects.length > 0 && (
         <div
-          className="border-b"
+          className="hidden md:block border-b"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
@@ -205,7 +203,7 @@ export default function SubjectDetailPage() {
       )}
 
       {/* Main Subject Lectures & Exam-Night Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-6">
         {activeSubject ? (
           <ActiveSubjectLecturesSection
             activeSubject={activeSubject}
