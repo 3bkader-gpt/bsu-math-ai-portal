@@ -550,7 +550,7 @@ export default function LectureQuizEngine({
           </div>
 
           {/* Gentle Combo Broken Alert */}
-          {comboBrokenAlert && (
+          {!isMinimalExam && comboBrokenAlert && (
             <div className="p-3 sm:p-4 rounded-2xl border text-xs sm:text-sm font-bold flex items-center justify-between gap-3 animate-in fade-in bg-rose-500/10 border-rose-500/30 text-rose-500">
               <div className="flex items-center gap-2">
                 <span>💔</span>
@@ -607,7 +607,7 @@ export default function LectureQuizEngine({
                     </span>
 
                     {/* Arcade Combo Badge */}
-                    {combo >= 2 && !isAnswered && (
+                    {!isMinimalExam && combo >= 2 && !isAnswered && (
                       <span
                         className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black shadow-xs border animate-bounce"
                         style={{
@@ -650,7 +650,7 @@ export default function LectureQuizEngine({
                     )}
                   </div>
 
-                  {q.hint && !isAnswered && (
+                  {!isMinimalExam && q.hint?.trim() && !isAnswered && (
                     <button
                       type="button"
                       onClick={() => {
@@ -740,50 +740,65 @@ export default function LectureQuizEngine({
                     const isCorrect = selectedOpt === q.correctIndex;
                     if (isMinimalExam) {
                       return (
-                        <div
-                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold"
-                          style={{
-                            backgroundColor: isCorrect ? 'rgba(16, 185, 129, 0.08)' : 'rgba(244, 63, 94, 0.08)',
-                            borderColor: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
-                            color: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
-                          }}
-                        >
-                          <span className="flex items-center gap-2">
-                            {isCorrect ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <XCircle className="w-4 h-4 shrink-0" />}
-                            <span>{isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة'}</span>
-                          </span>
-                          {!isCorrect && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const next = { ...userAnswers };
-                                delete next[qIdx];
-                                setUserAnswers(next);
-                                setAnswerFeedback((prev) => {
-                                  const copy = { ...prev };
-                                  delete copy[qIdx];
-                                  return copy;
-                                });
-                                setShowEthicalExit(false);
-                                questionStartTimesRef.current[qIdx] = Date.now();
-                                let correctCount = 0;
-                                Object.entries(next).forEach(([idx, chosen]) => {
-                                  if (quizQuestions[parseInt(idx)]?.correctIndex === chosen) {
-                                    correctCount++;
-                                  }
-                                });
-                                setScore(correctCount);
-                              }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer"
+                        <div className="space-y-2">
+                          <div
+                            className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold"
+                            style={{
+                              backgroundColor: isCorrect ? 'rgba(16, 185, 129, 0.08)' : 'rgba(244, 63, 94, 0.08)',
+                              borderColor: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
+                              color: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
+                            }}
+                          >
+                            <span className="flex items-center gap-2">
+                              {isCorrect ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <XCircle className="w-4 h-4 shrink-0" />}
+                              <span>{isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة'}</span>
+                            </span>
+                            {!isCorrect && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = { ...userAnswers };
+                                  delete next[qIdx];
+                                  setUserAnswers(next);
+                                  setAnswerFeedback((prev) => {
+                                    const copy = { ...prev };
+                                    delete copy[qIdx];
+                                    return copy;
+                                  });
+                                  setShowEthicalExit(false);
+                                  questionStartTimesRef.current[qIdx] = Date.now();
+                                  let correctCount = 0;
+                                  Object.entries(next).forEach(([idx, chosen]) => {
+                                    if (quizQuestions[parseInt(idx)]?.correctIndex === chosen) {
+                                      correctCount++;
+                                    }
+                                  });
+                                  setScore(correctCount);
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer"
+                                style={{
+                                  borderColor: 'var(--accent-rose)',
+                                  color: 'var(--accent-rose)',
+                                  backgroundColor: 'var(--bg-surface)',
+                                }}
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                <span>جرّب تاني</span>
+                              </button>
+                            )}
+                          </div>
+                          {q.hint?.trim() && (
+                            <div
+                              className="px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium leading-relaxed"
                               style={{
-                                borderColor: 'var(--accent-rose)',
-                                color: 'var(--accent-rose)',
-                                backgroundColor: 'var(--bg-surface)',
+                                backgroundColor: 'var(--bg-inset)',
+                                borderColor: 'var(--border-subtle)',
+                                color: 'var(--text-secondary)',
                               }}
                             >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              <span>جرّب تاني</span>
-                            </button>
+                              <span className="font-bold me-1.5" style={{ color: 'var(--text-primary)' }}>التوضيح:</span>
+                              <MathRenderer text={q.hint} />
+                            </div>
                           )}
                         </div>
                       );
@@ -971,8 +986,9 @@ export default function LectureQuizEngine({
                   })()}
 
                 {/* Hint Box */}
-                {showHints[qIdx] &&
-                  q.hint &&
+                {!isMinimalExam &&
+                  showHints[qIdx] &&
+                  q.hint?.trim() &&
                   !isAnswered &&
                   (() => {
                     const tier = (hintTier[qIdx] ?? 1) as HintTier;
