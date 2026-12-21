@@ -141,6 +141,10 @@ export function GamificationHost() {
 
     // 3. Listen to Effect Bus for visual micro-feedback
     const handleEffect = (effect: GamificationEffect) => {
+      // Keep exam-night quiz solving calm & distraction-free (XP still persists silently)
+      if (typeof document !== 'undefined' && document.documentElement.dataset.minimalExam === '1') {
+        return;
+      }
       if (effect.type === 'xp.gained') {
         const payload = effect.payload as any;
         addToast({

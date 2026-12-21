@@ -26,6 +26,7 @@ import {
   getMascotEmoji,
 } from '@/lib/lecture-utils';
 import { trackQuizQuestionAnswered } from '@/modules/telemetry';
+import { isExamNightLecture } from '@/lib/subjectMeta';
 import { SessionFlowBar, ConfidenceSelector } from '@/modules/gamification/ui';
 import {
   nextHintAction,
@@ -123,6 +124,17 @@ export default function LectureQuizEngine({
   praiseRecentRef,
   correctStreakRef,
 }: LectureQuizEngineProps) {
+  // Minimal distraction-free mode for exam-night quizzes
+  const isMinimalExam = isExamNightLecture(lectureBundle?.title);
+
+  useEffect(() => {
+    if (!isMinimalExam || typeof document === 'undefined') return;
+    document.documentElement.dataset.minimalExam = '1';
+    return () => {
+      delete document.documentElement.dataset.minimalExam;
+    };
+  }, [isMinimalExam]);
+
   // Arcade Combo & 1v1 Duel Engine (Sprint 1)
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
@@ -370,7 +382,7 @@ export default function LectureQuizEngine({
                       </span>
                     </div>
 
-                    {maxCombo >= 2 && (
+                    {!isMinimalExam && maxCombo >= 2 && (
                       <div
                         style={{
                           backgroundColor: 'rgba(245, 158, 11, 0.15)',
@@ -385,37 +397,41 @@ export default function LectureQuizEngine({
                     )}
 
                     {/* Viral 1v1 Challenge Button */}
-                    <button
-                      type="button"
-                      onClick={handleShareDuel}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-black transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-xs"
-                      style={{
-                        backgroundColor: 'rgba(59, 130, 246, 0.15)',
-                        borderColor: 'rgba(59, 130, 246, 0.5)',
-                        color: isDark ? '#93C5FD' : '#1D4ED8',
-                      }}
-                      title="شارك نتيجتك مع زمايلك في رابط تحدي مباشر على واتساب"
-                    >
-                      <Swords className="w-4 h-4" />
-                      <span>{copiedDuel ? 'تم نسخ التحدي! 📋' : '⚔️ اتحدى صاحبك (1v1)'}</span>
-                    </button>
+                    {!isMinimalExam && (
+                      <button
+                        type="button"
+                        onClick={handleShareDuel}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-black transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-xs"
+                        style={{
+                          backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                          borderColor: 'rgba(59, 130, 246, 0.5)',
+                          color: isDark ? '#93C5FD' : '#1D4ED8',
+                        }}
+                        title="شارك نتيجتك مع زمايلك في رابط تحدي مباشر على واتساب"
+                      >
+                        <Swords className="w-4 h-4" />
+                        <span>{copiedDuel ? 'تم نسخ التحدي! 📋' : '⚔️ اتحدى صاحبك (1v1)'}</span>
+                      </button>
+                    )}
 
                     {/* Viral 9:16 Story Card Button */}
-                    <button
-                      type="button"
-                      disabled={isGeneratingStory}
-                      onClick={handleExportStoryCard}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-black transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-xs disabled:opacity-50"
-                      style={{
-                        backgroundColor: 'rgba(234, 179, 8, 0.15)',
-                        borderColor: 'rgba(234, 179, 8, 0.5)',
-                        color: isDark ? '#FDE047' : '#B45309',
-                      }}
-                      title="توليف كارت استوري احترافي بجودة 1080x1920 لحالة الواتساب والإنستغرام"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      <span>{isGeneratingStory ? 'جاري التوليف... ⏳' : '📸 كارت الاستوري (9:16)'}</span>
-                    </button>
+                    {!isMinimalExam && (
+                      <button
+                        type="button"
+                        disabled={isGeneratingStory}
+                        onClick={handleExportStoryCard}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-black transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-xs disabled:opacity-50"
+                        style={{
+                          backgroundColor: 'rgba(234, 179, 8, 0.15)',
+                          borderColor: 'rgba(234, 179, 8, 0.5)',
+                          color: isDark ? '#FDE047' : '#B45309',
+                        }}
+                        title="توليف كارت استوري احترافي بجودة 1080x1920 لحالة الواتساب والإنستغرام"
+                      >
+                        <Sparkles className="w-4 h-4" />
+                        <span>{isGeneratingStory ? 'جاري التوليف... ⏳' : '📸 كارت الاستوري (9:16)'}</span>
+                      </button>
+                    )}
                   </>
                 )}
 
@@ -718,10 +734,60 @@ export default function LectureQuizEngine({
                   );
                 })()}
 
-                {/* Interactive Hero Reaction Card */}
+                {/* Interactive Hero Reaction Card (Minimal 1-line strip in exam-night mode) */}
                 {isAnswered &&
                   (() => {
                     const isCorrect = selectedOpt === q.correctIndex;
+                    if (isMinimalExam) {
+                      return (
+                        <div
+                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold"
+                          style={{
+                            backgroundColor: isCorrect ? 'rgba(16, 185, 129, 0.08)' : 'rgba(244, 63, 94, 0.08)',
+                            borderColor: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
+                            color: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
+                          }}
+                        >
+                          <span className="flex items-center gap-2">
+                            {isCorrect ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <XCircle className="w-4 h-4 shrink-0" />}
+                            <span>{isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة'}</span>
+                          </span>
+                          {!isCorrect && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = { ...userAnswers };
+                                delete next[qIdx];
+                                setUserAnswers(next);
+                                setAnswerFeedback((prev) => {
+                                  const copy = { ...prev };
+                                  delete copy[qIdx];
+                                  return copy;
+                                });
+                                setShowEthicalExit(false);
+                                questionStartTimesRef.current[qIdx] = Date.now();
+                                let correctCount = 0;
+                                Object.entries(next).forEach(([idx, chosen]) => {
+                                  if (quizQuestions[parseInt(idx)]?.correctIndex === chosen) {
+                                    correctCount++;
+                                  }
+                                });
+                                setScore(correctCount);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer"
+                              style={{
+                                borderColor: 'var(--accent-rose)',
+                                color: 'var(--accent-rose)',
+                                backgroundColor: 'var(--bg-surface)',
+                              }}
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>جرّب تاني</span>
+                            </button>
+                          )}
+                        </div>
+                      );
+                    }
                     const feedbackMsg = answerFeedback[qIdx] ?? getQuizFeedback(qIdx, isCorrect, isGirls);
                     const mascot = getMascotEmoji(feedbackMsg, isCorrect, isGirls);
 
