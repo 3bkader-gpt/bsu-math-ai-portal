@@ -62,7 +62,20 @@ export default function ActiveSubjectLecturesSection({
   isDark,
 }: ActiveSubjectLecturesSectionProps) {
   const [activeSection, setActiveSection] = useState<'exam-night' | 'term'>('exam-night');
+  const [quizHistoryMap, setQuizHistoryMap] = useState<
+    Record<string, { lastScore: number; bestScore: number; total: number; attempts: number }>
+  >({});
   const autoSwitchedForRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('bsu_quiz_history_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') setQuizHistoryMap(parsed);
+      }
+    } catch {}
+  }, [activeSubject?.id]);
 
   // Compute exam-night lectures from ALL subjectLectures so multi-doctor filters
   // (e.g. د/ مروة vs د/ وليد) never hide shared exam-night reviews.
@@ -128,6 +141,7 @@ export default function ActiveSubjectLecturesSection({
     const isExamCard = variant === 'exam-night';
     const mInfo = cohortMomentum[lec.id] || cohortMomentum[String(lec.id)];
     const activityCount = mInfo?.weekly_activity_count ?? 0;
+    const qHist = quizHistoryMap[String(lec.id)];
 
     let metaLabel = 'قيد التجهيز';
     if (isReady) {
@@ -186,6 +200,14 @@ export default function ActiveSubjectLecturesSection({
             <span className={isQuizOnly ? 'font-bold' : ''} style={isQuizOnly ? { color: 'var(--status-warn)' } : undefined}>
               {metaLabel}
             </span>
+            {qHist && (
+              <>
+                <span className="opacity-45">·</span>
+                <span className="font-bold tabular-nums" style={{ color: 'var(--status-done)' }}>
+                  ✓ {qHist.lastScore}/{qHist.total}
+                </span>
+              </>
+            )}
             {activityCount > 0 && (
               <>
                 <span className="opacity-45">·</span>

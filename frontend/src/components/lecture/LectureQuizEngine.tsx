@@ -1,6 +1,6 @@
 'use client';
 
-import React, { MutableRefObject, useState, useEffect } from 'react';
+import React, { MutableRefObject, useState, useEffect, useRef } from 'react';
 import MathRenderer from '@/components/MathRenderer';
 import ExamTrapBadge from '@/components/ExamTrapBadge';
 import content from '@/data/content.json';
@@ -126,6 +126,51 @@ export default function LectureQuizEngine({
 }: LectureQuizEngineProps) {
   // Minimal distraction-free mode for exam-night quizzes
   const isMinimalExam = isExamNightLecture(lectureBundle?.title);
+
+  // Persisted quiz attempt history (survives refresh & leaving the page)
+  interface QuizHistoryEntry {
+    lastScore: number;
+    bestScore: number;
+    total: number;
+    attempts: number;
+    completedAt: string;
+    wrongCount: number;
+  }
+  const [savedHistory, setSavedHistory] = useState<QuizHistoryEntry | null>(null);
+  const summaryCardRef = useRef<HTMLDivElement | null>(null);
+  const hasSavedThisRunRef = useRef(false);
+
+  useEffect(() => {
+    if (!lectureBundle?.id || typeof window === 'undefined') return;
+    hasSavedThisRunRef.current = false;
+    try {
+      const raw = localStorage.getItem('bsu_quiz_history_v1');
+      if (!raw) {
+        setSavedHistory(null);
+        return;
+      }
+      const map = JSON.parse(raw) as Record<string, QuizHistoryEntry>;
+      setSavedHistory(map[String(lectureBundle.id)] ?? null);
+    } catch {
+      setSavedHistory(null);
+    }
+  }, [lectureBundle?.id]);
+
+  const handleResetQuiz = () => {
+    setUserAnswers({});
+    setAnswerFeedback({});
+    setScore(null);
+    setConsecutiveWrong(0);
+    setShowEthicalExit(false);
+    hasSavedThisRunRef.current = false;
+    questionStartTimesRef.current = {};
+    const firstCard = quizCardRefs.current[0];
+    if (firstCard) {
+      firstCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   useEffect(() => {
     if (!isMinimalExam || typeof document === 'undefined') return;
@@ -549,6 +594,42 @@ export default function LectureQuizEngine({
             </div>
           </div>
 
+          {/* Previous Attempt History Banner (shown when returning after finishing before) */}
+          {savedHistory && Object.keys(userAnswers).length === 0 && (
+            <div
+              className="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              style={{
+                backgroundColor: 'var(--status-done-bg)',
+                borderColor: 'var(--status-done)',
+              }}
+            >
+              <div className="space-y-0.5 min-w-0">
+                <div className="font-extrabold text-sm flex items-center gap-2" style={{ color: 'var(--status-done)' }}>
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>امتحنت الامتحان ده قبل كده</span>
+                </div>
+                <p className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  آخر نتيجة: <strong className="tabular-nums">{savedHistory.lastScore}/{savedHistory.total}</strong> ({Math.round((savedHistory.lastScore / Math.max(1, savedHistory.total)) * 100)}%)
+                  {' · '}أعلى درجة: <strong className="tabular-nums">{savedHistory.bestScore}/{savedHistory.total}</strong>
+                  {' · '}عدد المحاولات: <strong className="tabular-nums">{savedHistory.attempts}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleResetQuiz}
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[38px] rounded-xl border text-xs font-bold cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--status-done)',
+                  color: 'var(--status-done)',
+                }}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>إعادة الامتحان</span>
+              </button>
+            </div>
+          )}
+
           {/* Gentle Combo Broken Alert */}
           {!isMinimalExam && comboBrokenAlert && (
             <div className="p-3 sm:p-4 rounded-2xl border text-xs sm:text-sm font-bold flex items-center justify-between gap-3 animate-in fade-in bg-rose-500/10 border-rose-500/30 text-rose-500">
@@ -740,65 +821,50 @@ export default function LectureQuizEngine({
                     const isCorrect = selectedOpt === q.correctIndex;
                     if (isMinimalExam) {
                       return (
-                        <div className="space-y-2">
-                          <div
-                            className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold"
-                            style={{
-                              backgroundColor: isCorrect ? 'rgba(16, 185, 129, 0.08)' : 'rgba(244, 63, 94, 0.08)',
-                              borderColor: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
-                              color: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
-                            }}
-                          >
-                            <span className="flex items-center gap-2">
-                              {isCorrect ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <XCircle className="w-4 h-4 shrink-0" />}
-                              <span>{isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة'}</span>
-                            </span>
-                            {!isCorrect && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const next = { ...userAnswers };
-                                  delete next[qIdx];
-                                  setUserAnswers(next);
-                                  setAnswerFeedback((prev) => {
-                                    const copy = { ...prev };
-                                    delete copy[qIdx];
-                                    return copy;
-                                  });
-                                  setShowEthicalExit(false);
-                                  questionStartTimesRef.current[qIdx] = Date.now();
-                                  let correctCount = 0;
-                                  Object.entries(next).forEach(([idx, chosen]) => {
-                                    if (quizQuestions[parseInt(idx)]?.correctIndex === chosen) {
-                                      correctCount++;
-                                    }
-                                  });
-                                  setScore(correctCount);
-                                }}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer"
-                                style={{
-                                  borderColor: 'var(--accent-rose)',
-                                  color: 'var(--accent-rose)',
-                                  backgroundColor: 'var(--bg-surface)',
-                                }}
-                              >
-                                <RotateCcw className="w-3.5 h-3.5" />
-                                <span>جرّب تاني</span>
-                              </button>
-                            )}
-                          </div>
-                          {q.hint?.trim() && (
-                            <div
-                              className="px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium leading-relaxed"
+                        <div
+                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold"
+                          style={{
+                            backgroundColor: isCorrect ? 'rgba(16, 185, 129, 0.08)' : 'rgba(244, 63, 94, 0.08)',
+                            borderColor: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
+                            color: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
+                          }}
+                        >
+                          <span className="flex items-center gap-2">
+                            {isCorrect ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <XCircle className="w-4 h-4 shrink-0" />}
+                            <span>{isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة'}</span>
+                          </span>
+                          {!isCorrect && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = { ...userAnswers };
+                                delete next[qIdx];
+                                setUserAnswers(next);
+                                setAnswerFeedback((prev) => {
+                                  const copy = { ...prev };
+                                  delete copy[qIdx];
+                                  return copy;
+                                });
+                                setShowEthicalExit(false);
+                                questionStartTimesRef.current[qIdx] = Date.now();
+                                let correctCount = 0;
+                                Object.entries(next).forEach(([idx, chosen]) => {
+                                  if (quizQuestions[parseInt(idx)]?.correctIndex === chosen) {
+                                    correctCount++;
+                                  }
+                                });
+                                setScore(correctCount);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer"
                               style={{
-                                backgroundColor: 'var(--bg-inset)',
-                                borderColor: 'var(--border-subtle)',
-                                color: 'var(--text-secondary)',
+                                borderColor: 'var(--accent-rose)',
+                                color: 'var(--accent-rose)',
+                                backgroundColor: 'var(--bg-surface)',
                               }}
                             >
-                              <span className="font-bold me-1.5" style={{ color: 'var(--text-primary)' }}>التوضيح:</span>
-                              <MathRenderer text={q.hint} />
-                            </div>
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>جرّب تاني</span>
+                            </button>
                           )}
                         </div>
                       );
@@ -1182,10 +1248,33 @@ export default function LectureQuizEngine({
 
                           if (Object.keys(next).length === quizQuestions.length) {
                             quizDetectorRef.current?.submitQuiz(correctCount, quizQuestions.length);
-                            if (correctCount === quizQuestions.length) {
+                            if (!isMinimalExam && correctCount === quizQuestions.length) {
                               triggerConfetti('epic');
                             }
                             setShowEthicalExit(true);
+                            // Persist attempt summary for returning students
+                            if (!hasSavedThisRunRef.current && lectureBundle?.id) {
+                              hasSavedThisRunRef.current = true;
+                              try {
+                                const raw = localStorage.getItem('bsu_quiz_history_v1');
+                                const map = (raw ? JSON.parse(raw) : {}) as Record<string, QuizHistoryEntry>;
+                                const prev = map[String(lectureBundle.id)];
+                                const entry: QuizHistoryEntry = {
+                                  lastScore: correctCount,
+                                  bestScore: Math.max(prev?.bestScore ?? 0, correctCount),
+                                  total: quizQuestions.length,
+                                  attempts: (prev?.attempts ?? 0) + 1,
+                                  completedAt: new Date().toISOString(),
+                                  wrongCount: quizQuestions.length - correctCount,
+                                };
+                                map[String(lectureBundle.id)] = entry;
+                                localStorage.setItem('bsu_quiz_history_v1', JSON.stringify(map));
+                                setSavedHistory(entry);
+                              } catch {}
+                              setTimeout(() => {
+                                summaryCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                              }, 250);
+                            }
                           }
                         }}
                         style={optStyle}
@@ -1244,6 +1333,97 @@ export default function LectureQuizEngine({
               </div>
             );
           })}
+
+          {/* Final Result Summary Card (appears automatically when all questions are answered) */}
+          {quizQuestions.length > 0 && Object.keys(userAnswers).length === quizQuestions.length && (() => {
+            const finalCorrect = quizQuestions.reduce(
+              (acc, item, idx) => acc + (userAnswers[idx] === item.correctIndex ? 1 : 0),
+              0
+            );
+            const finalWrong = quizQuestions.length - finalCorrect;
+            const pct = Math.round((finalCorrect / quizQuestions.length) * 100);
+            const firstWrongIdx = quizQuestions.findIndex(
+              (item, idx) => userAnswers[idx] !== item.correctIndex
+            );
+            const verdict =
+              pct >= 90 ? 'مستوى ممتاز جدًا' : pct >= 75 ? 'أداء قوي ومشجع' : pct >= 50 ? 'كويس — راجع أخطاءك وهتقفلها' : 'محتاج مراجعة سريعة وهتظبط معاك';
+
+            return (
+              <div
+                ref={summaryCardRef}
+                className="rounded-2xl border p-5 sm:p-6 space-y-4 text-center"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: pct >= 75 ? 'var(--status-done)' : 'var(--accent)',
+                  boxShadow: 'var(--card-shadow)',
+                }}
+              >
+                <div className="space-y-1">
+                  <div className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
+                    ملخص نتيجتك
+                  </div>
+                  <div className="text-3xl sm:text-4xl font-black tabular-nums" style={{ color: pct >= 75 ? 'var(--status-done)' : 'var(--accent)' }}>
+                    {finalCorrect} / {quizQuestions.length}
+                  </div>
+                  <div className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                    {pct}% · {verdict}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 max-w-sm mx-auto text-xs font-bold">
+                  <div className="rounded-xl p-2.5 border" style={{ backgroundColor: 'var(--bg-inset)', borderColor: 'var(--border-subtle)' }}>
+                    <div style={{ color: 'var(--status-done)' }} className="text-base font-black tabular-nums">{finalCorrect}</div>
+                    <div style={{ color: 'var(--text-muted)' }}>صحيحة</div>
+                  </div>
+                  <div className="rounded-xl p-2.5 border" style={{ backgroundColor: 'var(--bg-inset)', borderColor: 'var(--border-subtle)' }}>
+                    <div style={{ color: 'var(--status-urgent)' }} className="text-base font-black tabular-nums">{finalWrong}</div>
+                    <div style={{ color: 'var(--text-muted)' }}>خاطئة</div>
+                  </div>
+                  <div className="rounded-xl p-2.5 border" style={{ backgroundColor: 'var(--bg-inset)', borderColor: 'var(--border-subtle)' }}>
+                    <div style={{ color: 'var(--text-primary)' }} className="text-base font-black tabular-nums">
+                      {savedHistory ? `${savedHistory.bestScore}/${savedHistory.total}` : `${finalCorrect}/${quizQuestions.length}`}
+                    </div>
+                    <div style={{ color: 'var(--text-muted)' }}>أعلى درجة</div>
+                  </div>
+                </div>
+
+                {savedHistory && (
+                  <p className="text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    اتحفظت النتيجة في جهازك · المحاولة رقم {savedHistory.attempts}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleResetQuiz}
+                    className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>إعادة الامتحان</span>
+                  </button>
+                  {firstWrongIdx >= 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const card = quizCardRefs.current[firstWrongIdx];
+                        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-xl border text-xs sm:text-sm font-bold cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--bg-inset)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-primary)',
+                      }}
+                    >
+                      <span>مراجعة الأخطاء ({finalWrong})</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
     </div>
