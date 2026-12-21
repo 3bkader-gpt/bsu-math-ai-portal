@@ -155,15 +155,6 @@ export default function SubjectsCatalogSection({
         </div>
       ) : (
         <div>
-          {/* Mobile Swipe Hint */}
-          <div className="flex md:hidden items-center justify-between text-xs font-semibold px-1 mb-2.5" style={{ color: 'var(--text-muted)' }}>
-            <span className="flex items-center gap-1.5">
-              <span>{content.semesters.mobileSwipeHint}</span>
-              <span className="text-xs opacity-75">↔</span>
-            </span>
-            <span className="text-xs opacity-80">{filteredSubjects.length} مادة</span>
-          </div>
-
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-3.5 pt-1">
             {filteredSubjects.map((sub) => {
               const isActive = sub.id === activeSubjectId;
