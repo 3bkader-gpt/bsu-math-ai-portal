@@ -188,7 +188,7 @@ export default function Home() {
               <h1 className="font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
                 منصة المنهج
               </h1>
-              <p className="text-[11px] sm:text-xs font-medium leading-snug whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-xs font-medium leading-snug whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
                 <span className="sm:hidden">تربية بني سويف · رياضيات</span>
                 <span className="hidden sm:inline">
                   كلية التربية · الفرقة الثانية · رياضيات
@@ -227,7 +227,7 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-5 flex flex-col md:flex-row md:items-end justify-between gap-3.5">
           <div className="text-right space-y-0.5 min-w-0">
             <h2
-              className="text-lg sm:text-2xl font-extrabold tracking-tight leading-snug"
+              className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-snug"
               style={{ color: 'var(--text-primary)' }}
             >
               منصة المنهج · رياضيات

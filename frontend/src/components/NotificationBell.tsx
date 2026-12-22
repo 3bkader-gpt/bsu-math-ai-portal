@@ -153,10 +153,9 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative flex items-center justify-center w-11 h-11 rounded-xl border transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
+        className="relative flex items-center justify-center w-11 h-11 rounded-xl transition-colors hover:opacity-85 cursor-pointer"
         style={{
-          backgroundColor: isOpen ? 'var(--bg-surface-elevated)' : 'var(--bg-surface)',
-          borderColor: isOpen ? primaryAccent : 'var(--border-subtle)',
+          backgroundColor: isOpen ? 'var(--accent-soft)' : 'var(--bg-inset)',
           color: isOpen ? primaryAccent : 'var(--text-primary)',
         }}
         title="إشعارات المحاضرات الجديدة 🔔"

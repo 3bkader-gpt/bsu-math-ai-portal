@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Cairo, Outfit } from "next/font/google";
+import { Cairo, Outfit, Amiri } from "next/font/google";
 import "./globals.css";
 import { GamificationInitializer } from "@/components/gamification/GamificationInitializer";
 import { GamificationHost } from "@/modules/gamification/ui/GamificationHost";
@@ -16,6 +16,13 @@ const outfit = Outfit({
   subsets: ["latin"],
   variable: "--font-outfit",
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const amiri = Amiri({
+  subsets: ["arabic", "latin"],
+  variable: "--font-amiri",
+  weight: ["400", "700"],
   display: "swap",
 });
 
@@ -120,7 +127,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" className={`${cairo.variable} ${outfit.variable} overflow-x-clip max-w-[100vw]`} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" className={`${cairo.variable} ${outfit.variable} ${amiri.variable} overflow-x-clip max-w-[100vw]`} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"

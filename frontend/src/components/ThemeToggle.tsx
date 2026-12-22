@@ -215,22 +215,15 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
 
   return (
     <div
-      className={`inline-flex items-center gap-1 p-0.5 sm:p-1 rounded-xl border transition-all duration-300 shadow-xs ${className}`}
+      className={`inline-flex items-center gap-1 p-0.5 rounded-xl transition-colors ${className}`}
       style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        borderColor: 'var(--border-subtle)',
+        backgroundColor: 'var(--bg-inset)',
       }}
       role="region"
       aria-label="إعدادات المظهر والنسخة"
     >
       {/* 1. Persona Selector (Boys vs Girls) */}
-      <div
-        className="flex items-center p-0.5 rounded-xl border shrink-0"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
-        }}
-      >
+      <div className="flex items-center gap-0.5 shrink-0">
         <button
           type="button"
           onClick={() => handlePersonaChange('boys')}
@@ -281,10 +274,8 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
         type="button"
         onClick={handleModeToggle}
         title={isDark ? 'التبديل إلى الوضع النهاري (Light Mode)' : 'التبديل إلى الوضع الليلي (Dark Mode)'}
-        className="min-h-[44px] min-w-[44px] p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer border shadow-xs shrink-0"
+        className="min-h-[44px] min-w-[44px] p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0 hover:bg-[var(--bg-surface)]"
         style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
           color: 'var(--text-primary)',
         }}
       >

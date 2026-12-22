@@ -55,7 +55,7 @@ export default function FinalsHomeBanner() {
 
           <div className="space-y-1">
             <h2
-              className="text-base sm:text-xl font-extrabold leading-snug group-hover:underline"
+              className="font-display text-xl sm:text-2xl font-bold leading-snug group-hover:underline"
               style={{ color: 'var(--text-primary)' }}
             >
               مهمتك النهارده: {todayBlock.title}

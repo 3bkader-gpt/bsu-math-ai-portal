@@ -264,6 +264,11 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Editorial Display Font for large headings & hero numbers only */
+.font-display {
+  font-family: var(--font-amiri), var(--font-cairo), Georgia, serif;
+}
+
 /* Fluid Typography with clamp() - Refined, Proportional & Crisp for Arabic */
 .fluid-h1 {
   font-size: clamp(1.25rem, 2vw + 0.4rem, 2.1rem);
