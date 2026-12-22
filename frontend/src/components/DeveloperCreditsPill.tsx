@@ -68,35 +68,24 @@ export function DeveloperCreditsPill({
     );
   }
 
-  // Footer Pill Variant
+  // Quiet Editorial Footer Line Variant (no capsule, no pulsing green dot)
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all duration-200 cursor-pointer group hover:scale-105 active:scale-95 shadow-xs select-none ${className}`}
-      style={{
-        backgroundColor: 'var(--bg-surface-elevated)',
-        borderColor: isGirls ? 'rgba(244, 63, 94, 0.3)' : 'var(--border-subtle)',
-        color: 'var(--text-secondary)',
-      }}
-      title="بطاقة صانع ومطور المنصة"
+    <div
+      className={`inline-flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1 text-xs ${className}`}
+      style={{ color: 'var(--text-muted)' }}
     >
-      <span className="flex items-center gap-1.5 text-xs font-bold">
-        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-        <span>كود وإعداد: <strong className="font-extrabold" style={{ color: isGirls ? '#F43F5E' : 'var(--accent-primary)' }}>عبقادر</strong> ☕</span>
-      </span>
-
-      <span
-        className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full border shadow-2xs transition-transform group-hover:-translate-x-0.5"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: isGirls ? 'rgba(244, 63, 94, 0.3)' : 'var(--border-interactive)',
-          color: isGirls ? '#F43F5E' : 'var(--accent-primary)',
-        }}
+      <span>كلية التربية · شعبة رياضيات — إعداد عبقادر</span>
+      <span className="opacity-40">·</span>
+      <button
+        type="button"
+        onClick={onClick}
+        className="font-semibold underline underline-offset-4 decoration-[var(--border-strong)] transition-colors hover:text-[var(--accent)] cursor-pointer"
+        style={{ color: 'var(--text-secondary)' }}
+        title="بطاقة صانع ومطور المنصة"
       >
-        بطاقة المطور ↗
-      </span>
-    </button>
+        بطاقة المطور
+      </button>
+    </div>
   );
 }
 

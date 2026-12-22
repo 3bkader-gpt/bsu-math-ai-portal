@@ -94,18 +94,18 @@ export default function SubjectsCatalogSection({
       </div>
 
       {isLoadingSubjects && filteredSubjects.length === 0 ? (
-        <div className="flex md:grid md:grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))] gap-2.5 pb-2.5 pt-1 md:py-0 px-1 overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-              }}
-              className="h-28 rounded-2xl border animate-pulse p-4 flex flex-col justify-between"
+              style={{ borderColor: 'var(--border-subtle)' }}
+              className="py-4 px-3 border-b animate-pulse flex items-center gap-3"
             >
-              <div className="w-8 h-8 rounded-xl bg-gray-500/10" />
-              <div className="h-4 w-3/4 bg-gray-500/15 rounded" />
+              <div className="w-6 h-4 rounded bg-gray-500/15 shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-3/4 bg-gray-500/15 rounded" />
+                <div className="h-3 w-1/2 bg-gray-500/10 rounded" />
+              </div>
             </div>
           ))}
         </div>
@@ -136,45 +136,49 @@ export default function SubjectsCatalogSection({
           </p>
         </div>
       ) : (
-        <div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-3 pt-1">
-            {filteredSubjects.map((sub) => {
-              const baseStyleConfig = SUBJECT_THEME_STYLES[sub.name] || {
-                charm: '',
-                badgeTag: 'مقرر دراسي',
-                darkBadge: '',
-                lightBadge: '',
-                glowColor: '',
-                boysCharm: '',
-                boysBadgeTag: 'مقرر دراسي',
-                boysDarkBadge: '',
-                boysLightBadge: '',
-                boysGlowColor: '',
-              };
-              const styleConfig =
-                sub.theme_config && typeof sub.theme_config === 'object'
-                  ? { ...baseStyleConfig, ...sub.theme_config }
-                  : baseStyleConfig;
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-0">
+          {filteredSubjects.map((sub, idx) => {
+            const baseStyleConfig = SUBJECT_THEME_STYLES[sub.name] || {
+              charm: '',
+              badgeTag: 'مقرر دراسي',
+              darkBadge: '',
+              lightBadge: '',
+              glowColor: '',
+              boysCharm: '',
+              boysBadgeTag: 'مقرر دراسي',
+              boysDarkBadge: '',
+              boysLightBadge: '',
+              boysGlowColor: '',
+            };
+            const styleConfig =
+              sub.theme_config && typeof sub.theme_config === 'object'
+                ? { ...baseStyleConfig, ...sub.theme_config }
+                : baseStyleConfig;
 
-              const activeBadgeTag = isGirls ? styleConfig.badgeTag : styleConfig.boysBadgeTag;
-              // Keep vars referenced quietly without lint complaints
-              void activeSubjectId;
-              void isDark;
+            const activeBadgeTag = isGirls ? styleConfig.badgeTag : styleConfig.boysBadgeTag;
+            const indexLabel = String(idx + 1).padStart(2, '0');
+            // Keep vars referenced quietly without lint complaints
+            void activeSubjectId;
+            void isDark;
 
-              return (
-                <Link
-                  key={sub.id}
-                  href={`/subject?id=${sub.id}`}
-                  onClick={() => onSelectSubject(sub.id)}
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-subtle)',
-                  }}
-                  className="p-3.5 sm:p-4 rounded-xl border text-right transition-colors flex items-center justify-between gap-3 cursor-pointer group min-w-0 min-h-[68px] hover:border-[var(--border-strong)] hover:bg-[var(--bg-inset)]/60"
-                >
+            return (
+              <Link
+                key={sub.id}
+                href={`/subject?id=${sub.id}`}
+                onClick={() => onSelectSubject(sub.id)}
+                className="py-4 px-3 border-b border-[var(--border-subtle)] text-right transition-colors flex items-center justify-between gap-3 cursor-pointer group min-w-0 rounded-lg hover:bg-[var(--bg-surface)]/70"
+              >
+                <div className="flex items-baseline gap-3 min-w-0 flex-1">
+                  <span
+                    className="text-xs font-mono font-semibold tabular-nums shrink-0 opacity-65 group-hover:opacity-100 transition-opacity"
+                    style={{ color: 'var(--text-muted)' }}
+                    dir="ltr"
+                  >
+                    {indexLabel}
+                  </span>
                   <div className="min-w-0 flex-1 space-y-1">
                     <h4
-                      className="font-bold text-sm sm:text-[15px] line-clamp-1 leading-snug"
+                      className="font-bold text-sm sm:text-[15px] line-clamp-1 leading-snug transition-colors group-hover:text-[var(--accent)]"
                       style={{ color: 'var(--text-primary)' }}
                     >
                       {sub.name}
@@ -188,14 +192,14 @@ export default function SubjectsCatalogSection({
                       {activeBadgeTag && <span className="shrink-0 opacity-85">{activeBadgeTag}</span>}
                     </div>
                   </div>
-                  <ChevronLeft
-                    className="w-4 h-4 opacity-45 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0"
-                    style={{ color: 'var(--text-muted)' }}
-                  />
-                </Link>
-              );
-            })}
-          </div>
+                </div>
+                <ChevronLeft
+                  className="w-4 h-4 opacity-40 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0"
+                  style={{ color: 'var(--text-muted)' }}
+                />
+              </Link>
+            );
+          })}
         </div>
       )}
     </section>

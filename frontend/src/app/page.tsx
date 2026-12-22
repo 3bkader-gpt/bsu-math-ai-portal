@@ -219,59 +219,62 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Calm Academic Hero Section */}
+      {/* Practical RTL App Header — Right-Aligned Title + Compact Left Search & Books Link */}
       <section
         style={{ borderColor: 'var(--border-subtle)' }}
-        className="relative pt-6 pb-6 sm:pt-9 sm:pb-8 px-3.5 sm:px-6 border-b"
+        className="border-b"
       >
-        <div className="max-w-2xl mx-auto text-center space-y-3">
-          <h2
-            className="text-xl sm:text-3xl font-extrabold tracking-tight leading-snug"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {isGirls ? content.personas.girls.heroTitle : content.personas.boys.heroTitle}
-          </h2>
-
-          <p
-            className="max-w-xl mx-auto leading-relaxed text-[13px] sm:text-sm font-medium"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            {isGirls ? content.personas.girls.heroSubtitle : content.personas.boys.heroSubtitle}
-          </p>
-
-          <div className="max-w-md mx-auto relative pt-1">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isGirls ? content.personas.girls.searchPlaceholder : content.personas.boys.searchPlaceholder}
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
-              className="w-full pr-10 pl-4 min-h-[44px] rounded-xl border text-sm focus:outline-none focus:border-[var(--border-strong)] transition-colors"
-            />
-            <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 mt-0.5 pointer-events-none" style={{ color: 'var(--text-muted)' }} />
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col md:flex-row md:items-end justify-between gap-3.5">
+          <div className="text-right space-y-0.5 min-w-0">
+            <h2
+              className="text-lg sm:text-2xl font-extrabold tracking-tight leading-snug"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              منصة المنهج · رياضيات
+            </h2>
+            <p
+              className="text-xs sm:text-[13px] font-medium"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              {isGirls
+                ? 'محاضرات وملخصات واختبارات الفرقة الثانية'
+                : 'محاضرات وشرح وملخصات الفرقة الثانية'}
+            </p>
           </div>
 
-          <div className="flex items-center justify-center pt-0.5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 w-full md:w-auto shrink-0">
+            <div className="relative w-full sm:w-64 lg:w-72">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={isGirls ? content.personas.girls.searchPlaceholder : content.personas.boys.searchPlaceholder}
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+                className="w-full pr-9 pl-3.5 min-h-[40px] rounded-xl border text-xs sm:text-sm focus:outline-none focus:border-[var(--border-strong)] transition-colors"
+              />
+              <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--text-muted)' }} />
+            </div>
+
             <Link
               href="/books"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-[13px] font-semibold transition-opacity hover:opacity-100 opacity-80"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold transition-colors hover:text-[var(--accent)] self-start sm:self-center shrink-0"
               style={{ color: 'var(--text-secondary)' }}
             >
-              <BookOpen className="w-3.5 h-3.5" style={{ color: 'var(--text-muted)' }} />
+              <BookOpen className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} />
               <span className="underline underline-offset-4 decoration-[var(--border-strong)]">
-                كتب الدكاترة (١١ مادة PDF)
+                كتب الدكاترة PDF
               </span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Main Content Layout — Calm 60-30-10: Slim Resume Bar + Finals CTA + Neutral Subjects Grid */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-6" suppressHydrationWarning>
+      {/* Main Content Layout — Resume Bar -> Today's Mission -> Editorial Subjects Index */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5" suppressHydrationWarning>
         <SmartResumeCard />
         <FinalsHomeBanner />
 
@@ -289,41 +292,28 @@ export default function Home() {
         />
       </main>
 
-      {/* Academic Footer with subtle Admin Link */}
+      {/* Quiet Editorial Footer */}
       <footer
         style={{
           borderColor: 'var(--border-subtle)',
-          backgroundColor: 'var(--bg-surface)',
+          backgroundColor: 'var(--bg-canvas)',
         }}
-        className="mt-16 border-t py-8 px-4 text-center transition-colors"
+        className="mt-12 border-t py-6 px-4 transition-colors"
       >
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: 'var(--text-muted)' }}>
-          <div>
-            <p className="font-semibold" style={{ color: 'var(--text-secondary)' }}>{content.footer.copyright}</p>
-            <p className="mt-0.5">{content.footer.description}</p>
-          </div>
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+          <DeveloperCreditsPill
+            isGirls={isGirls}
+            onClick={() => setIsDevCreditsOpen(true)}
+          />
 
-          <div className="flex items-center justify-center my-2 sm:my-0">
-            <DeveloperCreditsPill
-              isGirls={isGirls}
-              onClick={() => setIsDevCreditsOpen(true)}
-            />
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-colors opacity-75 hover:opacity-100 hover:border-[var(--border-strong)]"
-              style={{
-                backgroundColor: 'var(--bg-inset)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-muted)',
-              }}
-            >
-              <Lock className="w-3 h-3" />
-              <span>{content.footer.adminPortalLink}</span>
-            </Link>
-          </div>
+          <Link
+            href="/admin"
+            className="inline-flex items-center gap-1.5 transition-colors opacity-70 hover:opacity-100"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <Lock className="w-3 h-3" />
+            <span>{content.footer.adminPortalLink}</span>
+          </Link>
         </div>
       </footer>
 

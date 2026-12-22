@@ -59,29 +59,30 @@ html[data-persona="boys"][data-mode="light"] {
 
 .dark,
 html[data-persona="boys"][data-mode="dark"] {
-  /* Boys Dark — Deep Charcoal & Crisp Academic Blue */
-  --bg-canvas: #090B0E;
-  --bg-surface: #12151B;
-  --bg-inset: #1A1F28;
-  --bg-surface-translucent: rgba(9, 11, 14, 0.88);
-  --text-primary: #F3F5F8;
-  --text-secondary: #A6B0BF;
-  --text-muted: #6F7B8C;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --surface-highlight: rgba(255, 255, 255, 0.05);
+  /* Boys Dark — Warm Editorial Ink & Academic Brass */
+  --bg-canvas: #11100E;
+  --bg-surface: #181613;
+  --bg-inset: #211E1A;
+  --bg-surface-translucent: rgba(17, 16, 14, 0.90);
 
-  --accent: #3B82F6;
-  --accent-hover: #2563EB;
-  --accent-fg: #FFFFFF;
-  --accent-soft: rgba(59, 130, 246, 0.14);
+  --text-primary: #F2EDE4;
+  --text-secondary: #B2AAA0;
+  --text-muted: #7C756B;
+  --border-subtle: rgba(242, 237, 228, 0.08);
+  --border-strong: rgba(242, 237, 228, 0.16);
+  --surface-highlight: rgba(242, 237, 228, 0.03);
 
-  --status-urgent: #F87171;
-  --status-urgent-bg: rgba(248, 113, 113, 0.13);
-  --status-done: #34D399;
-  --status-done-bg: rgba(52, 211, 153, 0.13);
-  --status-warn: #FBBF24;
-  --status-warn-bg: rgba(251, 191, 36, 0.13);
+  --accent: #E2A336;
+  --accent-hover: #ECA93F;
+  --accent-fg: #141008;
+  --accent-soft: rgba(226, 163, 54, 0.12);
+
+  --status-urgent: #EF6461;
+  --status-urgent-bg: rgba(239, 100, 97, 0.12);
+  --status-done: #47C98E;
+  --status-done-bg: rgba(71, 201, 142, 0.12);
+  --status-warn: #F28B3C;
+  --status-warn-bg: rgba(242, 139, 60, 0.12);
 
   /* Legacy aliases */
   --bg-page: var(--bg-canvas);
@@ -90,15 +91,15 @@ html[data-persona="boys"][data-mode="dark"] {
   --border-interactive: var(--accent);
   --accent-primary: var(--accent);
   --accent-primary-hover: var(--accent-hover);
-  --accent-cyan: #60A5FA;
+  --accent-cyan: #EBB652;
   --accent-emerald: var(--status-done);
   --accent-amber: var(--status-warn);
   --accent-rose: var(--status-urgent);
-  --math-formula-color: #93C5FD;
-  --math-block-bg: #0E1218;
-  --math-block-border: rgba(59, 130, 246, 0.24);
-  --card-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.60), inset 0 1px 0 var(--surface-highlight);
-  --card-shadow-hover: 0 14px 32px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --math-formula-color: #F3D49B;
+  --math-block-bg: #151310;
+  --math-block-border: rgba(226, 163, 54, 0.22);
+  --card-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+  --card-shadow-hover: 0 12px 28px -10px rgba(0, 0, 0, 0.65);
 }
 
 html[data-persona="girls"][data-mode="light"] {
@@ -145,22 +146,22 @@ html[data-persona="girls"][data-mode="light"] {
 }
 
 html[data-persona="girls"][data-mode="dark"] {
-  /* Girls Dark — Deep Plum-Ink & Warm Rose */
-  --bg-canvas: #0D0910;
-  --bg-surface: #17101C;
-  --bg-inset: #221729;
-  --bg-surface-translucent: rgba(13, 9, 16, 0.88);
-  --text-primary: #FDF2F8;
-  --text-secondary: #EBD2DF;
-  --text-muted: #B692A6;
-  --border-subtle: rgba(251, 113, 133, 0.16);
-  --border-strong: rgba(251, 113, 133, 0.32);
-  --surface-highlight: rgba(255, 255, 255, 0.06);
+  /* Girls Dark — Warm Editorial Plum-Ink & Muted Rose */
+  --bg-canvas: #110D12;
+  --bg-surface: #19131B;
+  --bg-inset: #231B26;
+  --bg-surface-translucent: rgba(17, 13, 18, 0.90);
+  --text-primary: #F7EEF3;
+  --text-secondary: #C8B4C0;
+  --text-muted: #8E7886;
+  --border-subtle: rgba(247, 238, 243, 0.08);
+  --border-strong: rgba(247, 238, 243, 0.16);
+  --surface-highlight: rgba(247, 238, 243, 0.03);
 
-  --accent: #FB7185;
-  --accent-hover: #FDA4AF;
-  --accent-fg: #2A0812;
-  --accent-soft: rgba(251, 113, 133, 0.14);
+  --accent: #E5738A;
+  --accent-hover: #EE889D;
+  --accent-fg: #1F090E;
+  --accent-soft: rgba(229, 115, 138, 0.13);
 
   --status-urgent: #FDA4AF;
   --status-urgent-bg: rgba(244, 63, 94, 0.18);
@@ -182,9 +183,9 @@ html[data-persona="girls"][data-mode="dark"] {
   --accent-rose: var(--status-urgent);
   --math-formula-color: #FFE4EC;
   --math-block-bg: #1F1326;
-  --math-block-border: rgba(251, 113, 133, 0.28);
-  --card-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--surface-highlight);
-  --card-shadow-hover: 0 14px 36px -8px rgba(251, 113, 133, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --math-block-border: rgba(229, 115, 138, 0.24);
+  --card-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.60);
+  --card-shadow-hover: 0 12px 30px -10px rgba(0, 0, 0, 0.70);
 }
 
 html {
@@ -597,8 +598,8 @@ html.modal-open {
 }
 
 .dark {
-  --math-grid-line: rgba(59, 130, 246, 0.14);
-  --math-grid-subtle: rgba(59, 130, 246, 0.07);
+  --math-grid-line: rgba(226, 163, 54, 0.12);
+  --math-grid-subtle: rgba(226, 163, 54, 0.06);
 }
 
 [data-persona="girls"].light {
@@ -607,19 +608,19 @@ html.modal-open {
 }
 
 [data-persona="girls"].dark {
-  --math-grid-line: rgba(255, 101, 132, 0.16);
-  --math-grid-subtle: rgba(255, 101, 132, 0.08);
+  --math-grid-line: rgba(229, 115, 138, 0.14);
+  --math-grid-subtle: rgba(229, 115, 138, 0.07);
 }
 
 html[data-persona="boys"][data-mode="dark"] .home-mission-stripe {
   background-color: transparent !important;
-  background-image: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.35) 50%, transparent 100%);
+  background-image: linear-gradient(90deg, transparent 0%, rgba(226, 163, 54, 0.35) 50%, transparent 100%);
 }
 
 html[data-persona="boys"][data-mode="dark"] .pdf-accent-soft {
   background-color: var(--accent-soft) !important;
-  border-color: rgba(59, 130, 246, 0.30) !important;
-  color: #60A5FA !important;
+  border-color: rgba(226, 163, 54, 0.30) !important;
+  color: #EBB652 !important;
 }
 
 .math-notebook-grid {

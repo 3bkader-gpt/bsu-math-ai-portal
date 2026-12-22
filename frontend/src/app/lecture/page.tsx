@@ -1734,27 +1734,19 @@ function LectureContent() {
         );
       })()}
 
-      {/* Academic Footer */}
+      {/* Quiet Editorial Footer */}
       <footer
         style={{
           borderColor: 'var(--border-subtle)',
-          backgroundColor: 'var(--bg-surface)',
+          backgroundColor: 'var(--bg-canvas)',
         }}
-        className="mt-20 border-t py-8 px-4 text-center transition-colors"
+        className="mt-16 border-t py-6 px-4 text-center transition-colors"
       >
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: 'var(--text-muted)' }}>
-          <div>
-            <p className="font-semibold" style={{ color: 'var(--text-secondary)' }}>{content.footer.copyright}</p>
-            <p className="mt-0.5">{content.footer.description}</p>
-          </div>
-
-          {/* Developer Credits Pill */}
-          <div className="flex items-center justify-center my-2 sm:my-0">
-            <DeveloperCreditsPill
-              isGirls={isGirls}
-              onClick={() => setIsDevCreditsOpen(true)}
-            />
-          </div>
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+          <DeveloperCreditsPill
+            isGirls={isGirls}
+            onClick={() => setIsDevCreditsOpen(true)}
+          />
 
           <Link
             href="/"

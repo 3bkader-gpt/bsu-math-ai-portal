@@ -157,43 +157,35 @@ export default function ActiveSubjectLecturesSection({
 
     const rowBody = (
       <div
-        className={`flex items-center gap-3 p-3 sm:p-3.5 rounded-2xl border transition-colors min-w-0 ${
-          isReady ? 'hover:border-[var(--border-strong)] active:opacity-90' : 'opacity-65'
+        className={`flex items-center gap-3.5 py-3.5 px-3 transition-colors min-w-0 rounded-lg ${
+          isReady ? 'hover:bg-[var(--bg-surface)]/70 active:opacity-90' : 'opacity-60'
         }`}
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
-        }}
       >
-        {/* Quiet compact icon/number tile */}
+        {/* Clean typographic index number (no heavy gray box) */}
         <div
-          className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tabular-nums"
+          className="w-7 flex items-center justify-center shrink-0 font-mono font-bold text-xs sm:text-sm tabular-nums"
           style={{
-            backgroundColor: isQuizOnly
-              ? 'var(--status-warn-bg)'
-              : isExamCard
-              ? 'var(--accent-soft)'
-              : 'var(--bg-inset)',
             color: isQuizOnly
               ? 'var(--status-warn)'
               : isExamCard
               ? 'var(--accent)'
-              : 'var(--text-secondary)',
+              : 'var(--text-muted)',
           }}
+          dir="ltr"
         >
           {isQuizOnly ? (
             <ClipboardCheck className="w-4 h-4" />
           ) : isExamCard ? (
             <Flame className="w-4 h-4" />
           ) : (
-            displayNumber
+            String(displayNumber).padStart(2, '0')
           )}
         </div>
 
         {/* Title + single quiet metadata line */}
         <div className="min-w-0 flex-1 space-y-0.5">
           <h4
-            className="text-sm sm:text-[15px] font-bold leading-snug line-clamp-2"
+            className="text-sm sm:text-[15px] font-bold leading-snug line-clamp-2 transition-colors group-hover:text-[var(--accent)]"
             style={{ color: 'var(--text-primary)' }}
           >
             {lec.title}
@@ -225,7 +217,7 @@ export default function ActiveSubjectLecturesSection({
         {/* Subtle affordance */}
         {isReady ? (
           <ChevronLeft
-            className="w-4 h-4 shrink-0 opacity-60 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all"
+            className="w-4 h-4 shrink-0 opacity-45 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all"
             style={{ color: 'var(--text-muted)' }}
           />
         ) : (
@@ -318,7 +310,11 @@ export default function ActiveSubjectLecturesSection({
                       title={`تحميل ${label}`}
                       className="w-10 min-h-[40px] inline-flex items-center justify-center border-r transition-opacity hover:opacity-80"
                       style={{
-                        borderColor: isZatouna ? 'rgba(59, 130, 246, 0.25)' : 'var(--border-subtle)',
+                        borderColor: isZatouna
+                          ? isGirls
+                            ? 'rgba(229, 115, 138, 0.28)'
+                            : 'rgba(226, 163, 54, 0.28)'
+                          : 'var(--border-subtle)',
                         color: isZatouna ? 'var(--accent)' : 'var(--text-secondary)',
                       }}
                     >
@@ -448,18 +444,17 @@ export default function ActiveSubjectLecturesSection({
         </div>
       )}
 
-      {/* Minimal-Premium Lecture List / Grid */}
+      {/* Editorial Connected Lecture Index List */}
       {isLoadingLectures && allNonFailedLectures.length === 0 ? (
-        <div className="space-y-2.5">
+        <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
           {[1, 2, 3, 4].map((n) => (
-            <div
-              key={n}
-              className="h-[72px] rounded-2xl border animate-pulse"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-              }}
-            />
+            <div key={n} className="py-4 px-3 animate-pulse flex items-center gap-3.5">
+              <div className="w-6 h-4 rounded bg-gray-500/15 shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-2/3 rounded bg-gray-500/15" />
+                <div className="h-3 w-1/3 rounded bg-gray-500/10" />
+              </div>
+            </div>
           ))}
         </div>
       ) : allNonFailedLectures.length === 0 ? (
@@ -476,24 +471,25 @@ export default function ActiveSubjectLecturesSection({
           </p>
         </div>
       ) : visibleSection === 'exam-night' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+        <div className="space-y-3">
           {activeSubject.id === 3 && (
             <Link
               href="/finals/grader"
-              className="group relative flex items-center gap-3 px-3.5 min-h-[72px] py-2.5 rounded-2xl border transition-colors hover:border-[var(--accent)]"
+              className="group relative flex items-center gap-3 px-3.5 min-h-[70px] py-2.5 rounded-xl border border-r-2 transition-colors hover:border-[var(--accent)]"
               style={{
                 backgroundColor: 'var(--accent-soft)',
-                borderColor: 'var(--accent)',
+                borderColor: 'var(--border-subtle)',
+                borderRightColor: 'var(--accent)',
               }}
             >
               <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                 style={{
                   backgroundColor: 'var(--accent)',
                   color: 'var(--accent-fg)',
                 }}
               >
-                <ClipboardCheck className="w-5 h-5" />
+                <ClipboardCheck className="w-4.5 h-4.5" />
               </div>
               <div className="min-w-0 flex-1 space-y-0.5 text-right">
                 <div
@@ -512,7 +508,9 @@ export default function ActiveSubjectLecturesSection({
               />
             </Link>
           )}
-          {examNightLectures.map((lec, i) => renderLectureRow(lec, i + 1, 'exam-night'))}
+          <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+            {examNightLectures.map((lec, i) => renderLectureRow(lec, i + 1, 'exam-night'))}
+          </div>
         </div>
       ) : filteredTermLectures.length === 0 ? (
         <div
@@ -526,7 +524,7 @@ export default function ActiveSubjectLecturesSection({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+        <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
           {filteredTermLectures.map((lec) => renderLectureRow(lec, lec.lecture_num, 'term'))}
         </div>
       )}

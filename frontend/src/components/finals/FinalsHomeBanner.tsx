@@ -27,19 +27,14 @@ export default function FinalsHomeBanner() {
   return (
     <section
       dir="rtl"
-      className="relative overflow-hidden rounded-2xl border p-4 sm:p-6 transition-colors"
+      className="relative overflow-hidden rounded-xl border border-r-2 p-4 sm:p-5 transition-colors"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-subtle)',
+        borderRightColor: 'var(--accent)',
         boxShadow: 'var(--card-shadow)',
       }}
     >
-      {/* Thin Right Accent Rule */}
-      <div
-        className="absolute top-0 bottom-0 right-0 w-[3px]"
-        style={{ backgroundColor: 'var(--accent)' }}
-      />
-
       <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <Link
           href={`/finals/subject?id=${todayBlock.subjectId}&mode=${todayBlock.modeHint}`}

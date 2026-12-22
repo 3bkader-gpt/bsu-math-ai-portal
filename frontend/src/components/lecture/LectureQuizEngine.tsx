@@ -852,17 +852,20 @@ export default function LectureQuizEngine({
                     quizCardRefs.current[qIdx] = el;
                   }}
                   style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: isAnswered
-                      ? selectedOpt === q.correctIndex
-                        ? 'var(--accent-emerald)'
-                        : 'var(--accent-rose)'
-                      : 'var(--border-subtle)',
-                    boxShadow: 'var(--card-shadow)',
+                    borderColor:
+                      quizMode === 'test'
+                        ? 'var(--border-subtle)'
+                        : isAnswered
+                        ? selectedOpt === q.correctIndex
+                          ? 'var(--accent-emerald)'
+                          : 'var(--accent-rose)'
+                        : 'var(--border-subtle)',
                   }}
                   className={`${
-                    quizMode === 'review' ? 'p-4 sm:p-5 space-y-3.5' : 'p-4 sm:p-7 space-y-4 sm:space-y-5'
-                  } rounded-2xl border transition-all ${isShaking ? 'animate-micro-shake' : ''}`}
+                    quizMode === 'review'
+                      ? 'pt-5 pb-3 border-t space-y-3.5'
+                      : 'pt-5 sm:pt-6 pb-2 border-t space-y-4 sm:space-y-5'
+                  } transition-all ${isShaking ? 'animate-micro-shake' : ''}`}
                 >
                 {/* Question Header (skip redundant question-number pill in Test Mode where X/N is shown below) */}
                 {(quizMode === 'review' ||
@@ -1306,8 +1309,8 @@ export default function LectureQuizEngine({
                     const isCorrect = optIdx === q.correctIndex;
 
                     let optStyle: React.CSSProperties = {
-                      backgroundColor: 'var(--bg-surface-elevated)',
-                      borderColor: 'var(--border-subtle)',
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-strong)',
                       color: 'var(--text-primary)',
                     };
 
