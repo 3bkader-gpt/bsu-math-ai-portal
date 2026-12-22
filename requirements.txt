@@ -15,4 +15,5 @@ typst>=0.15.0
 pypandoc-binary>=1.17
 pywebpush>=2.0.0
 python-dotenv>=1.0.0
+Pillow>=10.0.0
 

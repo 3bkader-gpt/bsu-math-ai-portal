@@ -1,7 +1,7 @@
 /**
  * Client-side image compression optimized for Arabic handwritten exam photos.
- * Uses 1600px max dimension and 0.85 JPEG quality so 10-row observation tables
- * and Arabic numerals remain crisp without wasting mobile bandwidth or API tokens.
+ * Decodes with EXIF orientation ('from-image') via createImageBitmap when available,
+ * and encodes RGB JPEG at 2048px max / 0.90 quality for crisp Arabic handwriting and small digits.
  */
 export interface CompressedImage {
   file: File;
@@ -10,14 +10,27 @@ export interface CompressedImage {
   compressedBytes: number;
 }
 
-export async function compressExamImage(
-  file: File,
-  maxDimension = 1600,
-  quality = 0.85
-): Promise<CompressedImage> {
-  const originalBytes = file.size;
+async function decodeWithExif(file: File): Promise<{
+  source: CanvasImageSource;
+  width: number;
+  height: number;
+  cleanup: () => void;
+}> {
+  // Prefer createImageBitmap with EXIF orientation handling
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      return {
+        source: bitmap,
+        width: bitmap.width,
+        height: bitmap.height,
+        cleanup: () => bitmap.close(),
+      };
+    } catch {
+      // Fallback for older browsers that reject options object
+    }
+  }
 
-  // Load image into an HTMLImageElement via object URL (works across iOS/Android/Desktop)
   const objectUrl = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -26,8 +39,28 @@ export async function compressExamImage(
       el.onerror = () => reject(new Error('تعذر قراءة الصورة المحددة.'));
       el.src = objectUrl;
     });
+    return {
+      source: img,
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+      cleanup: () => URL.revokeObjectURL(objectUrl),
+    };
+  } catch (err) {
+    URL.revokeObjectURL(objectUrl);
+    throw err;
+  }
+}
 
-    const { naturalWidth: w, naturalHeight: h } = img;
+export async function compressExamImage(
+  file: File,
+  maxDimension = 2048,
+  quality = 0.9
+): Promise<CompressedImage> {
+  const originalBytes = file.size;
+  const decoded = await decodeWithExif(file);
+
+  try {
+    const { source, width: w, height: h } = decoded;
     const scale = Math.min(1, maxDimension / Math.max(w, h));
     const targetW = Math.max(1, Math.round(w * scale));
     const targetH = Math.max(1, Math.round(h * scale));
@@ -35,15 +68,15 @@ export async function compressExamImage(
     const canvas = document.createElement('canvas');
     canvas.width = targetW;
     canvas.height = targetH;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) {
       throw new Error('المتصفح لا يدعم ضغط الصور حالياً.');
     }
 
-    // White background so transparent PNGs render legibly as JPEG
+    // Solid white RGB base so transparent inputs stay legible
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, targetW, targetH);
-    ctx.drawImage(img, 0, 0, targetW, targetH);
+    ctx.drawImage(source, 0, 0, targetW, targetH);
 
     const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
@@ -67,31 +100,24 @@ export async function compressExamImage(
       compressedBytes: compressedFile.size,
     };
   } finally {
-    URL.revokeObjectURL(objectUrl);
+    decoded.cleanup();
   }
 }
 
 /**
- * Rotates an already-compressed exam image 90 degrees clockwise in memory
- * so students can straighten sideways photos before grading.
+ * Optional manual fallback: rotates an already-compressed exam image 90° clockwise in memory.
  */
 export async function rotateExamImage90(
   current: CompressedImage,
-  quality = 0.85
+  quality = 0.9
 ): Promise<CompressedImage> {
-  const objectUrl = URL.createObjectURL(current.file);
+  const decoded = await decodeWithExif(current.file);
   try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('تعذر تدوير الصورة.'));
-      el.src = objectUrl;
-    });
-
+    const { source, width: w, height: h } = decoded;
     const canvas = document.createElement('canvas');
-    canvas.width = img.naturalHeight;
-    canvas.height = img.naturalWidth;
-    const ctx = canvas.getContext('2d');
+    canvas.width = h;
+    canvas.height = w;
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) {
       throw new Error('المتصفح لا يدعم تدوير الصور حالياً.');
     }
@@ -100,7 +126,7 @@ export async function rotateExamImage90(
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.translate(canvas.width / 2, canvas.height / 2);
     ctx.rotate(Math.PI / 2);
-    ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+    ctx.drawImage(source, -w / 2, -h / 2);
 
     const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
@@ -122,6 +148,6 @@ export async function rotateExamImage90(
       compressedBytes: rotatedFile.size,
     };
   } finally {
-    URL.revokeObjectURL(objectUrl);
+    decoded.cleanup();
   }
 }

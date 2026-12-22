@@ -81,6 +81,7 @@ interface GradedQuestion {
   questionId: string;
   questionTitle: string;
   transcribedSummary: string;
+  verbatimKeyValues?: string[];
   awardedScore: number;
   maxScore: number;
   strengths: string[];
@@ -117,9 +118,27 @@ interface GraderStatus {
 
 interface GradingMeta {
   model: string;
+  modelUsed?: string;
   latencyMs: number;
+  autoRotatedCount?: number;
   remainingToday: number;
   dailyLimit: number;
+}
+
+function getProgressStage(elapsedSec: number): { step: number; label: string } {
+  if (elapsedSec < 3) {
+    return { step: 1, label: 'تجهيز الصور وفحص وضبط الاتجاه تلقائياً...' };
+  }
+  if (elapsedSec < 10) {
+    return { step: 2, label: 'قراءة الخط اليدوي والأرقام حرفياً...' };
+  }
+  if (elapsedSec < 22) {
+    return { step: 3, label: 'مطابقة الإجابة مع معايير د. عبد الرحمن برعي وفحص الفخاخ...' };
+  }
+  return {
+    step: 4,
+    label: 'تدقيق نهائي وتنسيق النتيجة (قد يستغرق التصحيح العميق حتى 30–45 ثانية، لا تغلق الصفحة).',
+  };
 }
 
 function formatKb(bytes: number): string {
@@ -160,7 +179,9 @@ export default function ExamGraderPage() {
   const [isCompressing, setIsCompressing] = useState(false);
   const [rotatingIdx, setRotatingIdx] = useState<number | null>(null);
   const [isGrading, setIsGrading] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
   const [status, setStatus] = useState<GraderStatus | null>(null);
   const [result, setResult] = useState<GradingResult | null>(null);
   const [meta, setMeta] = useState<GradingMeta | null>(null);
@@ -171,6 +192,24 @@ export default function ExamGraderPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
+  const progressRef = useRef<HTMLDivElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const timedOutRef = useRef(false);
+
+  useEffect(() => {
+    if (!isGrading) return;
+    setElapsedSec(0);
+    const id = window.setInterval(() => {
+      setElapsedSec((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [isGrading]);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   const selectedOption =
     [FULL_EXAM_OPTION, ...PAPER_QUESTIONS, ...QUICK_VARIANTS].find((m) => m.key === selectedKey) ??
@@ -226,7 +265,7 @@ export default function ExamGraderPage() {
           setErrorMsg('اختر صور فقط (JPG / PNG / WebP).');
           continue;
         }
-        const out = await compressExamImage(f, 1600, 0.85);
+        const out = await compressExamImage(f, 2048, 0.9);
         if (out.compressedBytes > 4 * 1024 * 1024) {
           URL.revokeObjectURL(out.previewUrl);
           setErrorMsg('إحدى الصور أكبر من 4MB بعد الضغط. التقط صورة أقرب للورقة.');
@@ -260,7 +299,7 @@ export default function ExamGraderPage() {
     if (!target) return;
     setRotatingIdx(idx);
     try {
-      const rotated = await rotateExamImage90(target, 0.85);
+      const rotated = await rotateExamImage90(target, 0.9);
       setImages((prev) =>
         prev.map((item, i) => {
           if (i !== idx) return item;
@@ -275,23 +314,45 @@ export default function ExamGraderPage() {
     }
   };
 
+  const handleCancelGrading = () => {
+    timedOutRef.current = false;
+    abortRef.current?.abort();
+  };
+
   const handleGrade = async () => {
+    if (isGrading) return;
     if (images.length === 0) {
       setErrorMsg('ارفع صورة واحدة على الأقل لإجابتك الأول.');
+      setCanRetry(false);
       return;
     }
     if (status && !status.enabled) {
       setErrorMsg('المصحح غير مفعّل حالياً.');
+      setCanRetry(false);
       return;
     }
     if (status && status.remainingToday <= 0) {
       setErrorMsg('استخدمت الحد اليومي المسموح. يتجدد العداد الساعة 12 منتصف الليل.');
+      setCanRetry(false);
       return;
     }
 
     setErrorMsg(null);
+    setCanRetry(false);
     setResult(null);
     setIsGrading(true);
+    timedOutRef.current = false;
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const timeoutId = window.setTimeout(() => {
+      timedOutRef.current = true;
+      controller.abort();
+    }, 90_000);
+
+    window.setTimeout(() => {
+      progressRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
 
     try {
       const formData = new FormData();
@@ -305,10 +366,12 @@ export default function ExamGraderPage() {
       const res = await fetch(`${API_BASE_URL}/api/exam/grader/grade`, {
         method: 'POST',
         body: formData,
+        signal: controller.signal,
       });
 
       const payload = await res.json().catch(() => null);
       if (!res.ok) {
+        setCanRetry(res.status >= 500);
         throw new Error(payload?.detail || 'حدث خطأ أثناء التصحيح. جرّب تاني بعد ثوانٍ.');
       }
 
@@ -330,8 +393,25 @@ export default function ExamGraderPage() {
         resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 100);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'تعذر الاتصال بالسيرفر.');
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        if (timedOutRef.current) {
+          setErrorMsg('انتهت مهلة التصحيح (90 ثانية) بسبب الضغط أو بطء الشبكة. جرّب إعادة المحاولة.');
+          setCanRetry(true);
+        } else {
+          setErrorMsg('تم إلغاء عملية التصحيح.');
+          setCanRetry(true);
+        }
+      } else {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : 'تعذر الاتصال بالسيرفر. تأكد من الإنترنت وجرّب إعادة المحاولة.'
+        );
+        setCanRetry(true);
+      }
     } finally {
+      window.clearTimeout(timeoutId);
+      abortRef.current = null;
       setIsGrading(false);
     }
   };
@@ -611,9 +691,6 @@ export default function ExamGraderPage() {
                       {images.length}/5
                     </span>
                   </div>
-                  <p className="text-[11px] font-medium -mt-1" style={{ color: 'var(--text-muted)' }}>
-                    صوّر الورقة بالطول وتأكد إن الأرقام واضحة
-                  </p>
 
                   <input
                     ref={cameraInputRef}
@@ -711,17 +788,92 @@ export default function ExamGraderPage() {
                   )}
                 </div>
 
+                {isGrading && (() => {
+                  const stage = getProgressStage(elapsedSec);
+                  return (
+                    <div
+                      ref={progressRef}
+                      className="rounded-xl border p-3.5 space-y-2.5"
+                      style={{
+                        backgroundColor: 'var(--bg-inset)',
+                        borderColor: 'var(--border-strong)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Loader2
+                            className="w-4 h-4 animate-spin shrink-0"
+                            style={{ color: 'var(--accent)' }}
+                          />
+                          <span className="text-xs font-extrabold truncate" style={{ color: 'var(--text-primary)' }}>
+                            جاري التصحيح العميق...
+                          </span>
+                        </div>
+                        <span className="text-xs font-bold tabular-nums shrink-0" style={{ color: 'var(--text-muted)' }}>
+                          {elapsedSec} ثانية
+                        </span>
+                      </div>
+
+                      <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-surface)' }}>
+                        <div
+                          className="h-full rounded-full animate-pulse transition-all duration-700"
+                          style={{
+                            backgroundColor: 'var(--accent)',
+                            width: `${Math.min(94, stage.step * 22 + Math.min(elapsedSec, 10))}%`,
+                          }}
+                        />
+                      </div>
+
+                      <p className="text-xs font-medium leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                        {stage.label}
+                      </p>
+
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={handleCancelGrading}
+                          className="px-3 py-1 rounded-lg border text-[11px] font-bold cursor-pointer"
+                          style={{
+                            backgroundColor: 'var(--bg-surface)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--text-secondary)',
+                          }}
+                        >
+                          إلغاء
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {errorMsg && (
                   <div
-                    className="p-2.5 rounded-xl border text-xs font-semibold flex items-start gap-2"
+                    className="p-3 rounded-xl border text-xs font-semibold space-y-2"
                     style={{
                       backgroundColor: 'rgba(239, 68, 68, 0.08)',
                       borderColor: 'rgba(239, 68, 68, 0.3)',
                       color: '#EF4444',
                     }}
                   >
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>{errorMsg}</span>
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>{errorMsg}</span>
+                    </div>
+                    {canRetry && !isGrading && images.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleGrade}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-extrabold cursor-pointer"
+                        style={{
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'rgba(239, 68, 68, 0.35)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>إعادة المحاولة</span>
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -738,7 +890,7 @@ export default function ExamGraderPage() {
                   {isGrading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>جاري تصحيح الورقة...</span>
+                      <span>جاري التصحيح ({elapsedSec}ث)...</span>
                     </>
                   ) : (
                     <>
@@ -753,6 +905,19 @@ export default function ExamGraderPage() {
         ) : (
           /* Graded Result View */
           <div ref={resultRef} className="max-w-3xl mx-auto space-y-4">
+            {meta && (meta.autoRotatedCount ?? 0) > 0 && (
+              <div
+                className="text-xs font-semibold px-3 py-1.5 rounded-xl border inline-flex items-center gap-1.5"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                <RotateCw className="w-3.5 h-3.5 shrink-0" />
+                <span>تم ضبط اتجاه {meta.autoRotatedCount} صورة تلقائياً</span>
+              </div>
+            )}
             <section
               className="rounded-2xl border p-4 sm:p-5 space-y-3"
               style={{
@@ -904,17 +1069,36 @@ export default function ExamGraderPage() {
                   </span>
                 </div>
 
-                {q.transcribedSummary && (
+                {(q.transcribedSummary || (q.verbatimKeyValues && q.verbatimKeyValues.length > 0)) && (
                   <div
-                    className="p-2.5 rounded-xl text-xs space-y-0.5"
+                    className="p-2.5 rounded-xl text-xs space-y-1.5"
                     style={{ backgroundColor: 'var(--bg-inset)' }}
                   >
                     <div className="text-[11px] font-bold" style={{ color: 'var(--text-muted)' }}>
                       ما تمت قراءته من ورقتك:
                     </div>
-                    <p className="font-medium leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                      {q.transcribedSummary}
-                    </p>
+                    {q.transcribedSummary && (
+                      <p className="font-medium leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                        {q.transcribedSummary}
+                      </p>
+                    )}
+                    {q.verbatimKeyValues && q.verbatimKeyValues.length > 0 && (
+                      <div className="flex flex-wrap gap-1 pt-0.5">
+                        {q.verbatimKeyValues.map((val, vIdx) => (
+                          <span
+                            key={vIdx}
+                            className="text-[11px] font-semibold px-2 py-0.5 rounded-md border"
+                            style={{
+                              backgroundColor: 'var(--bg-surface)',
+                              borderColor: 'var(--border-subtle)',
+                              color: 'var(--text-secondary)',
+                            }}
+                          >
+                            {val}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 

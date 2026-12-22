@@ -1,5 +1,7 @@
+import asyncio
 import base64
 import hashlib
+import io
 import json
 import logging
 import os
@@ -10,6 +12,7 @@ from typing import List, Optional, Tuple
 
 import requests
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from PIL import Image, ImageOps
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -25,14 +28,32 @@ MAX_IMAGES = 5
 MAX_IMAGE_BYTES = 4 * 1024 * 1024  # 4 MB per image
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
 DAILY_LIMIT_PER_IP = int(os.environ.get("GRADER_DAILY_LIMIT_PER_IP", "5"))
+ORIENTATION_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_MODEL_CHAIN = [
     m.strip()
     for m in os.environ.get(
         "GRADER_MODEL_CHAIN",
-        "gemini-3.5-flash-lite,gemini-3-flash-preview,gemini-3.8-flash",
+        "gemini-3-flash-preview,gemini-3.8-flash,gemini-3.5-flash,gemini-3.5-flash-lite",
     ).split(",")
     if m.strip()
 ]
+
+ORIENTATION_PROMPT = (
+    "تجاهل تماماً العلامة المائية للكاميرا أو نص الموبايل أسفل الصورة، "
+    "وحدد مقدار التدوير المطلوب مع عقارب الساعة ليصبح اتجاه أسطر خط اليد العربي "
+    "أفقياً ومقروءاً من اليمين إلى اليسار وأعلى الورقة في الأعلى."
+)
+
+ORIENTATION_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "rotation_needed_cw": {
+            "type": "INTEGER",
+            "enum": [0, 90, 180, 270],
+        }
+    },
+    "required": ["rotation_needed_cw"],
+}
 
 # Round-robin key pointer (thread-safe)
 _key_lock = threading.Lock()
@@ -52,7 +73,7 @@ SYSTEM_PROMPT = """أنت مصحح أكاديمي خبير ومتخصص في ت�
 أولاً: قواعد قراءة الخط اليدوي والأمانة العلمية
 ==================================================
 1. ممنوع منعاً باتاً التصحيح التلقائي أثناء القراءة: انقل كل رقم وكل كلمة حساسة كما تظهر في حبر الطالب حرفياً حتى لو خالفت المنهج (مثل: 5-12 بدلاً من 5-10، أو «خطوات» بدلاً من «دقائق»، أو ناتج خاطئ في الحسابات).
-2. قبل الحكم على صحة أي بند رقمي أو شرط زمني، انسخ القيمة التي قرأتها من الورقة حرفياً داخل `transcribedSummary` (مع ذكر إن كانت أعمدة البطاقة مرصوصة بدون رسم خطوط الجدول بالمسطرة، وصيغة الفصل حرفياً، وهل كتب «كيف» أم «هل»)، ثم قارنها بالمنهج؛ وإذا كان هناك شطب أو تعديل غير واضح على رقم، نبّه الطالب في `imageQualityNote` دون افتراض القيمة الصحيحة.
+2. قبل الحكم على صحة أي بند رقمي أو شرط زمني، انسخ الأرقام والقيم الحساسة حرفياً من الحبر داخل مصفوفة `verbatimKeyValues` (الأزمنة، الكلمات المحددة مثل «دقائق» أو «خطوات»، الحسابات، والفصل/الصف، وهل كتب «كيف» أم «هل»، وهل خطوط الجدول مرسومة بالمسطرة أم لا) قبل إصدار الدرجة في `awardedScore`. اذكر أيضاً ملخص القراءة داخل `transcribedSummary`؛ وإذا كان هناك شطب أو تعديل غير واضح على رقم، نبّه الطالب في `imageQualityNote` دون افتراض القيمة الصحيحة.
 3. ممنوع تماماً تأليف أو تخمين كلام غير مكتوب في الورقة، وممنوع مجاملة الطالب بدرجات غير مستحقة.
 4. إذا كانت الصورة مهزوزة أو مظلمة أو مائلة أو بها شطب/رقم غير واضح، نبّه الطالب في `imageQualityNote` ولا تعاقبه على جزء مقطوع من الكادر. أما إذا كانت الصورة واضحة وسليمة تماماً، اترك `imageQualityNote` نصاً فارغاً `""` (ممنوع كتابة عبارات مدح مثل «الصورة واضحة وممتازة» فيه).
 5. ادعم الرفع الجزئي بذكاء: احسب `totalPossible` بناءً على الأسئلة التي حاول الطالب حلّها فقط (مثلاً: لو رفع بطاقة ملاحظة فقط يكون المجموع من 10، ولو رفع تحضير درس فقط يكون من 15، ولو رفع الامتحان كاملاً يكون من مجموع درجات الأسئلة الموجودة).
@@ -213,6 +234,11 @@ RESPONSE_SCHEMA = {
                         "type": "STRING",
                         "description": "ملخص دقيق لما قرأه المصحح فعلياً من خط الطالب لضمان الشفافية.",
                     },
+                    "verbatimKeyValues": {
+                        "type": "ARRAY",
+                        "items": {"type": "STRING"},
+                        "description": "نسخ حرفي للأرقام والقيم والكلمات الحساسة كما تظهر في الحبر (الأزمنة، دقائق/خطوات، الحسابات، الفصل/الصف، رسم حدود الجدول) بدون أي تصحيح تلقائي قبل إصدار الدرجة.",
+                    },
                     "awardedScore": {"type": "NUMBER"},
                     "maxScore": {"type": "NUMBER"},
                     "strengths": {"type": "ARRAY", "items": {"type": "STRING"}},
@@ -237,6 +263,7 @@ RESPONSE_SCHEMA = {
                     "questionId",
                     "questionTitle",
                     "transcribedSummary",
+                    "verbatimKeyValues",
                     "awardedScore",
                     "maxScore",
                     "strengths",
@@ -382,6 +409,84 @@ def _log_usage(
         logger.warning(f"Failed to log grader usage: {exc}")
 
 
+def _make_orientation_thumbnail(raw_bytes: bytes) -> Optional[Tuple[bytes, int, int]]:
+    """Builds a lightweight in-memory 512px JPEG (quality 60) after applying EXIF orientation."""
+    try:
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            fixed = ImageOps.exif_transpose(img).convert("RGB")
+            w, h = fixed.size
+            fixed.thumbnail((512, 512), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            fixed.save(buf, format="JPEG", quality=60)
+            return buf.getvalue(), w, h
+    except Exception as exc:
+        logger.warning(f"Orientation thumbnail creation failed: {type(exc).__name__}")
+        return None
+
+
+def _detect_rotation_cw(api_key: str, thumb_bytes: bytes) -> int:
+    """Asks gemini-3.5-flash-lite how many degrees CW to rotate the image so Arabic handwriting is upright."""
+    b64 = base64.b64encode(thumb_bytes).decode("ascii")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{ORIENTATION_MODEL}:generateContent?key={api_key}"
+    body = {
+        "contents": [
+            {
+                "role": "user",
+                "parts": [
+                    {"text": ORIENTATION_PROMPT},
+                    {"inlineData": {"mimeType": "image/jpeg", "data": b64}},
+                ],
+            }
+        ],
+        "generationConfig": {
+            "temperature": 0.0,
+            "maxOutputTokens": 64,
+            "responseMimeType": "application/json",
+            "responseSchema": ORIENTATION_SCHEMA,
+        },
+    }
+    try:
+        resp = requests.post(url, json=body, timeout=15)
+        if resp.status_code != 200:
+            logger.warning(f"Orientation check HTTP {resp.status_code}")
+            return 0
+        data = resp.json()
+        cands = data.get("candidates") or []
+        if not cands:
+            return 0
+        raw_text = "".join(p.get("text", "") for p in (cands[0].get("content", {}).get("parts") or [])).strip()
+        parsed = json.loads(raw_text)
+        rot = int(parsed.get("rotation_needed_cw", 0))
+        return rot if rot in (0, 90, 180, 270) else 0
+    except Exception as exc:
+        logger.warning(f"Orientation detection failed (keeping original): {type(exc).__name__}")
+        return 0
+
+
+def _apply_rotation_and_encode(raw_bytes: bytes, content_type: str, rotation_cw: int) -> Tuple[bytes, str, bool]:
+    """
+    Applies Pillow Image.Transpose strictly in RAM (90->ROTATE_270, 180->ROTATE_180, 270->ROTATE_90)
+    and saves JPEG quality=92. Returns (bytes, mime_type, was_rotated).
+    """
+    if rotation_cw == 0:
+        return raw_bytes, content_type, False
+    try:
+        transpose_map = {
+            90: Image.Transpose.ROTATE_270,
+            180: Image.Transpose.ROTATE_180,
+            270: Image.Transpose.ROTATE_90,
+        }
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            fixed = ImageOps.exif_transpose(img).convert("RGB")
+            rotated = fixed.transpose(transpose_map[rotation_cw])
+            buf = io.BytesIO()
+            rotated.save(buf, format="JPEG", quality=92)
+            return buf.getvalue(), "image/jpeg", True
+    except Exception as exc:
+        logger.warning(f"Image rotation failed (keeping original): {type(exc).__name__}")
+        return raw_bytes, content_type, False
+
+
 def _call_gemini_with_rotation(
     keys: List[str],
     parts: List[dict],
@@ -390,21 +495,20 @@ def _call_gemini_with_rotation(
     last_error = "No working model/key available."
 
     for model in DEFAULT_MODEL_CHAIN:
-        # Try up to len(ordered_keys) keys for this model (stop rotating immediately on 404 model missing)
         for key_idx, api_key in enumerate(ordered_keys):
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
             body = {
                 "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
                 "contents": [{"role": "user", "parts": parts}],
                 "generationConfig": {
-                    "temperature": 0.2,
-                    "maxOutputTokens": 4096,
+                    "temperature": 0.1,
+                    "maxOutputTokens": 8192,
                     "responseMimeType": "application/json",
                     "responseSchema": RESPONSE_SCHEMA,
                 },
             }
             try:
-                resp = requests.post(url, json=body, timeout=55)
+                resp = requests.post(url, json=body, timeout=45)
             except requests.RequestException as exc:
                 last_error = f"{model} key#{key_idx+1} network error: {type(exc).__name__}"
                 logger.warning(last_error)
@@ -526,7 +630,7 @@ async def grade_exam_photos(
         )
 
     # Read images strictly into RAM (never saved to disk)
-    image_parts: List[dict] = []
+    raw_items: List[Tuple[bytes, str]] = []
     for f in files:
         content_type = (f.content_type or "").lower().strip()
         if content_type == "image/jpg":
@@ -544,17 +648,39 @@ async def grade_exam_photos(
                 status_code=413,
                 detail="حجم إحدى الصور أكبر من الحد المسموح (4 ميجابايت). جرّب ضغطها أو تصويرها من جديد.",
             )
-        encoded = base64.b64encode(raw_bytes).decode("ascii")
+        raw_items.append((raw_bytes, content_type))
+
+    # Parallel auto-orientation pre-pass using lightweight 512px thumbnails (in RAM only)
+    orient_keys = _next_key_order(keys)
+    async def _check_one(idx: int, raw_b: bytes) -> int:
+        thumb = await asyncio.to_thread(_make_orientation_thumbnail, raw_b)
+        if not thumb:
+            return 0
+        thumb_bytes, _, _ = thumb
+        api_key = orient_keys[idx % len(orient_keys)]
+        return await asyncio.to_thread(_detect_rotation_cw, api_key, thumb_bytes)
+
+    rotations = await asyncio.gather(*(_check_one(i, rb) for i, (rb, _) in enumerate(raw_items)))
+
+    image_parts: List[dict] = []
+    auto_rotated_count = 0
+    for (raw_b, ctype), rot_cw in zip(raw_items, rotations):
+        final_bytes, final_mime, was_rotated = await asyncio.to_thread(
+            _apply_rotation_and_encode, raw_b, ctype, rot_cw
+        )
+        if was_rotated:
+            auto_rotated_count += 1
+        encoded = base64.b64encode(final_bytes).decode("ascii")
         image_parts.append(
             {
                 "inlineData": {
-                    "mimeType": content_type,
+                    "mimeType": final_mime,
                     "data": encoded,
                 }
             }
         )
-        # Release raw buffer promptly
-        del raw_bytes
+        del final_bytes
+    raw_items.clear()
 
     mode_labels = {
         "COMPLETE_EXAM": "امتحان كامل (س1 نظري + س2 مهارة وبطاقة ملاحظة + س3 تحضير درس)",
@@ -572,20 +698,22 @@ async def grade_exam_photos(
         f"الطالب رفع {len(image_parts)} صورة لإجابته على: {mode_label}.\n"
         f"نص السؤال في الامتحان: {clean_q_text}\n"
         f"الدرجة المخصصة: {clean_max}.\n"
-        "اقرأ الصور بدقة، فرّغ ما قرأته فعلياً في transcribedSummary أولاً، ثم صحّح وفق نظام أ.د/ عبد الرحمن برعي وأرجع JSON فقط."
+        "اقرأ الصور بدقة، انسخ الأرقام والقيم والكلمات الحساسة حرفياً داخل verbatimKeyValues أولاً بدون أي تصحيح تلقائي، ثم فرّغ transcribedSummary وصحّح وفق نظام أ.د/ عبد الرحمن برعي وأرجع JSON فقط."
     )
 
     parts = [{"text": user_prompt}] + image_parts
     t0 = time.time()
     try:
-        result, model_used = _call_gemini_with_rotation(keys, parts)
+        result, model_used = await asyncio.to_thread(_call_gemini_with_rotation, keys, parts)
         latency_ms = int((time.time() - t0) * 1000)
         _log_usage(db, ip_hash, mode, model_used, len(image_parts), "OK", latency_ms)
         return {
             "grading": result,
             "meta": {
                 "model": model_used,
+                "modelUsed": model_used,
                 "latencyMs": latency_ms,
+                "autoRotatedCount": auto_rotated_count,
                 "remainingToday": max(0, DAILY_LIMIT_PER_IP - used - 1),
                 "dailyLimit": DAILY_LIMIT_PER_IP,
             },
