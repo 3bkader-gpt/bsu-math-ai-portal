@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowRight, GraduationCap, Menu } from 'lucide-react';
+import { ArrowRight, Menu } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import NotificationBell from '@/components/NotificationBell';
 import ActiveSubjectLecturesSection from '@/components/portal/ActiveSubjectLecturesSection';
@@ -143,15 +143,6 @@ export default function SubjectDetailPage() {
             </Link>
 
             <div className="flex items-center gap-2 min-w-0">
-              <span className="hidden sm:inline-flex w-8 h-8 rounded-lg border items-center justify-center shrink-0 text-base"
-                style={{
-                  backgroundColor: 'var(--accent-soft)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--accent)',
-                }}
-              >
-                {activeSubject?.icon || <GraduationCap className="w-4 h-4" />}
-              </span>
               <h1 className="font-extrabold text-sm sm:text-base truncate" style={{ color: 'var(--text-primary)' }}>
                 {activeSubject?.name || 'تفاصيل المادة'}
               </h1>
@@ -204,14 +195,12 @@ export default function SubjectDetailPage() {
                   ref={isActive ? activePillRef : null}
                   type="button"
                   onClick={() => handleSwitchSubject(sub.id)}
-                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold transition-colors cursor-pointer"
+                  className="shrink-0 inline-flex items-center px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                   style={{
-                    backgroundColor: isActive ? 'var(--accent)' : 'var(--bg-inset)',
-                    color: isActive ? 'var(--accent-fg)' : 'var(--text-secondary)',
-                    borderColor: isActive ? 'var(--accent)' : 'var(--border-subtle)',
+                    backgroundColor: isActive ? 'var(--accent-soft)' : 'transparent',
+                    color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
                   }}
                 >
-                  <span>{sub.icon || '📘'}</span>
                   <span>{sub.name}</span>
                 </button>
               );

@@ -3,10 +3,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
+  BookOpen,
   ChevronLeft,
   ClipboardCheck,
   Clock,
+  Download,
   FileText,
+  Flame,
   GraduationCap,
 } from 'lucide-react';
 import content from '@/data/content.json';
@@ -162,28 +165,29 @@ export default function ActiveSubjectLecturesSection({
           borderColor: 'var(--border-subtle)',
         }}
       >
-        {/* Crisp compact icon/number tile */}
+        {/* Quiet compact icon/number tile */}
         <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-sm tabular-nums border"
+          className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tabular-nums"
           style={{
             backgroundColor: isQuizOnly
               ? 'var(--status-warn-bg)'
               : isExamCard
               ? 'var(--accent-soft)'
               : 'var(--bg-inset)',
-            borderColor: isQuizOnly
-              ? 'transparent'
-              : isExamCard
-              ? 'var(--accent)'
-              : 'var(--border-subtle)',
             color: isQuizOnly
               ? 'var(--status-warn)'
               : isExamCard
               ? 'var(--accent)'
-              : 'var(--text-primary)',
+              : 'var(--text-secondary)',
           }}
         >
-          {isQuizOnly ? '📝' : isExamCard ? '🔥' : displayNumber}
+          {isQuizOnly ? (
+            <ClipboardCheck className="w-4 h-4" />
+          ) : isExamCard ? (
+            <Flame className="w-4 h-4" />
+          ) : (
+            displayNumber
+          )}
         </div>
 
         {/* Title + single quiet metadata line */}
@@ -274,52 +278,95 @@ export default function ActiveSubjectLecturesSection({
           )}
 
           {hasQuickFiles && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 -mx-0.5 px-0.5" style={{ scrollbarWidth: 'none' }}>
-              {finalsSub?.files.slice(0, 2).map((file) => (
-                <a
-                  key={file.key}
-                  href={file.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() =>
-                    trackFinalsActivity('finals_pdf_open', {
-                      subjectId: finalsSub.subjectId,
-                      fileKey: file.key,
-                      category: file.category,
-                      source: 'subject_page_compact',
-                    })
-                  }
-                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[34px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] ${
-                    file.category === 'zatouna' ? 'pdf-accent-soft' : ''
-                  }`}
-                  style={{
-                    backgroundColor: file.category === 'zatouna' ? 'var(--accent-soft)' : 'var(--bg-inset)',
-                    borderColor: file.category === 'zatouna' ? 'var(--accent)' : 'var(--border-subtle)',
-                    color: file.category === 'zatouna' ? 'var(--accent)' : 'var(--text-primary)',
-                  }}
-                >
-                  <FileText className="w-3.5 h-3.5 shrink-0" />
-                  <span>{getShortFileLabel(file.category, file.title)}</span>
-                </a>
-              ))}
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              {finalsSub?.files.slice(0, 2).map((file) => {
+                const label = getShortFileLabel(file.category, file.title);
+                const isZatouna = file.category === 'zatouna';
+                return (
+                  <div
+                    key={file.key}
+                    className="inline-flex items-stretch rounded-xl border overflow-hidden shrink-0"
+                    style={{
+                      backgroundColor: isZatouna ? 'var(--accent-soft)' : 'var(--bg-inset)',
+                      borderColor: isZatouna ? 'var(--accent)' : 'var(--border-subtle)',
+                    }}
+                  >
+                    <a
+                      href={file.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackFinalsActivity('finals_pdf_open', {
+                          subjectId: finalsSub.subjectId,
+                          fileKey: file.key,
+                          category: file.category,
+                          source: 'subject_page_compact',
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 min-h-[40px] text-xs font-bold transition-opacity hover:opacity-85"
+                      style={{ color: isZatouna ? 'var(--accent)' : 'var(--text-primary)' }}
+                    >
+                      <FileText className="w-3.5 h-3.5 shrink-0" />
+                      <span>{label}</span>
+                    </a>
+                    <a
+                      href={file.url}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`تحميل ${label}`}
+                      title={`تحميل ${label}`}
+                      className="w-10 min-h-[40px] inline-flex items-center justify-center border-r transition-opacity hover:opacity-80"
+                      style={{
+                        borderColor: isZatouna ? 'rgba(59, 130, 246, 0.25)' : 'var(--border-subtle)',
+                        color: isZatouna ? 'var(--accent)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                );
+              })}
 
-              {subjectBooks.map((book) => (
-                <a
-                  key={book.id}
-                  href={book.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[34px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)]"
-                  style={{
-                    backgroundColor: 'var(--bg-inset)',
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  <span>📘</span>
-                  <span>{subjectBooks.length > 1 ? book.shortLabel || 'كتاب' : `الكتاب PDF`}</span>
-                </a>
-              ))}
+              {subjectBooks.map((book) => {
+                const bookLabel = subjectBooks.length > 1 ? book.shortLabel || 'كتاب' : 'الكتاب PDF';
+                return (
+                  <div
+                    key={book.id}
+                    className="inline-flex items-stretch rounded-xl border overflow-hidden shrink-0"
+                    style={{
+                      backgroundColor: 'var(--bg-inset)',
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                  >
+                    <a
+                      href={book.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 min-h-[40px] text-xs font-bold transition-opacity hover:opacity-85"
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                      <span>{bookLabel}</span>
+                    </a>
+                    <a
+                      href={book.url}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`تحميل ${bookLabel}`}
+                      title={`تحميل ${bookLabel}`}
+                      className="w-10 min-h-[40px] inline-flex items-center justify-center border-r transition-opacity hover:opacity-80"
+                      style={{
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -328,10 +375,9 @@ export default function ActiveSubjectLecturesSection({
       {/* Segmented 2-Tab Switcher (Exam-Night vs Term) */}
       {hasBothSections && (
         <div
-          className="p-1 rounded-2xl border grid grid-cols-2 gap-1"
+          className="p-1 rounded-xl grid grid-cols-2 gap-1"
           style={{
             backgroundColor: 'var(--bg-inset)',
-            borderColor: 'var(--border-subtle)',
           }}
           role="tablist"
           aria-label="أقسام المادة"
@@ -341,20 +387,16 @@ export default function ActiveSubjectLecturesSection({
             role="tab"
             aria-selected={visibleSection === 'exam-night'}
             onClick={() => setActiveSection('exam-night')}
-            className="min-h-[42px] px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors cursor-pointer flex items-center justify-center gap-2"
+            className="min-h-[44px] px-3 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-2"
             style={{
-              backgroundColor: visibleSection === 'exam-night' ? 'var(--accent)' : 'transparent',
-              color: visibleSection === 'exam-night' ? 'var(--accent-fg)' : 'var(--text-secondary)',
+              backgroundColor: visibleSection === 'exam-night' ? 'var(--bg-surface)' : 'transparent',
+              color: visibleSection === 'exam-night' ? 'var(--text-primary)' : 'var(--text-muted)',
+              boxShadow: visibleSection === 'exam-night' ? 'var(--card-shadow)' : 'none',
             }}
           >
-            <span>🔥 ليالي الامتحانات</span>
-            <span
-              className="text-[11px] px-1.5 py-0.5 rounded-md tabular-nums"
-              style={{
-                backgroundColor: visibleSection === 'exam-night' ? 'rgba(0,0,0,0.16)' : 'var(--bg-surface)',
-                color: visibleSection === 'exam-night' ? 'var(--accent-fg)' : 'var(--text-muted)',
-              }}
-            >
+            <Flame className="w-3.5 h-3.5 shrink-0" style={{ color: visibleSection === 'exam-night' ? 'var(--accent)' : undefined }} />
+            <span>ليالي الامتحانات</span>
+            <span className="text-[11px] opacity-70 tabular-nums">
               {examNightLectures.length + (activeSubject.id === 3 ? 1 : 0)}
             </span>
           </button>
@@ -363,21 +405,16 @@ export default function ActiveSubjectLecturesSection({
             role="tab"
             aria-selected={visibleSection === 'term'}
             onClick={() => setActiveSection('term')}
-            className="min-h-[42px] px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors cursor-pointer flex items-center justify-center gap-2"
+            className="min-h-[44px] px-3 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-2"
             style={{
               backgroundColor: visibleSection === 'term' ? 'var(--bg-surface)' : 'transparent',
-              color: visibleSection === 'term' ? 'var(--text-primary)' : 'var(--text-secondary)',
+              color: visibleSection === 'term' ? 'var(--text-primary)' : 'var(--text-muted)',
               boxShadow: visibleSection === 'term' ? 'var(--card-shadow)' : 'none',
             }}
           >
-            <span>📚 محاضرات الترم</span>
-            <span
-              className="text-[11px] px-1.5 py-0.5 rounded-md tabular-nums"
-              style={{
-                backgroundColor: visibleSection === 'term' ? 'var(--bg-inset)' : 'var(--bg-surface)',
-                color: 'var(--text-muted)',
-              }}
-            >
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span>محاضرات الترم</span>
+            <span className="text-[11px] opacity-70 tabular-nums">
               {allTermLectures.length}
             </span>
           </button>

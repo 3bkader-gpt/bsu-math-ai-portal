@@ -34,56 +34,43 @@ export default function SubjectsCatalogSection({
 }: SubjectsCatalogSectionProps) {
   return (
     <section>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
         <div>
-          <h3 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5" style={{ color: 'var(--text-primary)' }}>
-            {isGirls && <span className="text-2xl">🌸</span>}
-            <span className="inline-flex items-center gap-2 flex-wrap">
-              <span>{selectedSemester === 1 ? 'مواد الترم الأول' : 'مواد الترم الثاني'}</span>
-              <span
-                className="inline-flex items-center justify-center text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums border shrink-0"
-                style={{
-                  backgroundColor: 'var(--bg-inset)',
-                  color: 'var(--text-secondary)',
-                  borderColor: 'var(--border-subtle)',
-                }}
-              >
-                {filteredSubjects.length} {filteredSubjects.length === 1 ? 'مادة' : 'مواد'}
-              </span>
+          <h3 className="text-lg sm:text-xl font-extrabold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+            <span>{selectedSemester === 1 ? 'مواد الترم الأول' : 'مواد الترم الثاني'}</span>
+            <span
+              className="text-xs font-semibold tabular-nums"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              ({filteredSubjects.length})
             </span>
           </h3>
-          <p className="text-sm font-medium mt-1" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-xs sm:text-sm font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
             {isGirls
-              ? 'اختاري المادة واستمتعي بالمحاضرات والشرح والزتونة 🎀'
-              : 'اختار المادة وتصفح المحاضرات والشرح والملخصات الذكية'}
+              ? 'اختاري المادة واستمتعي بالمحاضرات والشرح والزتونة'
+              : 'اختار المادة وتصفح المحاضرات والشرح والملخصات'}
           </p>
         </div>
 
-        {/* Semester Switcher Tabs */}
+        {/* Quiet Semester Switcher Tabs */}
         <div
           style={{
             backgroundColor: 'var(--bg-inset)',
-            borderColor: 'var(--border-subtle)',
           }}
-          className="inline-flex items-center p-1 rounded-xl border self-start sm:self-auto"
+          className="inline-flex items-center p-1 rounded-xl self-start sm:self-auto"
         >
           <button
             type="button"
             onClick={() => onSemesterChange(1)}
             style={{
-              backgroundColor: selectedSemester === 1 ? 'var(--accent)' : 'transparent',
-              color: selectedSemester === 1 ? 'var(--accent-fg)' : 'var(--text-secondary)',
+              backgroundColor: selectedSemester === 1 ? 'var(--bg-surface)' : 'transparent',
+              color: selectedSemester === 1 ? 'var(--text-primary)' : 'var(--text-muted)',
+              boxShadow: selectedSemester === 1 ? 'var(--card-shadow)' : 'none',
             }}
-            className="shrink-0 whitespace-nowrap px-3 min-h-[34px] rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="shrink-0 whitespace-nowrap px-3.5 min-h-[34px] rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <span className="shrink-0">الترم الأول</span>
-            <span
-              className="shrink-0 inline-flex items-center justify-center text-[11px] px-1.5 py-0.5 rounded-md font-extrabold tabular-nums"
-              style={{
-                backgroundColor: selectedSemester === 1 ? 'rgba(0, 0, 0, 0.14)' : 'var(--bg-surface)',
-                color: selectedSemester === 1 ? 'var(--accent-fg)' : 'var(--text-muted)',
-              }}
-            >
+            <span className="text-[11px] opacity-70 tabular-nums">
               {subjects.filter((s) => (s.semester ?? 1) === 1).length}
             </span>
           </button>
@@ -92,19 +79,14 @@ export default function SubjectsCatalogSection({
             type="button"
             onClick={() => onSemesterChange(2)}
             style={{
-              backgroundColor: selectedSemester === 2 ? 'var(--accent)' : 'transparent',
-              color: selectedSemester === 2 ? 'var(--accent-fg)' : 'var(--text-secondary)',
+              backgroundColor: selectedSemester === 2 ? 'var(--bg-surface)' : 'transparent',
+              color: selectedSemester === 2 ? 'var(--text-primary)' : 'var(--text-muted)',
+              boxShadow: selectedSemester === 2 ? 'var(--card-shadow)' : 'none',
             }}
-            className="shrink-0 whitespace-nowrap px-3 min-h-[34px] rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="shrink-0 whitespace-nowrap px-3.5 min-h-[34px] rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <span className="shrink-0">الترم الثاني</span>
-            <span
-              className="shrink-0 inline-flex items-center justify-center text-[11px] px-1.5 py-0.5 rounded-md font-extrabold tabular-nums"
-              style={{
-                backgroundColor: selectedSemester === 2 ? 'rgba(0, 0, 0, 0.14)' : 'var(--bg-surface)',
-                color: selectedSemester === 2 ? 'var(--accent-fg)' : 'var(--text-muted)',
-              }}
-            >
+            <span className="text-[11px] opacity-70 tabular-nums">
               {subjects.filter((s) => (s.semester ?? 1) === 2).length}
             </span>
           </button>
@@ -155,20 +137,19 @@ export default function SubjectsCatalogSection({
         </div>
       ) : (
         <div>
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-3.5 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-3 pt-1">
             {filteredSubjects.map((sub) => {
-              const isActive = sub.id === activeSubjectId;
               const baseStyleConfig = SUBJECT_THEME_STYLES[sub.name] || {
-                charm: '🌸',
-                badgeTag: 'مقرر دراسي 🌸',
-                darkBadge: 'bg-rose-500/20 text-rose-300 border-rose-500/40 shadow-sm shadow-rose-950/60',
-                lightBadge: 'bg-rose-100 text-rose-700 border-rose-200',
-                glowColor: '#FB7185',
+                charm: '',
+                badgeTag: 'مقرر دراسي',
+                darkBadge: '',
+                lightBadge: '',
+                glowColor: '',
                 boysCharm: '',
                 boysBadgeTag: 'مقرر دراسي',
-                boysDarkBadge: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40 shadow-sm shadow-cyan-950/60',
-                boysLightBadge: 'bg-cyan-100 text-cyan-800 border-cyan-200',
-                boysGlowColor: '#06B6D4',
+                boysDarkBadge: '',
+                boysLightBadge: '',
+                boysGlowColor: '',
               };
               const styleConfig =
                 sub.theme_config && typeof sub.theme_config === 'object'
@@ -176,9 +157,9 @@ export default function SubjectsCatalogSection({
                   : baseStyleConfig;
 
               const activeBadgeTag = isGirls ? styleConfig.badgeTag : styleConfig.boysBadgeTag;
-              const activeDarkBadge = isGirls ? styleConfig.darkBadge : styleConfig.boysDarkBadge;
-              const activeLightBadge = isGirls ? styleConfig.lightBadge : styleConfig.boysLightBadge;
-              const activeGlowColor = isGirls ? styleConfig.glowColor : styleConfig.boysGlowColor;
+              // Keep vars referenced quietly without lint complaints
+              void activeSubjectId;
+              void isDark;
 
               return (
                 <Link
@@ -186,36 +167,31 @@ export default function SubjectsCatalogSection({
                   href={`/subject?id=${sub.id}`}
                   onClick={() => onSelectSubject(sub.id)}
                   style={{
-                    backgroundColor: isActive ? 'var(--bg-inset)' : 'var(--bg-surface)',
-                    borderColor: isActive ? 'var(--accent)' : 'var(--border-subtle)',
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-subtle)',
                   }}
-                  className="relative p-3 md:p-4 rounded-2xl border text-right transition-colors flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3 cursor-pointer group min-w-0 hover:border-[var(--border-strong)]"
+                  className="p-3.5 sm:p-4 rounded-xl border text-right transition-colors flex items-center justify-between gap-3 cursor-pointer group min-w-0 min-h-[68px] hover:border-[var(--border-strong)] hover:bg-[var(--bg-inset)]/60"
                 >
-                  <div className="flex flex-row md:flex-col items-center md:items-start gap-3 md:gap-2 min-w-0 flex-1">
-                    <div
-                      className={`w-10 h-10 md:w-11 md:h-11 rounded-xl border flex items-center justify-center font-bold text-lg shrink-0 select-none leading-none ${
-                        isDark ? activeDarkBadge : activeLightBadge
-                      }`}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <h4
+                      className="font-bold text-sm sm:text-[15px] line-clamp-1 leading-snug"
+                      style={{ color: 'var(--text-primary)' }}
                     >
-                      <span className="flex items-center justify-center">{sub.icon || sub.name.slice(0, 2)}</span>
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <h4 className="font-bold text-sm line-clamp-2 md:line-clamp-2 leading-snug" style={{ color: 'var(--text-primary)' }}>
-                        {sub.name}
-                      </h4>
-                      {sub.canonicalDoctor && (
-                        <p className="text-[11px] sm:text-xs font-medium truncate" style={{ color: 'var(--text-muted)' }}>
-                          {sub.canonicalDoctor}
-                        </p>
-                      )}
+                      {sub.name}
+                    </h4>
+                    <div
+                      className="flex items-center gap-1.5 text-xs font-medium truncate"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {sub.canonicalDoctor && <span className="truncate">{sub.canonicalDoctor}</span>}
+                      {sub.canonicalDoctor && activeBadgeTag && <span className="opacity-45">·</span>}
+                      {activeBadgeTag && <span className="shrink-0 opacity-85">{activeBadgeTag}</span>}
                     </div>
                   </div>
-                  <div className="flex items-center justify-between md:mt-2 text-xs shrink-0 md:shrink" style={{ color: 'var(--text-muted)' }}>
-                    <span className="hidden md:inline font-semibold text-xs whitespace-nowrap" style={{ color: activeGlowColor }}>
-                      {activeBadgeTag}
-                    </span>
-                    <ChevronLeft className="w-4 h-4 opacity-60 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0" />
-                  </div>
+                  <ChevronLeft
+                    className="w-4 h-4 opacity-45 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0"
+                    style={{ color: 'var(--text-muted)' }}
+                  />
                 </Link>
               );
             })}

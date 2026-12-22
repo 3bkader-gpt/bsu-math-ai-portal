@@ -18,6 +18,8 @@ export interface ResumeState {
   audioSec?: number;
   videoSec?: number;
   cardIndex?: number;
+  quizQuestionIndex?: number;
+  quizTotal?: number;
   updatedAt: number; // Unix timestamp in ms
 }
 

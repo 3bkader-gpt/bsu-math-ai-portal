@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Sparkles, User, GraduationCap, CheckCircle2, ArrowRight, Bot } from 'lucide-react';
+import { X, User, GraduationCap, ArrowRight } from 'lucide-react';
 import { getStudentProfileLocal, saveStudentProfileLocal, StudentProfile } from '@/lib/studentProfile';
 import { triggerConfetti } from '@/lib/effects/confetti';
 import { playSound } from '@/lib/audio/soundEngine';
@@ -122,33 +122,19 @@ export function WelcomeStudentModal({
       }}
     >
       <div
-        className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain rounded-3xl border shadow-2xl transition-all duration-300 scale-100"
+        className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain rounded-2xl border shadow-2xl transition-all duration-200"
         style={{
           backgroundColor: 'var(--bg-surface)',
-          borderColor: isGirls ? 'rgba(244, 63, 94, 0.4)' : 'var(--border-interactive)',
-          boxShadow: isGirls 
-            ? '0 24px 60px -12px rgba(244, 63, 94, 0.3), 0 0 1px 1px rgba(244, 63, 94, 0.2)' 
-            : '0 24px 60px -12px rgba(45, 212, 191, 0.3), 0 0 1px 1px rgba(45, 212, 191, 0.2)',
+          borderColor: 'var(--border-subtle)',
         }}
       >
-        {/* Decorative Top Accent Bar */}
-        <div
-          className="h-2 w-full"
-          style={{
-            background: isGirls
-              ? 'linear-gradient(90deg, #F43F5E, #FB7185, #FDA4AF)'
-              : 'linear-gradient(90deg, #0D9488, #2DD4BF, #38BDF8)',
-          }}
-        />
-
         {/* Always allow dismissing cleanly (saves guest profile on initial onboarding) */}
         <button
           type="button"
           onClick={handleDismiss}
-          className="absolute top-4 left-4 p-2 rounded-full border transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer z-10"
+          className="absolute top-4 left-4 w-9 h-9 rounded-lg flex items-center justify-center transition-colors hover:opacity-80 cursor-pointer z-10"
           style={{
-            backgroundColor: 'var(--bg-surface-elevated)',
-            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-inset)',
             color: 'var(--text-muted)',
           }}
           title={isInitialOnboarding ? 'الدخول كزائر' : 'إغلاق'}
@@ -158,54 +144,44 @@ export function WelcomeStudentModal({
         </button>
 
         {/* Modal Content */}
-        <div className="p-6 text-center space-y-4">
-          
-          {/* Header Icon */}
-          <div className="relative inline-block mx-auto mt-1">
-            <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-lg border-2 select-none transition-transform hover:scale-105"
-              style={{
-                backgroundColor: isGirls ? 'rgba(255, 101, 132, 0.15)' : 'rgba(45, 212, 191, 0.15)',
-                borderColor: isGirls ? '#F43F5E' : 'var(--accent-primary)',
-              }}
-            >
-              <span>{isGirls ? '👩‍🎓' : '👨‍🎓'}</span>
-            </div>
-            <span
-              className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 bg-emerald-500 shadow-xs flex items-center justify-center"
-              style={{ borderColor: 'var(--bg-surface)' }}
-            >
-              <Sparkles className="w-3 h-3 text-white" />
-            </span>
+        <div className="p-6 text-center space-y-5">
+          {/* Calm Academic Header Icon */}
+          <div
+            className="w-12 h-12 rounded-xl mx-auto flex items-center justify-center"
+            style={{
+              backgroundColor: 'var(--bg-inset)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <GraduationCap className="w-6 h-6" />
           </div>
 
           {/* Title & Subtitle */}
-          <div>
+          <div className="space-y-1.5">
             <h2
               id="welcome-student-title"
-              className="text-xl sm:text-2xl font-black tracking-tight"
+              className="text-lg sm:text-xl font-extrabold tracking-tight"
               style={{ color: 'var(--text-primary)' }}
             >
-              {isInitialOnboarding ? 'منور في منصة تانية رياضيات! 📐✨' : 'تعديل اسمك وهويتك ✏️'}
+              {isInitialOnboarding ? 'أهلاً بك في منصة المنهج' : 'تعديل الملف الشخصي'}
             </h2>
             <label
               htmlFor="student-name-input"
-              className="block text-xs sm:text-sm font-medium mt-1 leading-relaxed cursor-text"
-              style={{ color: 'var(--text-muted)' }}
+              className="block text-xs sm:text-sm font-normal leading-relaxed cursor-text"
+              style={{ color: 'var(--text-secondary)' }}
             >
               {isInitialOnboarding
-                ? 'اكتب اسمك عشان نخصص تجربتك ونسجل مستواك وإنجازاتك باسمك في الدفعة.'
-                : 'حدث اسمك وهوية دراستك في أي وقت لتحديث مكانتك في الليدربورد.'}
+                ? 'اكتب اسمك عشان نحفظ تقدمك ومراجعاتك على جهازك.'
+                : 'حدّث اسمك والثيم المناسب ليك في أي وقت.'}
             </label>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-3.5 text-right pt-1">
-            
+          <form onSubmit={handleSubmit} className="space-y-4 text-right">
             {/* Name Input Field */}
             <div>
               <label htmlFor="student-name-input" className="block text-xs font-bold mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-                اسمك بالكامل أو اسم الشهرة:
+                الاسم
               </label>
               <div className="relative">
                 <input
@@ -217,20 +193,20 @@ export function WelcomeStudentModal({
                     setName(e.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="مثلاً: أحمد محمود أو مريم..."
+                  placeholder="مثلاً: أحمد محمود أو مريم"
                   maxLength={40}
-                  className="w-full px-4 py-3 rounded-2xl border text-sm font-bold transition-all outline-hidden shadow-xs focus:ring-2"
+                  className="w-full px-4 min-h-[44px] rounded-xl border text-sm font-medium transition-colors outline-none focus:border-[var(--accent)]"
                   style={{
-                    backgroundColor: 'var(--bg-surface-elevated)',
-                    borderColor: error ? '#EF4444' : 'var(--border-interactive)',
+                    backgroundColor: 'var(--bg-inset)',
+                    borderColor: error ? 'var(--status-urgent)' : 'var(--border-subtle)',
                     color: 'var(--text-primary)',
                   }}
                 />
-                <User className="absolute left-3.5 top-3.5 w-4 h-4 opacity-40 pointer-events-none" />
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 opacity-40 pointer-events-none" />
               </div>
               {error && (
-                <p className="text-xs text-rose-500 font-bold mt-1 pr-1">
-                  ⚠️ {error}
+                <p className="text-xs font-semibold mt-1.5" style={{ color: 'var(--status-urgent)' }}>
+                  {error}
                 </p>
               )}
             </div>
@@ -238,105 +214,67 @@ export function WelcomeStudentModal({
             {/* Persona Selector (طالب / طالبة) */}
             <div>
               <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-                تخصيص أسلوب الخطاب والثيم:
+                أسلوب المنصة والثيم
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   aria-pressed={persona === 'boys'}
                   onClick={() => setPersona('boys')}
-                  className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs ${
-                    persona === 'boys'
-                      ? 'border-teal-500 bg-teal-500/15 text-teal-400 font-extrabold shadow-sm'
-                      : 'opacity-70 hover:opacity-100'
-                  }`}
+                  className="min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-colors flex items-center justify-center cursor-pointer"
                   style={{
-                    backgroundColor: persona === 'boys' ? undefined : 'var(--bg-surface-elevated)',
-                    borderColor: persona === 'boys' ? undefined : 'var(--border-subtle)',
-                    color: persona === 'boys' ? undefined : 'var(--text-muted)',
+                    backgroundColor: persona === 'boys' ? 'var(--accent-soft)' : 'var(--bg-inset)',
+                    borderColor: persona === 'boys' ? 'var(--accent)' : 'var(--border-subtle)',
+                    color: persona === 'boys' ? 'var(--accent)' : 'var(--text-secondary)',
                   }}
                 >
-                  <span>👨‍🎓 طالب (شباب)</span>
+                  <span>طالب (شباب)</span>
                 </button>
 
                 <button
                   type="button"
                   aria-pressed={persona === 'girls'}
                   onClick={() => setPersona('girls')}
-                  className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs ${
-                    persona === 'girls'
-                      ? 'border-rose-500 bg-rose-500/15 text-rose-400 font-extrabold shadow-sm'
-                      : 'opacity-70 hover:opacity-100'
-                  }`}
+                  className="min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-colors flex items-center justify-center cursor-pointer"
                   style={{
-                    backgroundColor: persona === 'girls' ? undefined : 'var(--bg-surface-elevated)',
-                    borderColor: persona === 'girls' ? undefined : 'var(--border-subtle)',
-                    color: persona === 'girls' ? undefined : 'var(--text-muted)',
+                    backgroundColor: persona === 'girls' ? 'var(--accent-soft)' : 'var(--bg-inset)',
+                    borderColor: persona === 'girls' ? 'var(--accent)' : 'var(--border-subtle)',
+                    color: persona === 'girls' ? 'var(--accent)' : 'var(--text-secondary)',
                   }}
                 >
-                  <span>👩‍🎓 طالبة (بنات)</span>
+                  <span>طالبة (بنات)</span>
                 </button>
               </div>
-            </div>
-
-            {/* AI Private Tutor Teaser (non-interactive note, styled neutrally so it doesn't invite taps) */}
-            <div
-              className="px-3 py-2.5 rounded-xl text-right space-y-1 pointer-events-none select-none"
-              style={{
-                backgroundColor: 'var(--bg-inset)',
-              }}
-            >
-              <div className="flex items-center justify-between gap-2 text-xs font-bold" style={{ color: 'var(--text-secondary)' }}>
-                <span className="inline-flex items-center gap-1.5">
-                  <Bot className="w-3.5 h-3.5" style={{ color: isGirls ? '#F43F5E' : 'var(--accent-primary)' }} />
-                  <span>تمهيد لمدرس الذكاء الاصطناعي الخصوصي ⚡</span>
-                </span>
-                <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    color: 'var(--text-muted)',
-                  }}
-                >
-                  قريبًا
-                </span>
-              </div>
-              <p className="text-[11px] leading-relaxed font-medium" style={{ color: 'var(--text-muted)' }}>
-                بياناتك وكويزاتك هتتحفظ باسمك على جهازك، وقريبًا المدرس الذكي هيتابع نقاط ضعفك ويشرحهالك خطوة بخطوة.
-              </p>
             </div>
 
             {/* Primary Submit Button */}
             <button
               type="submit"
-              className="w-full py-3 px-4 rounded-2xl font-extrabold text-sm transition-all duration-200 flex items-center justify-center gap-2 group cursor-pointer shadow-md text-white hover:scale-[1.01] active:scale-[0.99] mt-2"
+              className="w-full min-h-[46px] px-4 rounded-xl font-extrabold text-sm transition-opacity hover:opacity-90 flex items-center justify-center gap-2 cursor-pointer"
               style={{
-                background: isGirls
-                  ? 'linear-gradient(135deg, #F43F5E, #E11D48)'
-                  : 'linear-gradient(135deg, #0D9488, #0F766E)',
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-fg)',
               }}
             >
-              <span>{isInitialOnboarding ? 'يلا بينا نبدأ المذاكرة 🚀' : 'حفظ التعديلات ✨'}</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:-translate-x-1 rotate-180" />
+              <span>{isInitialOnboarding ? 'ابدأ المذاكرة' : 'حفظ التعديلات'}</span>
+              <ArrowRight className="w-4 h-4 rotate-180" />
             </button>
 
             {/* Skip Option for Initial Onboarding */}
             {isInitialOnboarding && (
-              <div className="text-center pt-1">
+              <div className="text-center pt-0.5">
                 <button
                   type="button"
                   onClick={handleSkip}
-                  className="text-xs font-semibold hover:underline cursor-pointer opacity-70 hover:opacity-100 transition-opacity"
+                  className="text-xs font-semibold hover:underline cursor-pointer"
                   style={{ color: 'var(--text-muted)' }}
                 >
-                  الدخول كزائر مؤقتاً
+                  الدخول كزائر
                 </button>
               </div>
             )}
           </form>
-
         </div>
-
       </div>
     </div>
   );

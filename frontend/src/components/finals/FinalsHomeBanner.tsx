@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
-import { Calendar, ArrowLeft, Sparkles } from 'lucide-react';
+import { Calendar, ArrowLeft } from 'lucide-react';
 import {
   EXAM_SCHEDULE_PDF_URL,
   daysUntil,
@@ -30,20 +30,14 @@ export default function FinalsHomeBanner() {
       className="relative overflow-hidden rounded-2xl border p-4 sm:p-6 transition-colors"
       style={{
         backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-strong)',
+        borderColor: 'var(--border-subtle)',
         boxShadow: 'var(--card-shadow)',
       }}
     >
-      {/* 3px Solid Top Accent Bar */}
+      {/* Thin Right Accent Rule */}
       <div
-        className="home-mission-stripe absolute top-0 inset-x-0 h-[2px]"
+        className="absolute top-0 bottom-0 right-0 w-[3px]"
         style={{ backgroundColor: 'var(--accent)' }}
-      />
-      {/* Subtle Corner Ambient Glow (calmed in dark mode) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-12 -left-12 w-44 h-44 rounded-full blur-2xl opacity-75 dark:opacity-30"
-        style={{ backgroundColor: 'var(--accent-soft)' }}
       />
 
       <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -52,17 +46,11 @@ export default function FinalsHomeBanner() {
           className="group block space-y-2 min-w-0 flex-1"
         >
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                color: 'var(--accent)',
-              }}
-            >
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span className="font-bold" style={{ color: 'var(--accent)' }}>
               وضع الفاينال · {todayBlock.phaseLabel.replace(' — ', ' · ')}
             </span>
-            <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>
+            <span className="opacity-40">·</span>
+            <span className="font-medium" style={{ color: 'var(--text-muted)' }}>
               {formatArabicDateFull(todayISO)}
             </span>
           </div>
@@ -84,23 +72,21 @@ export default function FinalsHomeBanner() {
 
           {todaySubject && (
             <div
-              className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 rounded-xl border text-xs"
-              style={{
-                backgroundColor: 'var(--bg-inset)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-secondary)',
-              }}
+              className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs pt-0.5"
+              style={{ color: 'var(--text-muted)' }}
             >
-              <span className="font-bold">{todaySubject.doctor}</span>
-              <span className="opacity-50">·</span>
+              <span className="font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                {todaySubject.doctor}
+              </span>
+              <span className="opacity-45">·</span>
               <span>الامتحان {formatArabicDateFull(todaySubject.examDate)}</span>
               {daysLeft !== null && (
                 <>
-                  <span className="opacity-50">·</span>
+                  <span className="opacity-45">·</span>
                   <span
-                    className="font-extrabold tabular-nums"
+                    className="font-bold tabular-nums"
                     style={{
-                      color: daysLeft <= 3 ? 'var(--status-urgent)' : 'var(--accent)',
+                      color: daysLeft <= 3 ? 'var(--status-urgent)' : 'var(--text-secondary)',
                     }}
                   >
                     {daysLeft === 0 ? 'اليوم' : `باقي ${daysLeft} يوم`}

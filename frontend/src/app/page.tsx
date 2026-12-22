@@ -4,10 +4,9 @@ import { useState, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import ThemeToggle from '@/components/ThemeToggle';
-import { StudentGamificationPill } from '@/components/gamification/StudentGamificationPill';
 import NotificationBell from '@/components/NotificationBell';
 import content from '@/data/content.json';
-import { Search, GraduationCap, Lock, Menu } from 'lucide-react';
+import { Search, GraduationCap, Lock, Menu, BookOpen } from 'lucide-react';
 import DeveloperCreditsPill from '@/components/DeveloperCreditsPill';
 import {
   getStudentProfileLocal,
@@ -15,6 +14,7 @@ import {
   PROFILE_UPDATED_EVENT,
 } from '@/lib/studentProfile';
 import FinalsHomeBanner from '@/components/finals/FinalsHomeBanner';
+import { SmartResumeCard } from '@/modules/gamification/ui/SmartResumeCard';
 import { useSmartHeaderVisibility } from '@/lib/useSmartHeaderVisibility';
 import {
   CANONICAL_COURSES,
@@ -161,7 +161,7 @@ export default function Home() {
       }}
       className="min-h-screen flex flex-col transition-colors duration-200"
     >
-      {/* Top Academic Header (Auto-hides on scroll-down, reveals on scroll-up) */}
+      {/* Top Academic Header — Clean & Uncluttered (max 3 action items; secondary tools live in ☰) */}
       <header
         style={{
           backgroundColor: 'var(--bg-surface-translucent)',
@@ -174,28 +174,21 @@ export default function Home() {
         }`}
       >
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <div
               style={{
-                backgroundColor: 'var(--accent-soft)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--accent)',
+                backgroundColor: 'var(--bg-inset)',
+                color: 'var(--text-primary)',
               }}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0"
+              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
             >
-              {isGirls ? (
-                <span className="text-lg sm:text-xl">🎀</span>
-              ) : (
-                <GraduationCap className="w-5 h-5" />
-              )}
+              <GraduationCap className="w-5 h-5" />
             </div>
             <div className="shrink-0">
-              <div className="flex items-center gap-2">
-                <h1 className="font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
-                  {isGirls ? 'منصة المنهج 🎀' : 'منصة المنهج'}
-                </h1>
-              </div>
-              <p className="text-xs font-medium leading-snug whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
+              <h1 className="font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
+                منصة المنهج
+              </h1>
+              <p className="text-[11px] sm:text-xs font-medium leading-snug whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
                 <span className="sm:hidden">تربية بني سويف · رياضيات</span>
                 <span className="hidden sm:inline">
                   كلية التربية · الفرقة الثانية · رياضيات
@@ -205,98 +198,42 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              onClick={() => setIsMistakeNotebookOpen(true)}
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer whitespace-nowrap shrink-0"
-              title="كراسة الأخطاء الذكية وتكرار لايتنر"
-            >
-              <span>🧠</span>
-              <span className="hidden xl:inline">كراسة الأخطاء</span>
-            </button>
-            <button
-              onClick={() => setIsMicroSessionOpen(true)}
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
-              className="hidden xl:inline-flex items-center gap-1 px-2.5 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer whitespace-nowrap shrink-0"
-              title="جلسة الـ 5 دقائق السريعة"
-            >
-              <span>⏱️ 5 دقائق</span>
-            </button>
-            <button
-              onClick={() => setIsWrapUpOpen(true)}
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
-              className="hidden xl:inline-flex items-center gap-1 px-2.5 min-h-[36px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer whitespace-nowrap shrink-0"
-              title="أنهيت مذاكرتي لليوم"
-            >
-              <span>☕ استريح</span>
-            </button>
-            <div className="hidden md:inline-flex">
-              <StudentGamificationPill isGirls={isGirls} isDark={isDark} />
-            </div>
             <NotificationBell isGirls={isGirls} isDark={isDark} />
-            {studentName && (
-              <button
-                type="button"
-                onClick={() => setIsWelcomeModalOpen(true)}
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-xl border text-xs font-extrabold transition-colors hover:border-[var(--border-strong)] cursor-pointer select-none"
-                style={{
-                  backgroundColor: 'var(--bg-inset)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--accent)',
-                }}
-                title="تعديل اسمك وهويتك في المنصة"
-              >
-                <span>{isGirls ? '👩‍🎓' : '👨‍🎓'}</span>
-                <span className="truncate max-w-[100px]">{studentName}</span>
-              </button>
-            )}
-            <div className="hidden md:inline-flex">
+            <div className="hidden sm:inline-flex">
               <ThemeToggle />
             </div>
             <button
+              type="button"
               onClick={() => setIsMobileNavOpen(true)}
               style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--accent)',
+                backgroundColor: 'var(--bg-inset)',
+                color: 'var(--text-primary)',
               }}
-              className="xl:hidden w-9 h-9 rounded-xl border flex items-center justify-center transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
+              className="w-10 h-10 rounded-xl flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
               title="القائمة وأدوات المذاكرة"
               aria-label="القائمة وأدوات المذاكرة"
             >
-              <Menu className="w-4.5 h-4.5" />
+              <Menu className="w-5 h-5" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Hero Showcase Section */}
+      {/* Calm Academic Hero Section */}
       <section
         style={{ borderColor: 'var(--border-subtle)' }}
-        className="relative overflow-hidden pt-5 pb-6 sm:pt-8 sm:pb-9 px-3.5 sm:px-6 border-b"
+        className="relative pt-6 pb-6 sm:pt-9 sm:pb-8 px-3.5 sm:px-6 border-b"
       >
-        <div className="max-w-3xl mx-auto text-center relative z-10 space-y-3">
+        <div className="max-w-2xl mx-auto text-center space-y-3">
           <h2
-            className="fluid-h1 font-extrabold tracking-tight leading-snug"
+            className="text-xl sm:text-3xl font-extrabold tracking-tight leading-snug"
             style={{ color: 'var(--text-primary)' }}
           >
             {isGirls ? content.personas.girls.heroTitle : content.personas.boys.heroTitle}
           </h2>
 
           <p
-            className="fluid-body max-w-2xl mx-auto leading-relaxed text-xs sm:text-sm font-medium"
+            className="max-w-xl mx-auto leading-relaxed text-[13px] sm:text-sm font-medium"
             style={{ color: 'var(--text-secondary)' }}
           >
             {isGirls ? content.personas.girls.heroSubtitle : content.personas.boys.heroSubtitle}
@@ -310,33 +247,32 @@ export default function Home() {
               placeholder={isGirls ? content.personas.girls.searchPlaceholder : content.personas.boys.searchPlaceholder}
               style={{
                 backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-strong)',
+                borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
-              className="w-full pr-10 pl-4 min-h-[44px] rounded-xl border text-xs sm:text-sm focus:outline-none transition-colors"
+              className="w-full pr-10 pl-4 min-h-[44px] rounded-xl border text-sm focus:outline-none focus:border-[var(--border-strong)] transition-colors"
             />
             <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 mt-0.5 pointer-events-none" style={{ color: 'var(--text-muted)' }} />
           </div>
 
-          <div className="flex items-center justify-center pt-1">
+          <div className="flex items-center justify-center pt-0.5">
             <Link
               href="/books"
-              className="inline-flex items-center gap-2 px-4 min-h-[38px] rounded-xl border text-xs sm:text-sm font-extrabold transition-colors hover:border-[var(--border-strong)]"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                borderColor: 'var(--accent)',
-                color: 'var(--accent)',
-              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-[13px] font-semibold transition-opacity hover:opacity-100 opacity-80"
+              style={{ color: 'var(--text-secondary)' }}
             >
-              <span>📚</span>
-              <span>كتب الدكاترة (١١ مادة PDF)</span>
+              <BookOpen className="w-3.5 h-3.5" style={{ color: 'var(--text-muted)' }} />
+              <span className="underline underline-offset-4 decoration-[var(--border-strong)]">
+                كتب الدكاترة (١١ مادة PDF)
+              </span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Main Content Layout — Calm, uncluttered: Finals CTA + Standalone Subject Pages Grid */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6" suppressHydrationWarning>
+      {/* Main Content Layout — Calm 60-30-10: Slim Resume Bar + Finals CTA + Neutral Subjects Grid */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-6" suppressHydrationWarning>
+        <SmartResumeCard />
         <FinalsHomeBanner />
 
         <SubjectsCatalogSection

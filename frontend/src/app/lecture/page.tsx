@@ -1801,22 +1801,22 @@ function LectureContent() {
         </div>
       </footer>
 
-      {/* Floating Quick Scratchpad FAB (hidden on mobile quiz view so it never overlaps question cards; still in mobile drawer) */}
+      {/* Floating Quick Scratchpad FAB (hidden on quiz view so it never overlaps question cards; still in drawer) */}
       <button
         type="button"
         onClick={() => setIsScratchpadOpen(true)}
-        className={`fixed bottom-6 left-6 z-40 items-center gap-2 px-3.5 py-2.5 rounded-full shadow-xl border font-bold text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 cursor-pointer md:backdrop-blur-md ${activeTab === 'quiz' ? 'hidden sm:flex' : 'flex'}`}
+        className={`fixed bottom-5 left-5 z-40 items-center gap-2 px-3.5 min-h-[42px] rounded-xl border font-bold text-xs transition-colors hover:border-[var(--border-strong)] cursor-pointer ${activeTab === 'quiz' ? 'hidden' : 'flex'}`}
         style={{
-          backgroundColor: isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.9)',
-          borderColor: isDark ? 'rgba(6, 182, 212, 0.4)' : 'rgba(6, 182, 212, 0.3)',
-          color: isDark ? '#67E8F9' : '#0891B2',
-          boxShadow: '0 10px 25px -5px rgba(6, 182, 212, 0.3)',
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-subtle)',
+          color: 'var(--text-secondary)',
+          boxShadow: 'var(--card-shadow)',
         }}
         title="فتح مسودة الرياضيات التفاعلية والحاسبة العلمية للمسائل"
         aria-label="مسودة الحل والحاسبة"
       >
-        <span className="text-base">✏️</span>
         <span className="hidden sm:inline">مسودة الحل والحاسبة</span>
+        <span className="sm:hidden">مسودة</span>
       </button>
 
       {/* Mobile Drawer Navigation with Background Scroll Lock */}

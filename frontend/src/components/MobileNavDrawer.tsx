@@ -11,14 +11,22 @@ import {
   Coffee, 
   Volume2, 
   VolumeX, 
-  Sparkles, 
   GraduationCap,
-  ChevronLeft
+  ChevronLeft,
+  BookOpen,
+  Crosshair,
+  Zap,
+  Ruler,
+  Calendar,
+  Timer,
+  PencilLine,
+  Bookmark,
 } from 'lucide-react';
 import { isAudioMuted, setAudioMuted, playSound } from '@/lib/audio/soundEngine';
-import { THEME_PALETTES, PersonaType, ModeType } from './ThemeToggle';
+import { PersonaType, ModeType } from './ThemeToggle';
 import DeveloperCreditsPill from './DeveloperCreditsPill';
 import { getStudentProfileLocal, PROFILE_UPDATED_EVENT } from '@/lib/studentProfile';
+import { StudentGamificationPill } from '@/components/gamification/StudentGamificationPill';
 
 interface MobileNavDrawerProps {
   isOpen: boolean;
@@ -233,75 +241,79 @@ export function MobileNavDrawer({
         {/* Drawer Body (Scrollable inside drawer without affecting background) */}
         <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-4">
           
-          {/* Student Profile Card */}
+          {/* Student Profile Card + XP/Streak (moved out of header navbar) */}
           <div
-            className="p-3 rounded-2xl border flex items-center justify-between gap-3 shadow-xs"
+            className="p-3 rounded-xl border space-y-2.5"
             style={{
-              backgroundColor: 'var(--bg-surface-elevated)',
-              borderColor: isGirls ? 'rgba(244, 63, 94, 0.25)' : 'var(--border-interactive)',
+              backgroundColor: 'var(--bg-inset)',
+              borderColor: 'var(--border-subtle)',
             }}
           >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shadow-2xs shrink-0 select-none"
-                style={{
-                  backgroundColor: isGirls ? 'rgba(255, 101, 132, 0.2)' : 'rgba(45, 212, 191, 0.2)',
-                  color: isGirls ? '#F43F5E' : 'var(--accent-primary)',
-                }}
-              >
-                {studentName ? studentName.charAt(0) : (isGirls ? '👩‍🎓' : '👨‍🎓')}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  className="w-9 h-9 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 select-none"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--accent)',
+                  }}
+                >
+                  {studentName ? studentName.charAt(0) : <GraduationCap className="w-4 h-4" />}
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>
+                    {studentName ? studentName : 'طالب تانية رياضيات'}
+                  </span>
+                  <span className="block text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                    كلية التربية · دفعة 2026
+                  </span>
+                </div>
               </div>
-              <div className="min-w-0">
-                <span className="block text-xs font-black truncate" style={{ color: 'var(--text-primary)' }}>
-                  {studentName ? `أهلاً، ${studentName}` : 'طالب تانية رياضيات'}
-                </span>
-                <span className="block text-[10px] font-medium opacity-75" style={{ color: 'var(--text-muted)' }}>
-                  كلية التربية • دفعة 2026 📐
-                </span>
-              </div>
-            </div>
 
-            {onOpenEditProfile && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  setTimeout(onOpenEditProfile, 150);
-                }}
-                className="text-[11px] font-bold px-2.5 py-1 rounded-xl border transition-all hover:scale-105 active:scale-95 cursor-pointer shrink-0 shadow-2xs"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                  color: isGirls ? '#F43F5E' : 'var(--accent-primary)',
-                }}
-              >
-                تعديل ✏️
-              </button>
-            )}
+              {onOpenEditProfile && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    setTimeout(onOpenEditProfile, 150);
+                  }}
+                  className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg border transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  تعديل
+                </button>
+              )}
+            </div>
+            <div className="pt-1 border-t flex items-center justify-between" style={{ borderColor: 'var(--border-subtle)' }}>
+              <span className="text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                تقدمك ونقاطك
+              </span>
+              <StudentGamificationPill isGirls={isGirls} isDark={isDark} />
+            </div>
           </div>
 
-          {/* Quick Study Tools */}
+          {/* Quick Study Tools — calm uniform list (no rainbow borders) */}
           <div className="space-y-1.5">
-            <h3 className="text-xs font-bold uppercase tracking-wider px-1" style={{ color: 'var(--text-muted)' }}>
-              أدوات المذاكرة السريعة
+            <h3 className="text-xs font-bold px-1" style={{ color: 'var(--text-muted)' }}>
+              أدوات المذاكرة
             </h3>
             
             <div className="space-y-1">
               <Link
                 href="/books"
                 onClick={onClose}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-extrabold transition-all hover:scale-[1.01] active:scale-[0.99]"
-                style={{
-                  backgroundColor: 'var(--accent-soft)',
-                  borderColor: 'var(--accent)',
-                  color: 'var(--accent)',
-                }}
+                className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-bold transition-colors hover:bg-[var(--bg-inset)]"
+                style={{ color: 'var(--text-primary)' }}
               >
-                <div className="flex items-center gap-2">
-                  <span className="text-base">📚</span>
+                <div className="flex items-center gap-2.5">
+                  <BookOpen className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
                   <span>كتب الدكاترة PDF (١١ مادة)</span>
                 </div>
-                <ChevronLeft className="w-4 h-4 opacity-70" />
+                <ChevronLeft className="w-4 h-4 opacity-45" />
               </Link>
 
               {onOpenMistakeNotebook && (
@@ -310,17 +322,14 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenMistakeNotebook, 150);
                   }}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-subtle)',
-                  }}
+                  className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-colors hover:bg-[var(--bg-inset)] cursor-pointer"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">🧠</span>
+                  <div className="flex items-center gap-2.5">
+                    <Brain className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
                     <span>كراسة الأخطاء الذكية</span>
                   </div>
-                  <ChevronLeft className="w-4 h-4 opacity-50" />
+                  <ChevronLeft className="w-4 h-4 opacity-40" />
                 </button>
               )}
 
@@ -330,17 +339,14 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenMicroSession, 150);
                   }}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-subtle)',
-                  }}
+                  className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-colors hover:bg-[var(--bg-inset)] cursor-pointer"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">⏱️</span>
+                  <div className="flex items-center gap-2.5">
+                    <Clock className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
                     <span>جلسة الـ 5 دقائق</span>
                   </div>
-                  <ChevronLeft className="w-4 h-4 opacity-50" />
+                  <ChevronLeft className="w-4 h-4 opacity-40" />
                 </button>
               )}
 
@@ -350,17 +356,14 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenWrapUp, 150);
                   }}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-subtle)',
-                  }}
+                  className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-colors hover:bg-[var(--bg-inset)] cursor-pointer"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">☕</span>
-                    <span>أنهيت مذاكرتي لليوم</span>
+                  <div className="flex items-center gap-2.5">
+                    <Coffee className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                    <span>استريح (ملخص اليوم)</span>
                   </div>
-                  <ChevronLeft className="w-4 h-4 opacity-50" />
+                  <ChevronLeft className="w-4 h-4 opacity-40" />
                 </button>
               )}
 
@@ -370,18 +373,14 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenHurdles, 150);
                   }}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-sm"
-                  style={{
-                    backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : 'rgba(254, 242, 242, 0.95)',
-                    borderColor: isDark ? 'rgba(239, 68, 68, 0.35)' : 'rgba(252, 165, 165, 0.8)',
-                    color: isDark ? '#FCA5A5' : '#B91C1C',
-                  }}
+                  className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-colors hover:bg-[var(--bg-inset)] cursor-pointer"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">🎯</span>
-                    <span>معركة أصعب الفخاخ (رادار الدفعة)</span>
+                  <div className="flex items-center gap-2.5">
+                    <Crosshair className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                    <span>أصعب الفخاخ (رادار الدفعة)</span>
                   </div>
-                  <ChevronLeft className="w-4 h-4 opacity-70" />
+                  <ChevronLeft className="w-4 h-4 opacity-40" />
                 </button>
               )}
 
@@ -391,18 +390,14 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenExamBuilder, 150);
                   }}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-sm"
-                  style={{
-                    backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : 'rgba(239, 246, 255, 0.95)',
-                    borderColor: isDark ? 'rgba(59, 130, 246, 0.35)' : 'rgba(191, 219, 254, 0.8)',
-                    color: isDark ? '#93C5FD' : '#1D4ED8',
-                  }}
+                  className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-colors hover:bg-[var(--bg-inset)] cursor-pointer"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">⚡</span>
-                    <span>محاكي الامتحانات (ميدترم مخصص)</span>
+                  <div className="flex items-center gap-2.5">
+                    <Zap className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                    <span>محاكي الامتحانات المخصص</span>
                   </div>
-                  <ChevronLeft className="w-4 h-4 opacity-70" />
+                  <ChevronLeft className="w-4 h-4 opacity-40" />
                 </button>
               )}
 
@@ -412,18 +407,14 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenFormulaSheet, 150);
                   }}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-sm"
-                  style={{
-                    backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : 'rgba(236, 253, 245, 0.95)',
-                    borderColor: isDark ? 'rgba(16, 185, 129, 0.35)' : 'rgba(167, 243, 208, 0.8)',
-                    color: isDark ? '#6EE7B7' : '#047857',
-                  }}
+                  className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-colors hover:bg-[var(--bg-inset)] cursor-pointer"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">📐</span>
-                    <span>كشكول القوانين (جاهز للطباعة)</span>
+                  <div className="flex items-center gap-2.5">
+                    <Ruler className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                    <span>كشكول القوانين للطباعة</span>
                   </div>
-                  <ChevronLeft className="w-4 h-4 opacity-70" />
+                  <ChevronLeft className="w-4 h-4 opacity-40" />
                 </button>
               )}
 
@@ -433,18 +424,14 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenRecoveryPlanner, 150);
                   }}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-sm"
-                  style={{
-                    backgroundColor: isDark ? 'rgba(168, 85, 247, 0.15)' : 'rgba(250, 245, 255, 0.95)',
-                    borderColor: isDark ? 'rgba(168, 85, 247, 0.35)' : 'rgba(233, 213, 255, 0.8)',
-                    color: isDark ? '#D8B4FE' : '#7E22CE',
-                  }}
+                  className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-colors hover:bg-[var(--bg-inset)] cursor-pointer"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">📅</span>
-                    <span>خطة الإنقاذ وسد التراكمات</span>
+                  <div className="flex items-center gap-2.5">
+                    <Calendar className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                    <span>خطة الإنقاذ والتراكمات</span>
                   </div>
-                  <ChevronLeft className="w-4 h-4 opacity-70" />
+                  <ChevronLeft className="w-4 h-4 opacity-40" />
                 </button>
               )}
 
@@ -454,18 +441,14 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenFocusAmbience, 150);
                   }}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-sm"
-                  style={{
-                    backgroundColor: isDark ? 'rgba(234, 179, 8, 0.15)' : 'rgba(254, 252, 232, 0.95)',
-                    borderColor: isDark ? 'rgba(234, 179, 8, 0.35)' : 'rgba(254, 240, 138, 0.8)',
-                    color: isDark ? '#FDE047' : '#A16207',
-                  }}
+                  className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-colors hover:bg-[var(--bg-inset)] cursor-pointer"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">🧘</span>
-                    <span>ركن التركيز ومؤقت بومودورو</span>
+                  <div className="flex items-center gap-2.5">
+                    <Timer className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                    <span>مؤقت بومودورو والتركيز</span>
                   </div>
-                  <ChevronLeft className="w-4 h-4 opacity-70" />
+                  <ChevronLeft className="w-4 h-4 opacity-40" />
                 </button>
               )}
 
@@ -475,18 +458,14 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenMathScratchpad, 150);
                   }}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-sm"
-                  style={{
-                    backgroundColor: isDark ? 'rgba(6, 182, 212, 0.15)' : 'rgba(236, 254, 255, 0.95)',
-                    borderColor: isDark ? 'rgba(6, 182, 212, 0.35)' : 'rgba(165, 243, 252, 0.8)',
-                    color: isDark ? '#67E8F9' : '#0E7490',
-                  }}
+                  className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-colors hover:bg-[var(--bg-inset)] cursor-pointer"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">✏️</span>
-                    <span>مسودة الرياضيات التفاعلية والحاسبة</span>
+                  <div className="flex items-center gap-2.5">
+                    <PencilLine className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                    <span>مسودة الرياضيات والحاسبة</span>
                   </div>
-                  <ChevronLeft className="w-4 h-4 opacity-70" />
+                  <ChevronLeft className="w-4 h-4 opacity-40" />
                 </button>
               )}
 
@@ -496,28 +475,23 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenStudentBinder, 150);
                   }}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs sm:text-sm font-black transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-sm"
-                  style={{
-                    backgroundColor: isDark ? 'rgba(249, 115, 22, 0.15)' : 'rgba(255, 247, 237, 0.95)',
-                    borderColor: isDark ? 'rgba(249, 115, 22, 0.35)' : 'rgba(254, 215, 170, 0.8)',
-                    color: isDark ? '#FDBA74' : '#C2410C',
-                  }}
+                  className="w-full flex items-center justify-between px-3 min-h-[42px] rounded-xl text-xs sm:text-[13px] font-semibold transition-colors hover:bg-[var(--bg-inset)] cursor-pointer"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">📌</span>
-                    <span>كشكول ملاحظاتي وقوانيني الشخصية</span>
+                  <div className="flex items-center gap-2.5">
+                    <Bookmark className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                    <span>كشكول ملاحظاتي</span>
                   </div>
-                  <ChevronLeft className="w-4 h-4 opacity-70" />
+                  <ChevronLeft className="w-4 h-4 opacity-40" />
                 </button>
               )}
             </div>
           </div>
 
           {/* Theme & Persona Customization */}
-          <div className="space-y-3.5">
-            <h3 className="text-xs font-bold uppercase tracking-wider px-1 flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>المظهر والتفضيلات</span>
+          <div className="space-y-3 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+            <h3 className="text-xs font-bold px-1" style={{ color: 'var(--text-muted)' }}>
+              المظهر والتفضيلات
             </h3>
 
             {/* 1. Persona Switcher (Boys vs Girls) */}

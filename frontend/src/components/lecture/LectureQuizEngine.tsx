@@ -17,8 +17,15 @@ import {
   Coffee,
   Swords,
   Flame,
-  Share2,
+  ChevronRight,
+  ChevronLeft,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
+import {
+  getLocalResumeState,
+  saveResumeState,
+} from '@/modules/gamification/resume';
 import {
   QuizQuestion,
   getQuizFeedback,
@@ -141,6 +148,59 @@ export default function LectureQuizEngine({
   const summaryCardRef = useRef<HTMLDivElement | null>(null);
   const hasSavedThisRunRef = useRef(false);
 
+  // Dual quiz modes: 'test' (1 question at a time + number strip) | 'review' (stacked list + reveal toggle + wrong filter)
+  const [quizMode, setQuizMode] = useState<'test' | 'review'>('test');
+  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
+  const [revealAllAnswers, setRevealAllAnswers] = useState(false);
+  const [wrongOnlyFilter, setWrongOnlyFilter] = useState(false);
+  const activeNumBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  // Jump to ?q=N on mount when resuming from Home SmartResumeBar
+  useEffect(() => {
+    if (typeof window === 'undefined' || quizQuestions.length === 0) return;
+    try {
+      const qParam = new URLSearchParams(window.location.search).get('q');
+      if (qParam) {
+        const parsed = parseInt(qParam, 10);
+        if (Number.isFinite(parsed) && parsed >= 1 && parsed <= quizQuestions.length) {
+          setCurrentQuestionIdx(parsed - 1);
+          setQuizMode('test');
+        }
+      }
+    } catch {}
+  }, [quizQuestions.length]);
+
+  // Persist current question position into localStorage smart resume state
+  useEffect(() => {
+    if (!lectureBundle?.id || quizQuestions.length === 0) return;
+    const prev = getLocalResumeState();
+    saveResumeState(
+      {
+        ...(prev || {}),
+        lectureId: lectureBundle.id,
+        lectureNum: lectureBundle.lecture_num,
+        subjectName: lectureBundle.subject_name,
+        lectureTitle: lectureBundle.title,
+        lastTab: 'quiz',
+        quizQuestionIndex: currentQuestionIdx,
+        quizTotal: quizQuestions.length,
+        updatedAt: Date.now(),
+      },
+      false
+    );
+  }, [currentQuestionIdx, lectureBundle?.id, lectureBundle?.lecture_num, lectureBundle?.subject_name, lectureBundle?.title, quizQuestions.length]);
+
+  // Keep active question number pill scrolled into view inside the compact horizontal strip
+  useEffect(() => {
+    if (quizMode === 'test' && activeNumBtnRef.current) {
+      activeNumBtnRef.current.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [currentQuestionIdx, quizMode]);
+
+  const wrongIndices = quizQuestions
+    .map((q, idx) => (userAnswers[idx] !== undefined && userAnswers[idx] !== q.correctIndex ? idx : -1))
+    .filter((i) => i >= 0);
+
   useEffect(() => {
     if (!lectureBundle?.id || typeof window === 'undefined') return;
     hasSavedThisRunRef.current = false;
@@ -216,14 +276,11 @@ export default function LectureQuizEngine({
     setScore(null);
     setConsecutiveWrong(0);
     setShowEthicalExit(false);
+    setCurrentQuestionIdx(0);
+    setWrongOnlyFilter(false);
     hasSavedThisRunRef.current = false;
     questionStartTimesRef.current = {};
-    const firstCard = quizCardRefs.current[0];
-    if (firstCard) {
-      firstCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -441,6 +498,7 @@ export default function LectureQuizEngine({
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 min-w-0">
                 <span
+                  dir="ltr"
                   className="text-sm sm:text-base font-black tabular-nums whitespace-nowrap"
                   style={{ color: 'var(--text-primary)' }}
                 >
@@ -572,6 +630,123 @@ export default function LectureQuizEngine({
               />
             </div>
 
+            {/* Dual Mode Switcher: اختبار | مراجعة سريعة */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+              <div
+                className="inline-flex items-center p-0.5 rounded-xl"
+                style={{ backgroundColor: 'var(--bg-inset)' }}
+                role="tablist"
+                aria-label="وضع الكويز"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={quizMode === 'test'}
+                  onClick={() => setQuizMode('test')}
+                  className="px-3.5 min-h-[38px] rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor: quizMode === 'test' ? 'var(--bg-surface)' : 'transparent',
+                    color: quizMode === 'test' ? 'var(--text-primary)' : 'var(--text-muted)',
+                    boxShadow: quizMode === 'test' ? 'var(--card-shadow)' : 'none',
+                  }}
+                >
+                  اختبار
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={quizMode === 'review'}
+                  onClick={() => setQuizMode('review')}
+                  className="px-3.5 min-h-[38px] rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor: quizMode === 'review' ? 'var(--bg-surface)' : 'transparent',
+                    color: quizMode === 'review' ? 'var(--text-primary)' : 'var(--text-muted)',
+                    boxShadow: quizMode === 'review' ? 'var(--card-shadow)' : 'none',
+                  }}
+                >
+                  مراجعة سريعة
+                </button>
+              </div>
+
+              {quizMode === 'review' && (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => setRevealAllAnswers((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-bold border transition-colors cursor-pointer"
+                    style={{
+                      backgroundColor: revealAllAnswers ? 'var(--accent-soft)' : 'var(--bg-inset)',
+                      borderColor: revealAllAnswers ? 'var(--accent)' : 'var(--border-subtle)',
+                      color: revealAllAnswers ? 'var(--accent)' : 'var(--text-primary)',
+                    }}
+                  >
+                    {revealAllAnswers ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    <span>{revealAllAnswers ? 'إخفاء الإجابات' : 'إظهار الإجابات والشرح'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWrongOnlyFilter((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-bold border transition-colors cursor-pointer"
+                    style={{
+                      backgroundColor: wrongOnlyFilter ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
+                      borderColor: wrongOnlyFilter ? 'var(--status-urgent)' : 'var(--border-subtle)',
+                      color: wrongOnlyFilter ? 'var(--status-urgent)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    <span>غلطاتي فقط</span>
+                    <span className="tabular-nums opacity-80">({wrongIndices.length})</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Compact Horizontal Number Strip (Test Mode only) */}
+            {quizMode === 'test' && (
+              <div
+                className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5"
+                style={{ scrollbarWidth: 'none' }}
+                aria-label="أرقام الأسئلة"
+              >
+                {quizQuestions.map((qItem, idx) => {
+                  const ans = userAnswers[idx];
+                  const isCurr = idx === currentQuestionIdx;
+                  const isAns = ans !== undefined;
+                  const isCorr = isAns && ans === qItem.correctIndex;
+                  const bg = isCurr
+                    ? 'var(--accent)'
+                    : isCorr
+                    ? 'var(--status-done-bg)'
+                    : isAns
+                    ? 'var(--status-urgent-bg)'
+                    : 'var(--bg-inset)';
+                  const fg = isCurr
+                    ? 'var(--accent-fg)'
+                    : isCorr
+                    ? 'var(--status-done)'
+                    : isAns
+                    ? 'var(--status-urgent)'
+                    : 'var(--text-secondary)';
+                  return (
+                    <button
+                      key={idx}
+                      ref={isCurr ? activeNumBtnRef : null}
+                      type="button"
+                      onClick={() => {
+                        setCurrentQuestionIdx(idx);
+                        questionStartTimesRef.current[idx] = Date.now();
+                      }}
+                      className="shrink-0 w-9 h-9 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer flex items-center justify-center"
+                      style={{ backgroundColor: bg, color: fg }}
+                      aria-label={`سؤال ${idx + 1}`}
+                      aria-current={isCurr ? 'step' : undefined}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Quiet Previous Attempt Line (integrated inside the same strip) */}
             {savedHistory && Object.keys(userAnswers).length === 0 && (
               <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold flex-wrap" style={{ color: 'var(--text-muted)' }}>
@@ -624,30 +799,67 @@ export default function LectureQuizEngine({
             </div>
           )}
 
-          {/* Question Cards List */}
-          {quizQuestions.map((q, qIdx) => {
-            const selectedOpt = userAnswers[qIdx];
-            const isAnswered = selectedOpt !== undefined;
-            const optionLabels = ['أ', 'ب', 'ج', 'د'];
+          {/* Question Cards List (Test Mode: single question | Review Mode: stacked list with reveal & wrong filter) */}
+          {(() => {
+            const visibleIndices =
+              quizMode === 'test'
+                ? [Math.min(currentQuestionIdx, quizQuestions.length - 1)]
+                : wrongOnlyFilter
+                ? wrongIndices
+                : quizQuestions.map((_, i) => i);
 
-            return (
-              <div
-                key={qIdx}
-                data-q-idx={qIdx}
-                ref={(el) => {
-                  quizCardRefs.current[qIdx] = el;
-                }}
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: isAnswered
-                    ? selectedOpt === q.correctIndex
-                      ? 'var(--accent-emerald)'
-                      : 'var(--accent-rose)'
-                    : 'var(--border-subtle)',
-                  boxShadow: 'var(--card-shadow)',
-                }}
-                className={`p-5 sm:p-8 rounded-3xl border transition-all space-y-5 ${isShaking ? 'animate-micro-shake' : ''}`}
-              >
+            if (quizMode === 'review' && wrongOnlyFilter && visibleIndices.length === 0) {
+              return (
+                <div
+                  className="p-8 rounded-2xl border text-center space-y-2"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
+                >
+                  <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                    لا توجد إجابات خاطئة في المحاولة الحالية
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setWrongOnlyFilter(false)}
+                    className="text-xs font-bold underline underline-offset-4 cursor-pointer"
+                    style={{ color: 'var(--accent)' }}
+                  >
+                    عرض كل الأسئلة
+                  </button>
+                </div>
+              );
+            }
+
+            return visibleIndices.map((qIdx) => {
+              const q = quizQuestions[qIdx];
+              if (!q) return null;
+              const selectedOpt = userAnswers[qIdx];
+              const isAnswered = selectedOpt !== undefined;
+              const showAsRevealed = isAnswered || (quizMode === 'review' && revealAllAnswers);
+              const optionLabels = ['أ', 'ب', 'ج', 'د'];
+
+              return (
+                <div
+                  key={qIdx}
+                  data-q-idx={qIdx}
+                  ref={(el) => {
+                    quizCardRefs.current[qIdx] = el;
+                  }}
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: isAnswered
+                      ? selectedOpt === q.correctIndex
+                        ? 'var(--accent-emerald)'
+                        : 'var(--accent-rose)'
+                      : 'var(--border-subtle)',
+                    boxShadow: 'var(--card-shadow)',
+                  }}
+                  className={`${
+                    quizMode === 'review' ? 'p-4 sm:p-5 space-y-3.5' : 'p-4 sm:p-7 space-y-4 sm:space-y-5'
+                  } rounded-2xl border transition-all ${isShaking ? 'animate-micro-shake' : ''}`}
+                >
                 {/* Question Header */}
                 <div className="flex items-center justify-between gap-3 pb-4 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
                   <div className="flex items-center gap-2.5 flex-wrap">
@@ -683,7 +895,7 @@ export default function LectureQuizEngine({
                       </span>
                     )}
 
-                    {isAnswered && (
+                    {isAnswered && !isMinimalExam && (
                       <span
                         style={{
                           backgroundColor:
@@ -785,7 +997,7 @@ export default function LectureQuizEngine({
                           </span>
                         </div>
                       )}
-                      <div className="text-lg sm:text-2xl font-extrabold leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                      <div className="quiz-arabic-text text-base sm:text-xl font-extrabold leading-[1.8]" style={{ color: 'var(--text-primary)' }}>
                         <MathRenderer text={cleanQuestion} />
                       </div>
                     </div>
@@ -1089,16 +1301,16 @@ export default function LectureQuizEngine({
                       color: 'var(--text-primary)',
                     };
 
-                    if (isAnswered) {
+                    if (showAsRevealed) {
                       if (isCorrect) {
                         optStyle = {
-                          backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                          backgroundColor: 'rgba(16, 185, 129, 0.12)',
                           borderColor: 'var(--accent-emerald)',
                           color: 'var(--text-primary)',
                         };
                       } else if (isSelected) {
                         optStyle = {
-                          backgroundColor: 'rgba(244, 63, 94, 0.15)',
+                          backgroundColor: 'rgba(244, 63, 94, 0.12)',
                           borderColor: 'var(--accent-rose)',
                           color: 'var(--text-primary)',
                         };
@@ -1107,7 +1319,7 @@ export default function LectureQuizEngine({
                           backgroundColor: 'var(--bg-surface)',
                           borderColor: 'var(--border-subtle)',
                           color: 'var(--text-muted)',
-                          opacity: 0.5,
+                          opacity: 0.6,
                         };
                       }
                     }
@@ -1255,50 +1467,49 @@ export default function LectureQuizEngine({
                           }
                         }}
                         style={optStyle}
-                        className="w-full min-h-[52px] sm:min-h-[66px] p-3.5 sm:p-5 rounded-2xl border text-right transition-all flex items-start sm:items-center justify-between gap-3 sm:gap-4 text-sm sm:text-lg leading-relaxed cursor-pointer shadow-xs hover:border-blue-400 active:scale-[0.99]"
+                        className="quiz-option-btn w-full min-h-[48px] sm:min-h-[58px] p-3.5 sm:p-4 rounded-xl border text-right transition-colors flex items-start sm:items-center justify-between gap-3 text-[15px] sm:text-base leading-[1.75] cursor-pointer hover:border-[var(--border-strong)]"
                       >
-                        <div className="flex items-start sm:items-center gap-2.5 sm:gap-4 flex-1 min-w-0 py-0.5">
+                        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5 flex-1 min-w-0 py-0.5">
                           <span
                             style={{
                               backgroundColor:
-                                isAnswered && isCorrect
+                                showAsRevealed && isCorrect
                                   ? 'var(--accent-emerald)'
-                                  : isAnswered && isSelected
+                                  : showAsRevealed && isSelected
                                   ? 'var(--accent-rose)'
                                   : 'var(--bg-surface)',
-                              borderColor: 'var(--border-prominent)',
-                              color: isAnswered && (isCorrect || isSelected) ? '#ffffff' : 'var(--text-primary)',
+                              borderColor: 'var(--border-subtle)',
+                              color: showAsRevealed && (isCorrect || isSelected) ? '#ffffff' : 'var(--text-primary)',
                             }}
-                            className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center shrink-0 border shadow-xs mt-0.5 sm:mt-0"
+                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center shrink-0 border mt-0.5 sm:mt-0"
                           >
                             {optionLabels[optIdx] || optIdx + 1}
                           </span>
-                          <div className="flex-1 min-w-0 text-right font-bold text-sm sm:text-lg overflow-x-auto no-scrollbar">
+                          <div className="flex-1 min-w-0 text-right font-semibold text-[15px] sm:text-base leading-[1.75] overflow-x-auto no-scrollbar">
                             <MathRenderer text={opt} />
                           </div>
                         </div>
 
-                        {isAnswered && isCorrect && <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0" />}
-                        {isAnswered && isSelected && !isCorrect && <XCircle className="w-6 h-6 text-rose-500 shrink-0" />}
+                        {showAsRevealed && isCorrect && <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />}
+                        {showAsRevealed && isSelected && !isCorrect && <XCircle className="w-5 h-5 text-rose-500 shrink-0" />}
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Explanation Card upon answering */}
-                {isAnswered && (
+                {/* Explanation Card upon answering or Reveal All in Review Mode */}
+                {showAsRevealed && (
                   <div
                     style={{
-                      backgroundColor: 'var(--bg-surface-elevated)',
-                      borderColor: 'var(--border-prominent)',
+                      backgroundColor: 'var(--bg-inset)',
+                      borderRightColor: 'var(--accent)',
                     }}
-                    className="p-5 sm:p-6 rounded-2xl border text-sm sm:text-base leading-relaxed space-y-2 animate-in fade-in shadow-xs"
+                    className="pr-3.5 pl-3 py-3 rounded-l-xl border-r-2 text-sm sm:text-[15px] leading-[1.8] space-y-1 animate-in fade-in"
                   >
-                    <div className="font-extrabold flex items-center gap-2" style={{ color: 'var(--accent-primary)' }}>
-                      <Sparkles className="w-5 h-5" />
-                      <span>{content.quizTab.explanationTitle}</span>
+                    <div className="text-xs font-bold" style={{ color: 'var(--accent)' }}>
+                      {content.quizTab.explanationTitle}
                     </div>
-                    <div className="font-bold" style={{ color: 'var(--text-primary)' }}>
+                    <div className="font-medium" style={{ color: 'var(--text-primary)' }}>
                       {q.hint ? (
                         <MathRenderer text={q.hint} />
                       ) : (
@@ -1307,9 +1518,56 @@ export default function LectureQuizEngine({
                     </div>
                   </div>
                 )}
+
+                {/* Prev / Next Navigation (Test Mode only) */}
+                {quizMode === 'test' && (
+                  <div className="flex items-center justify-between gap-3 pt-3 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <button
+                      type="button"
+                      disabled={qIdx <= 0}
+                      onClick={() => {
+                        const prevIdx = Math.max(0, qIdx - 1);
+                        setCurrentQuestionIdx(prevIdx);
+                        questionStartTimesRef.current[prevIdx] = Date.now();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                      style={{
+                        backgroundColor: 'var(--bg-inset)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-primary)',
+                      }}
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                      <span>السابق</span>
+                    </button>
+
+                    <span dir="ltr" className="text-xs font-semibold tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                      {qIdx + 1} / {quizQuestions.length}
+                    </span>
+
+                    <button
+                      type="button"
+                      disabled={qIdx >= quizQuestions.length - 1}
+                      onClick={() => {
+                        const nextIdx = Math.min(quizQuestions.length - 1, qIdx + 1);
+                        setCurrentQuestionIdx(nextIdx);
+                        questionStartTimesRef.current[nextIdx] = Date.now();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition-opacity cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed hover:opacity-90"
+                      style={{
+                        backgroundColor: 'var(--accent)',
+                        color: 'var(--accent-fg)',
+                      }}
+                    >
+                      <span>التالي</span>
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
               </div>
-            );
-          })}
+              );
+            });
+          })()}
 
           {/* Final Result Summary Card (appears automatically when all questions are answered) */}
           {quizQuestions.length > 0 && Object.keys(userAnswers).length === quizQuestions.length && (() => {
@@ -1384,10 +1642,12 @@ export default function LectureQuizEngine({
                     <button
                       type="button"
                       onClick={() => {
-                        const card = quizCardRefs.current[firstWrongIdx];
-                        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        setQuizMode('review');
+                        setWrongOnlyFilter(true);
+                        setRevealAllAnswers(true);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-xl border text-xs sm:text-sm font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold cursor-pointer"
                       style={{
                         backgroundColor: 'var(--bg-inset)',
                         borderColor: 'var(--border-subtle)',

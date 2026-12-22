@@ -879,3 +879,37 @@ button:not(:disabled):active,
 .animate-micro-shake {
   animation: microShake 0.4s ease-in-out;
 }
+
+/* 8. Mobile Arabic Readability & KaTeX Horizontal Scroll Guard */
+.katex-display {
+  direction: ltr;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.4rem 0.25rem;
+}
+
+.katex {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 639px) {
+  .quiz-arabic-text {
+    font-size: 1rem !important; /* 16px floor for crisp Arabic reading */
+    line-height: 1.85 !important;
+  }
+
+  .quiz-option-btn {
+    font-size: 0.9375rem !important; /* 15px floor */
+    line-height: 1.75 !important;
+    min-height: 44px !important;
+  }
+
+  [role="tab"],
+  a[role="button"] {
+    min-height: 44px;
+  }
+}
