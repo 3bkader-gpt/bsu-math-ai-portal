@@ -1017,124 +1017,38 @@ export default function LectureQuizEngine({
                   );
                 })()}
 
-                {/* Interactive Hero Reaction Card (Minimal 1-line strip in exam-night mode) */}
-                {isAnswered &&
-                  (() => {
-                    const isCorrect = selectedOpt === q.correctIndex;
-                    if (isMinimalExam) {
-                      return (
-                        <div
-                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold"
-                          style={{
-                            backgroundColor: isCorrect ? 'rgba(16, 185, 129, 0.08)' : 'rgba(244, 63, 94, 0.08)',
-                            borderColor: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
-                            color: isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)',
-                          }}
-                        >
-                          <span className="flex items-center gap-2">
-                            {isCorrect ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <XCircle className="w-4 h-4 shrink-0" />}
-                            <span>{isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة'}</span>
-                          </span>
-                          {!isCorrect && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const next = { ...userAnswers };
-                                delete next[qIdx];
-                                setUserAnswers(next);
-                                setAnswerFeedback((prev) => {
-                                  const copy = { ...prev };
-                                  delete copy[qIdx];
-                                  return copy;
-                                });
-                                setShowEthicalExit(false);
-                                questionStartTimesRef.current[qIdx] = Date.now();
-                                let correctCount = 0;
-                                Object.entries(next).forEach(([idx, chosen]) => {
-                                  if (quizQuestions[parseInt(idx)]?.correctIndex === chosen) {
-                                    correctCount++;
-                                  }
-                                });
-                                setScore(correctCount);
-                              }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer"
-                              style={{
-                                borderColor: 'var(--accent-rose)',
-                                color: 'var(--accent-rose)',
-                                backgroundColor: 'var(--bg-surface)',
-                              }}
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              <span>جرّب تاني</span>
-                            </button>
-                          )}
-                        </div>
-                      );
-                    }
-                    const feedbackMsg = answerFeedback[qIdx] ?? getQuizFeedback(qIdx, isCorrect, isGirls);
-                    void getMascotEmoji;
-
-                    return (
-                      <div
-                        style={{
-                          backgroundColor: isCorrect ? 'var(--status-done-bg)' : 'var(--status-urgent-bg)',
-                          borderColor: 'var(--border-subtle)',
-                          borderRightColor: isCorrect ? 'var(--status-done)' : 'var(--status-urgent)',
-                        }}
-                        className="rounded-xl border border-r-2 px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in"
-                      >
-                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                          {isCorrect ? (
-                            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--status-done)' }} />
-                          ) : (
-                            <XCircle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--status-urgent)' }} />
-                          )}
-                          <div className="space-y-0.5 min-w-0">
-                            <p
-                              className="text-xs sm:text-sm font-bold leading-relaxed"
-                              style={{ color: 'var(--text-primary)' }}
-                            >
-                              {feedbackMsg}
-                            </p>
-                          </div>
-                        </div>
-
-                        {!isCorrect && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const next = { ...userAnswers };
-                              delete next[qIdx];
-                              setUserAnswers(next);
-                              setAnswerFeedback((prev) => {
-                                const copy = { ...prev };
-                                delete copy[qIdx];
-                                return copy;
-                              });
-                              setShowEthicalExit(false);
-                              questionStartTimesRef.current[qIdx] = Date.now();
-                              let correctCount = 0;
-                              Object.entries(next).forEach(([idx, chosen]) => {
-                                if (quizQuestions[parseInt(idx)]?.correctIndex === chosen) {
-                                  correctCount++;
-                                }
-                              });
-                              setScore(correctCount);
-                            }}
-                            style={{
-                              backgroundColor: 'var(--bg-surface)',
-                              borderColor: 'var(--border-strong)',
-                              color: 'var(--text-primary)',
-                            }}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold hover:border-[var(--accent)] transition-colors cursor-pointer shrink-0"
-                          >
-                            <RotateCcw className="w-3.5 h-3.5" />
-                            <span>حاول مرة أخرى</span>
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })()}
+                {/* Quiet retry link only when answered wrong (options + explanation already show the result) */}
+                {isAnswered && selectedOpt !== q.correctIndex && (
+                  <div className="flex items-center justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = { ...userAnswers };
+                        delete next[qIdx];
+                        setUserAnswers(next);
+                        setAnswerFeedback((prev) => {
+                          const copy = { ...prev };
+                          delete copy[qIdx];
+                          return copy;
+                        });
+                        setShowEthicalExit(false);
+                        questionStartTimesRef.current[qIdx] = Date.now();
+                        let correctCount = 0;
+                        Object.entries(next).forEach(([idx, chosen]) => {
+                          if (quizQuestions[parseInt(idx)]?.correctIndex === chosen) {
+                            correctCount++;
+                          }
+                        });
+                        setScore(correctCount);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold transition-colors hover:text-[var(--accent)] cursor-pointer"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>حاول مرة أخرى</span>
+                    </button>
+                  </div>
+                )}
 
                 {/* Worked-example fading */}
                 {q.steps &&
