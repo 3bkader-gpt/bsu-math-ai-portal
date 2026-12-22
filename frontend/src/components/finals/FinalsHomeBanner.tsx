@@ -36,13 +36,13 @@ export default function FinalsHomeBanner() {
     >
       {/* 3px Solid Top Accent Bar */}
       <div
-        className="absolute top-0 inset-x-0 h-[3px]"
+        className="home-mission-stripe absolute top-0 inset-x-0 h-[2px]"
         style={{ backgroundColor: 'var(--accent)' }}
       />
-      {/* Subtle Corner Ambient Glow */}
+      {/* Subtle Corner Ambient Glow (calmed in dark mode) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-12 -left-12 w-44 h-44 rounded-full blur-2xl opacity-75"
+        className="pointer-events-none absolute -top-12 -left-12 w-44 h-44 rounded-full blur-2xl opacity-75 dark:opacity-30"
         style={{ backgroundColor: 'var(--accent-soft)' }}
       />
 

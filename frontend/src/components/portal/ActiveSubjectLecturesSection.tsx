@@ -289,7 +289,9 @@ export default function ActiveSubjectLecturesSection({
                       source: 'subject_page_compact',
                     })
                   }
-                  className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[34px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)]"
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[34px] rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] ${
+                    file.category === 'zatouna' ? 'pdf-accent-soft' : ''
+                  }`}
                   style={{
                     backgroundColor: file.category === 'zatouna' ? 'var(--accent-soft)' : 'var(--bg-inset)',
                     borderColor: file.category === 'zatouna' ? 'var(--accent)' : 'var(--border-subtle)',
