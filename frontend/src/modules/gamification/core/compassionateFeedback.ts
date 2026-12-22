@@ -138,7 +138,8 @@ function extractNumbers(text: string): number[] {
 
 function hasUnits(text: string): boolean {
   const clean = normalizeForCompare(text);
-  return UNIT_TOKENS.some((unit) => clean.includes(unit));
+  const words = clean.split(/[\s,،؛:.()[\]{}]+/).filter(Boolean);
+  return UNIT_TOKENS.some((unit) => words.includes(unit));
 }
 
 function unitDifference(userAnswer: string, correctAnswer: string): boolean {
@@ -190,8 +191,8 @@ export function diagnoseWrongAnswer(
     }
   }
 
-  // 2. Units: right idea, missing/extra unit token
-  if (unitDifference(user, correct)) {
+  // 2. Units: only relevant when at least one answer is numeric/quantitative
+  if ((userNums.length > 0 || correctNums.length > 0) && unitDifference(user, correct)) {
     return {
       kind: 'units',
       message:
