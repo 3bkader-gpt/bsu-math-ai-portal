@@ -559,6 +559,7 @@ async def grade_exam_photos(
         "Q2_SKILL": "السؤال الثاني (أ): شرح مهارة من المهارات الـ 5 المقررة",
         "Q2_OBSERVATION_CARD": "السؤال الثاني (ب): تصميم بطاقة الملاحظة وحسبة التمكن 80%",
         "Q3_LESSON_PLAN": "السؤال الثالث: تحضير درس رياضيات (15 درجة)",
+        "EXTRA_THEORY": "جرعة أمان: شروط الهدف السلوكي ومكونات خطة الدرس وضوابط الواجب المنزلي",
     }
     mode_label = mode_labels.get(mode, mode_labels["COMPLETE_EXAM"])
     clean_q_text = (question_text or "").strip()[:1200] or "لم يُحدّد نص معين — صحّح ما هو موجود فعلياً في الورقة."

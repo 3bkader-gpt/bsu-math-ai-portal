@@ -7,7 +7,10 @@ import {
   ArrowRight,
   Camera,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCheck,
+  FileText,
   ImagePlus,
   Loader2,
   Lock,
@@ -20,15 +23,18 @@ import {
 import { API_BASE_URL } from '@/lib/api';
 import { compressExamImage, type CompressedImage } from '@/lib/imageCompress';
 import FinalsHeader from '@/components/finals/FinalsHeader';
+import examConfig from '@/data/microteaching-exam.json';
 
 type GraderMode =
   | 'COMPLETE_EXAM'
   | 'Q1_THEORY'
   | 'Q2_SKILL'
   | 'Q2_OBSERVATION_CARD'
-  | 'Q3_LESSON_PLAN';
+  | 'Q3_LESSON_PLAN'
+  | 'EXTRA_THEORY';
 
-interface ModeOption {
+interface SelectionOption {
+  key: string;
   id: GraderMode;
   label: string;
   shortLabel: string;
@@ -36,48 +42,37 @@ interface ModeOption {
   defaultQuestion: string;
 }
 
-const MODE_OPTIONS: ModeOption[] = [
+const FULL_EXAM_PROMPT = examConfig.questions
+  .map((q) => `${q.label} (${q.maxScore} درجات): ${q.prompt}`)
+  .join('\n');
+
+const MODE_OPTIONS: SelectionOption[] = [
   {
+    key: 'COMPLETE_EXAM',
     id: 'COMPLETE_EXAM',
-    label: 'امتحان كامل (الـ 3 أسئلة)',
-    shortLabel: 'امتحان كامل',
-    maxScore: '45 درجة',
-    defaultQuestion:
-      'س1 (10 درجات): عرّف التدريس المصغر واذكر الخطوات الإجرائية الـ 8 وأدوار الطالب أثناء الدرس.\nس2 (أ: 10 درجات): اشرح مهارة من المهارات الـ 5 المقررة.\nس2 (ب: 10 درجات): صمّم بطاقة ملاحظة لها على مقياس 3 درجات وحد تمكن 80%.\nس3 (15 درجة): حضّر درس رياضيات كامل وفق نموذج د. عبد الرحمن برعي.',
+    label: `${examConfig.title} (${examConfig.totalScore} درجة)`,
+    shortLabel: `امتحان كامل (${examConfig.totalScore})`,
+    maxScore: `${examConfig.totalScore} درجة`,
+    defaultQuestion: FULL_EXAM_PROMPT,
   },
-  {
-    id: 'Q3_LESSON_PLAN',
-    label: 'تحضير درس رياضيات',
-    shortLabel: 'تحضير درس',
-    maxScore: '15 درجة',
-    defaultQuestion:
-      'حضّر درس رياضيات في تخصصك (مثلاً: متباينة المثلث / حل معادلة الدرجة الثانية) متضمناً الترويسة، الأهداف السلوكية الـ 3، الوسائل والمفاهيم، التهيئة، البدء والانتقال، التقويم، والواجب المنزلي.',
-  },
-  {
-    id: 'Q2_OBSERVATION_CARD',
-    label: 'تصميم بطاقة ملاحظة',
-    shortLabel: 'بطاقة ملاحظة',
-    maxScore: '10 درجات',
-    defaultQuestion:
-      'صمّم بطاقة ملاحظة لإحدى المهارات الـ 5 المقررة (التهيئة / الشرح / التواصل / الأسئلة / إدارة الصف) موضحاً الترويسة، البنود، مقياس التقدير (3، 2، 1، صفر)، الدرجة العظمى، حد التمكن 80%، والتذييل.',
-  },
-  {
-    id: 'Q1_THEORY',
-    label: 'س1: الإطار النظري',
-    shortLabel: 'س1 النظري',
-    maxScore: '10 درجات',
-    defaultQuestion:
-      'عرّف التدريس المصغر واذكر أركان التصغير الثلاثة والأسس الثلاثة والخطوات الإجرائية الـ 8 وأدوار الطالب أثناء الدرس.',
-  },
-  {
-    id: 'Q2_SKILL',
-    label: 'س2أ: شرح مهارة',
-    shortLabel: 'شرح مهارة',
-    maxScore: '10 درجات',
-    defaultQuestion:
-      'اشرح بالتفصيل إحدى المهارات الخمس المقررة (التهيئة، الشرح، التواصل اللفظي وغير اللفظي، صياغة وطرح الأسئلة، إدارة الصف).',
-  },
+  ...examConfig.questions.map((q) => ({
+    key: q.id,
+    id: q.id as GraderMode,
+    label: q.label,
+    shortLabel: q.shortLabel,
+    maxScore: `${q.maxScore} درجات`,
+    defaultQuestion: q.prompt,
+  })),
 ];
+
+const QUICK_VARIANTS: SelectionOption[] = examConfig.quickPracticeVariants.map((v, idx) => ({
+  key: `VAR_${idx}`,
+  id: v.id as GraderMode,
+  label: v.label,
+  shortLabel: v.label,
+  maxScore: `${v.maxScore} درجات`,
+  defaultQuestion: v.prompt,
+}));
 
 interface TrapDeduction {
   issue: string;
@@ -161,6 +156,7 @@ function severityBadge(sev: TrapDeduction['severity']) {
 }
 
 export default function ExamGraderPage() {
+  const [selectedKey, setSelectedKey] = useState<string>('COMPLETE_EXAM');
   const [mode, setMode] = useState<GraderMode>('COMPLETE_EXAM');
   const [questionText, setQuestionText] = useState<string>(MODE_OPTIONS[0].defaultQuestion);
   const [images, setImages] = useState<CompressedImage[]>([]);
@@ -171,12 +167,15 @@ export default function ExamGraderPage() {
   const [result, setResult] = useState<GradingResult | null>(null);
   const [meta, setMeta] = useState<GradingMeta | null>(null);
   const [openQuestionPrompt, setOpenQuestionPrompt] = useState(false);
+  const [showExamPaper, setShowExamPaper] = useState(true);
+  const [showVariants, setShowVariants] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
 
-  const selectedMode = MODE_OPTIONS.find((m) => m.id === mode) ?? MODE_OPTIONS[0];
+  const selectedMode =
+    [...MODE_OPTIONS, ...QUICK_VARIANTS].find((m) => m.key === selectedKey) ?? MODE_OPTIONS[0];
 
   const fetchStatus = useCallback(async () => {
     try {
@@ -201,10 +200,10 @@ export default function ExamGraderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleModeChange = (nextMode: GraderMode) => {
-    setMode(nextMode);
-    const opt = MODE_OPTIONS.find((m) => m.id === nextMode);
-    if (opt) setQuestionText(opt.defaultQuestion);
+  const handleSelectOption = (opt: SelectionOption) => {
+    setSelectedKey(opt.key);
+    setMode(opt.id);
+    setQuestionText(opt.defaultQuestion);
     setErrorMsg(null);
   };
 
@@ -388,6 +387,107 @@ export default function ExamGraderPage() {
           </div>
         </section>
 
+        {/* Mock Exam Paper (Model A — 45 Marks, Collapsible) */}
+        {!result && (
+          <section
+            className="rounded-2xl border overflow-hidden"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+              boxShadow: 'var(--card-shadow)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setShowExamPaper((prev) => !prev)}
+              className="w-full px-3.5 py-3 sm:px-5 flex items-center justify-between gap-2 text-right cursor-pointer"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                <div className="min-w-0">
+                  <div className="text-xs sm:text-sm font-extrabold truncate" style={{ color: 'var(--text-primary)' }}>
+                    {examConfig.title}
+                  </div>
+                  <div className="text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    {examConfig.professor} · ساعتان · {examConfig.totalScore} درجة (مقالي وعملي بالكامل)
+                  </div>
+                </div>
+              </div>
+              {showExamPaper ? (
+                <ChevronUp className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
+              ) : (
+                <ChevronDown className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
+              )}
+            </button>
+
+            {showExamPaper && (
+              <div
+                className="px-3.5 pb-3.5 sm:px-5 sm:pb-4 pt-2 border-t space-y-2.5"
+                style={{ borderColor: 'var(--border-subtle)' }}
+              >
+                {examConfig.questions.map((q) => {
+                  const isPicked = selectedKey === q.id;
+                  return (
+                    <div
+                      key={q.id}
+                      className="rounded-xl border p-2.5 sm:p-3 space-y-1 transition-colors"
+                      style={{
+                        backgroundColor: isPicked ? 'var(--accent-soft)' : 'var(--bg-inset)',
+                        borderColor: isPicked ? 'var(--accent)' : 'var(--border-subtle)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                          {q.label}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="text-[11px] font-black tabular-nums px-1.5 py-0.5 rounded"
+                            style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--accent)' }}
+                          >
+                            {q.maxScore} درجات
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleSelectOption({
+                                key: q.id,
+                                id: q.id as GraderMode,
+                                label: q.label,
+                                shortLabel: q.shortLabel,
+                                maxScore: `${q.maxScore} درجات`,
+                                defaultQuestion: q.prompt,
+                              })
+                            }
+                            className="text-[10px] font-extrabold px-2 py-0.5 rounded cursor-pointer border"
+                            style={{
+                              backgroundColor: isPicked ? 'var(--accent)' : 'var(--bg-surface)',
+                              borderColor: isPicked ? 'var(--accent)' : 'var(--border-subtle)',
+                              color: isPicked ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                            }}
+                          >
+                            {isPicked ? 'مُختار ✓' : 'اختَر للتصحيح'}
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-xs font-medium leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                        {q.prompt}
+                      </p>
+                    </div>
+                  );
+                })}
+
+                <div
+                  className="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg"
+                  style={{ backgroundColor: 'rgba(245, 158, 11, 0.08)', color: '#B45309' }}
+                >
+                  ملغي هذا الترم (لا تضيّع وقتك فيه): {examConfig.excludedSkills.join(' · ')}.
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
         {/* Upload & Options Card */}
         {!result && (
           <section
@@ -405,12 +505,12 @@ export default function ExamGraderPage() {
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {MODE_OPTIONS.map((opt) => {
-                  const active = opt.id === mode;
+                  const active = opt.key === selectedKey;
                   return (
                     <button
-                      key={opt.id}
+                      key={opt.key}
                       type="button"
-                      onClick={() => handleModeChange(opt.id)}
+                      onClick={() => handleSelectOption(opt)}
                       className="px-3 min-h-[36px] rounded-xl border text-xs font-bold transition-colors cursor-pointer"
                       style={{
                         backgroundColor: active ? 'var(--accent)' : 'var(--bg-inset)',
@@ -423,6 +523,45 @@ export default function ExamGraderPage() {
                   );
                 })}
               </div>
+
+              {/* Extra Practice Variants (remaining skills & cards) */}
+              <button
+                type="button"
+                onClick={() => setShowVariants((prev) => !prev)}
+                className="inline-flex items-center gap-1 text-[11px] font-bold pt-0.5 cursor-pointer"
+                style={{ color: 'var(--accent)' }}
+              >
+                <span>تدريبات إضافية على باقي المهارات ({QUICK_VARIANTS.length} نماذج)</span>
+                {showVariants ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </button>
+              {showVariants && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                  {QUICK_VARIANTS.map((v) => {
+                    const active = selectedKey === v.key;
+                    return (
+                      <button
+                        key={v.key}
+                        type="button"
+                        onClick={() => {
+                          handleSelectOption(v);
+                          setShowVariants(false);
+                        }}
+                        className="text-right px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer flex items-center justify-between gap-2"
+                        style={{
+                          backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-inset)',
+                          borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        <span className="truncate">{v.label.replace(/^تدريب إضافي:\s*/, '')}</span>
+                        <span className="text-[10px] font-extrabold shrink-0" style={{ color: 'var(--accent)' }}>
+                          {v.maxScore}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Optional Editable Exam Question Prompt */}

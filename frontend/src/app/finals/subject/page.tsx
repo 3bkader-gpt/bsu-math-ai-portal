@@ -437,7 +437,7 @@ export default function FinalsSubjectPage() {
                   }}
                 >
                   <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span>صحّح إجابتك بالصور (AI)</span>
+                  <span>الامتحان التجريبي (AI)</span>
                 </Link>
               )}
               {hasFoundation && (
@@ -505,6 +505,49 @@ export default function FinalsSubjectPage() {
             </div>
           )}
         </section>
+
+        {/* Micro-Teaching Mock Exam & AI Handwritten Grader Card */}
+        {subject.subjectId === 3 && (
+          <section
+            className="rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--accent)',
+              boxShadow: 'var(--card-shadow)',
+            }}
+          >
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span
+                  className="text-[11px] font-extrabold px-2 py-0.5 rounded-md"
+                  style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+                >
+                  جديد · تصحيح بالصور
+                </span>
+                <span className="text-[11px] font-bold" style={{ color: 'var(--text-muted)' }}>
+                  45 درجة · ساعتان · أ.د/ عبد الرحمن برعي
+                </span>
+              </div>
+              <h2 className="text-sm sm:text-base font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                الامتحان التجريبي المحاكي (نموذج أ) — التدريس المصغر (١)
+              </h2>
+              <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                حل الورقة (أو سؤال واحد زي تحضير الدرس 15 درجة أو بطاقة الملاحظة)، صوّر خط إيدك، وخُد التصحيح وفحص الفخاخ الـ 6 فوراً.
+              </p>
+            </div>
+            <Link
+              href="/finals/grader"
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-fg)',
+              }}
+            >
+              <ClipboardCheck className="w-4 h-4 shrink-0" />
+              <span>ابدأ الامتحان والمصحح</span>
+            </Link>
+          </section>
+        )}
 
         {/* 100% Subject Completion Banner */}
         {isSubjectComplete && (
