@@ -39,32 +39,15 @@ export type CohortMomentumMap = Record<
 >;
 
 export function usePortalCatalog(forcedSubjectId?: number | null) {
-  // Instant 0ms hydration: load from cache or canonical courses immediately
-  const [subjects, setSubjects] = useState<AcademicSubject[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const cached = localStorage.getItem('bsu_cached_subjects');
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch {}
-    }
-    return mergeSubjects([]);
-  });
+  // Hydration-safe defaults; hydrate cached localStorage inside useEffect to prevent React #418
+  const [subjects, setSubjects] = useState<AcademicSubject[]>(() => mergeSubjects([]));
 
   const [selectedSemester, setSelectedSemester] = useState<1 | 2>(1);
 
-  // Default active subject: forcedSubjectId -> saved localStorage -> Differential Geometry (id 11)
+  // Default active subject: forcedSubjectId -> Differential Geometry (id 11)
   const [activeSubjectId, setActiveSubjectId] = useState<number | null>(() => {
     if (typeof forcedSubjectId === 'number' && Number.isFinite(forcedSubjectId)) {
       return forcedSubjectId;
-    }
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('bsu_active_subject_id');
-        if (saved && !isNaN(parseInt(saved))) return parseInt(saved);
-      } catch {}
     }
     return 11;
   });
@@ -77,37 +60,47 @@ export function usePortalCatalog(forcedSubjectId?: number | null) {
 
   const [selectedDoctor, setSelectedDoctor] = useState<string>('الكل');
 
-  // Instant 0ms hydration for lectures
-  const [subjectLectures, setSubjectLectures] = useState<PortalLectureItem[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const cached = localStorage.getItem('bsu_cached_lectures_11');
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch {}
-    }
-    return [
-      {
-        id: 1,
-        lecture_num: 1,
-        title: 'المحاضرة 1: مفهوم المنحنى وطول القوس ومماس الوحدة',
-        doctor: 'د/ سيد',
-        status: 'completed',
-        stage_info: null,
-        created_at: '2026-10-15T00:00:00Z',
-        assets_count: 5,
-        study_resources_count: 5,
-        has_audio: true,
-        has_video: false,
-        has_quiz: true,
-        has_guide: true,
-        has_flashcards: true,
-        is_ready: true,
-      },
-    ];
-  });
+  // Hydration-safe initial lectures; cached list loads inside useEffect after mount
+  const [subjectLectures, setSubjectLectures] = useState<PortalLectureItem[]>(() => [
+    {
+      id: 1,
+      lecture_num: 1,
+      title: 'المحاضرة 1: مفهوم المنحنى وطول القوس ومماس الوحدة',
+      doctor: 'د/ سيد',
+      status: 'completed',
+      stage_info: null,
+      created_at: '2026-10-15T00:00:00Z',
+      assets_count: 5,
+      study_resources_count: 5,
+      has_audio: true,
+      has_video: false,
+      has_quiz: true,
+      has_guide: true,
+      has_flashcards: true,
+      is_ready: true,
+    },
+  ]);
+
+  // Hydrate cached catalog/lectures after mount so SSR and initial client HTML match
+  useEffect(() => {
+    try {
+      const cachedSubjects = localStorage.getItem('bsu_cached_subjects');
+      if (cachedSubjects) {
+        const parsed = JSON.parse(cachedSubjects);
+        if (Array.isArray(parsed) && parsed.length > 0) setSubjects(parsed);
+      }
+      if (!(typeof forcedSubjectId === 'number' && Number.isFinite(forcedSubjectId))) {
+        const saved = localStorage.getItem('bsu_active_subject_id');
+        if (saved && !isNaN(parseInt(saved))) setActiveSubjectId(parseInt(saved));
+      }
+      const cachedLectures = localStorage.getItem('bsu_cached_lectures_11');
+      if (cachedLectures) {
+        const parsed = JSON.parse(cachedLectures);
+        if (Array.isArray(parsed) && parsed.length > 0) setSubjectLectures(parsed);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [isLoadingLectures, setIsLoadingLectures] = useState(false);
   const [isLoadingSubjects, setIsLoadingSubjects] = useState(false);

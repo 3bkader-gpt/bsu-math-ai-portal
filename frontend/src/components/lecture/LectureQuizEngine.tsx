@@ -197,6 +197,40 @@ export default function LectureQuizEngine({
     }
   }, [currentQuestionIdx, quizMode]);
 
+  // Desktop keyboard shortcuts: Enter / ArrowLeft (RTL next), ArrowRight (RTL prev)
+  useEffect(() => {
+    if (quizMode !== 'test' || quizQuestions.length === 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return;
+      if (e.key === 'Enter' && target?.tagName?.toLowerCase() !== 'button') {
+        if (currentQuestionIdx < quizQuestions.length - 1) {
+          e.preventDefault();
+          const nextIdx = currentQuestionIdx + 1;
+          setCurrentQuestionIdx(nextIdx);
+          questionStartTimesRef.current[nextIdx] = Date.now();
+        }
+      } else if (e.key === 'ArrowLeft') {
+        if (currentQuestionIdx < quizQuestions.length - 1) {
+          e.preventDefault();
+          const nextIdx = currentQuestionIdx + 1;
+          setCurrentQuestionIdx(nextIdx);
+          questionStartTimesRef.current[nextIdx] = Date.now();
+        }
+      } else if (e.key === 'ArrowRight') {
+        if (currentQuestionIdx > 0) {
+          e.preventDefault();
+          const prevIdx = currentQuestionIdx - 1;
+          setCurrentQuestionIdx(prevIdx);
+          questionStartTimesRef.current[prevIdx] = Date.now();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [quizMode, currentQuestionIdx, quizQuestions.length, questionStartTimesRef]);
+
   const wrongIndices = quizQuestions
     .map((q, idx) => (userAnswers[idx] !== undefined && userAnswers[idx] !== q.correctIndex ? idx : -1))
     .filter((i) => i >= 0);
@@ -619,15 +653,20 @@ export default function LectureQuizEngine({
               </div>
             </div>
 
-            {/* Thin Progress Bar */}
-            <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-inset)' }}>
-              <div
-                className="h-full transition-all duration-300"
-                style={{
-                  backgroundColor: 'var(--accent)',
-                  width: `${(Object.keys(userAnswers).length / quizQuestions.length) * 100}%`,
-                }}
-              />
+            {/* Progress Bar with percentage */}
+            <div className="flex items-center gap-2.5">
+              <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-inset)' }}>
+                <div
+                  className="h-full transition-all duration-300"
+                  style={{
+                    backgroundColor: 'var(--accent)',
+                    width: `${(Object.keys(userAnswers).length / Math.max(1, quizQuestions.length)) * 100}%`,
+                  }}
+                />
+              </div>
+              <span className="text-xs font-bold tabular-nums shrink-0" style={{ color: 'var(--text-muted)' }}>
+                {Math.round((Object.keys(userAnswers).length / Math.max(1, quizQuestions.length)) * 100)}%
+              </span>
             </div>
 
             {/* Dual Mode Switcher: اختبار | مراجعة سريعة */}
