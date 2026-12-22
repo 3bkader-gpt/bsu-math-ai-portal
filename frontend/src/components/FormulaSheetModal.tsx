@@ -453,7 +453,7 @@ export default function FormulaSheetModal({
                         {item.title}
                       </h4>
 
-                      {/* Rendered Formula (LaTeX) or Clean RTL Arabic Definition */}
+                      {/* Rendered Formula (LaTeX), Mixed Arabic=Math (true RTL), or Plain Arabic Definition */}
                       {isArabicProse ? (
                         <div
                           dir="rtl"
@@ -466,20 +466,74 @@ export default function FormulaSheetModal({
                         >
                           {rawFormula}
                         </div>
-                      ) : (
-                        <div
-                          dir={hasArabicText ? 'rtl' : 'ltr'}
-                          className="p-3 rounded-xl border text-center font-bold text-base sm:text-lg overflow-x-auto py-3.5"
-                          style={{
-                            backgroundColor: 'var(--bg-inset)',
-                            borderColor: 'var(--border-subtle)',
-                            color: 'var(--text-primary)',
-                            unicodeBidi: hasArabicText ? 'plaintext' : undefined,
-                          }}
-                        >
-                          <MathRenderer text={rawFormula.startsWith('$$') ? rawFormula : `$$${rawFormula}$$`} />
-                        </div>
-                      )}
+                      ) : (() => {
+                        const cleanOuter = rawFormula.replace(/^\$\$|\$\$$/g, '').trim();
+                        const eqIdx = cleanOuter.indexOf('=');
+                        const lhs = eqIdx > 0 ? cleanOuter.slice(0, eqIdx).trim() : '';
+                        const rhs = eqIdx > 0 ? cleanOuter.slice(eqIdx + 1).trim() : '';
+                        const lhsHasAr = /[\u0600-\u06FF]/.test(lhs);
+                        const rhsHasAr = /[\u0600-\u06FF]/.test(rhs);
+                        const stripTextCmd = (s: string) =>
+                          s.replace(/^\\text\{([\s\S]*)\}$/, '$1').replace(/\\text\{([^}]*)\}/g, '$1').trim();
+
+                        if (eqIdx > 0 && lhsHasAr && !rhsHasAr) {
+                          return (
+                            <div
+                              dir="rtl"
+                              className="p-3.5 rounded-xl border flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 font-bold text-base sm:text-lg"
+                              style={{
+                                backgroundColor: 'var(--bg-inset)',
+                                borderColor: 'var(--border-subtle)',
+                                color: 'var(--text-primary)',
+                              }}
+                            >
+                              <span dir="rtl" className="text-right leading-relaxed">
+                                {stripTextCmd(lhs)}
+                              </span>
+                              <span aria-hidden="true">=</span>
+                              <span dir="ltr" className="inline-flex items-center">
+                                <MathRenderer text={`$${rhs}$`} />
+                              </span>
+                            </div>
+                          );
+                        }
+
+                        if (eqIdx > 0 && !lhsHasAr && rhsHasAr) {
+                          return (
+                            <div
+                              dir="rtl"
+                              className="p-3.5 rounded-xl border flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 font-bold text-base sm:text-lg"
+                              style={{
+                                backgroundColor: 'var(--bg-inset)',
+                                borderColor: 'var(--border-subtle)',
+                                color: 'var(--text-primary)',
+                              }}
+                            >
+                              <span dir="rtl" className="text-right leading-relaxed">
+                                {stripTextCmd(rhs)}
+                              </span>
+                              <span aria-hidden="true">=</span>
+                              <span dir="ltr" className="inline-flex items-center">
+                                <MathRenderer text={`$${lhs}$`} />
+                              </span>
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <div
+                            dir={hasArabicText ? 'rtl' : 'ltr'}
+                            className="p-3 rounded-xl border text-center font-bold text-base sm:text-lg overflow-x-auto py-3.5"
+                            style={{
+                              backgroundColor: 'var(--bg-inset)',
+                              borderColor: 'var(--border-subtle)',
+                              color: 'var(--text-primary)',
+                            }}
+                          >
+                            <MathRenderer text={rawFormula.startsWith('$$') ? rawFormula : `$$${rawFormula}$$`} />
+                          </div>
+                        );
+                      })()}
 
                       {/* Explanation */}
                       {item.explanation && (
