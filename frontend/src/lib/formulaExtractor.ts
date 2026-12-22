@@ -134,17 +134,68 @@ export function extractFormulasFromMarkdown(
     // Check if formula is already in items
     const alreadyFound = items.some(it => it.formula.includes(rawFormula) || rawFormula.includes(it.formula));
     if (!alreadyFound) {
-      // Find the ACTUAL nearest preceding Markdown heading at match.index (not the stale end-of-file heading)
+      // Derive the most specific label right at/above match.index:
+      // 1. Same markdown table row cell before $$...$$
+      // 2. Same line text before $$...$$
+      // 3. Nearest short bold/label line above (stopping at another $$ or heading)
+      // 4. Nearest preceding Markdown heading (#...)
       const beforeText = markdownText.slice(0, match.index);
       const beforeLines = beforeText.split('\n');
-      let nearestHeading = `المحاضرة ${lectureNum}`;
-      for (let k = beforeLines.length - 1; k >= 0; k--) {
-        const trimmed = beforeLines[k].trim();
-        if (trimmed.startsWith('#')) {
-          const cleaned = trimmed.replace(/^#+\s*/, '').replace(/\*\*|__/g, '').trim();
-          if (cleaned) {
-            nearestHeading = cleaned;
+      const currentPrefix = (beforeLines[beforeLines.length - 1] || '').trim();
+      const cleanLabel = (s: string) =>
+        s
+          .replace(/^#+\s*/, '')
+          .replace(/^[-*•|\d.)]+\s*/, '')
+          .replace(/\*\*|__/g, '')
+          .replace(/[:\-–—|]+$/g, '')
+          .replace(/^\s*[:\-–—|]+/g, '')
+          .trim();
+
+      let nearestTitle = '';
+
+      // 1 & 2. Check current line prefix (e.g. table cell "| متجه المماس | $$...$$" or "القانون: $$...$$")
+      if (currentPrefix) {
+        const parts = currentPrefix.split('|').map(p => cleanLabel(p)).filter(p => p.length >= 2);
+        const candidate = parts.length > 0 ? parts[parts.length - 1] : cleanLabel(currentPrefix);
+        if (candidate.length >= 2 && candidate.length <= 90 && !candidate.includes('$') && !candidate.startsWith('\\')) {
+          nearestTitle = candidate;
+        }
+      }
+
+      // 3. Check up to 3 non-empty lines above before another $$ or #
+      if (!nearestTitle) {
+        let checked = 0;
+        for (let k = beforeLines.length - 2; k >= 0 && checked < 3; k--) {
+          const trimmed = beforeLines[k].trim();
+          if (!trimmed || trimmed === '---' || trimmed === '***') continue;
+          if (trimmed.includes('$$')) break;
+          if (trimmed.startsWith('#')) {
+            const cleaned = cleanLabel(trimmed);
+            if (cleaned) nearestTitle = cleaned;
             break;
+          }
+          // Prefer short caption/bold lines (exclude long paragraphs)
+          const cleaned = cleanLabel(trimmed);
+          const isBoldOrBullet = trimmed.startsWith('**') || trimmed.startsWith('- ') || trimmed.startsWith('* ') || trimmed.endsWith(':') || trimmed.endsWith('：');
+          if (isBoldOrBullet && cleaned.length >= 3 && cleaned.length <= 90 && !cleaned.includes('$') && !cleaned.startsWith('\\')) {
+            nearestTitle = cleaned;
+            break;
+          }
+          checked++;
+        }
+      }
+
+      // 4. Fallback to nearest preceding # heading
+      if (!nearestTitle) {
+        nearestTitle = `المحاضرة ${lectureNum}`;
+        for (let k = beforeLines.length - 1; k >= 0; k--) {
+          const trimmed = beforeLines[k].trim();
+          if (trimmed.startsWith('#')) {
+            const cleaned = cleanLabel(trimmed);
+            if (cleaned) {
+              nearestTitle = cleaned;
+              break;
+            }
           }
         }
       }
@@ -156,7 +207,7 @@ export function extractFormulasFromMarkdown(
         lectureNum,
         lectureTitle,
         category: 'صيغة رياضية',
-        title: nearestHeading,
+        title: nearestTitle,
         formula: rawFormula,
         explanation: `صيغة معتمدة من المحاضرة ${lectureNum}`,
         rawText: rawFormula,
