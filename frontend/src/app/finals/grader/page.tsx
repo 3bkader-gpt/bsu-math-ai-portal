@@ -916,7 +916,9 @@ export default function ExamGraderPage() {
                   </div>
                 )}
 
-                {q.modelFix?.trim() && (
+                {q.trapsAndDeductions.length > 0 &&
+                  q.modelFix?.trim() &&
+                  !/لا\s*تحتاج\s*(لأي\s*)?تعديل/.test(q.modelFix) && (
                   <div
                     className="p-3 rounded-xl border text-xs space-y-1"
                     style={{
