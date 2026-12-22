@@ -173,7 +173,7 @@ export default function Home() {
             : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+        <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 shrink-0">
             <div
               style={{
@@ -224,7 +224,7 @@ export default function Home() {
         style={{ borderColor: 'var(--border-subtle)' }}
         className="border-b"
       >
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col md:flex-row md:items-end justify-between gap-3.5">
+        <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-5 flex flex-col md:flex-row md:items-end justify-between gap-3.5">
           <div className="text-right space-y-0.5 min-w-0">
             <h2
               className="text-lg sm:text-2xl font-extrabold tracking-tight leading-snug"
@@ -273,10 +273,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Main Content Layout — Resume Bar -> Today's Mission -> Editorial Subjects Index */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5" suppressHydrationWarning>
-        <SmartResumeCard />
-        <FinalsHomeBanner />
+      {/* Main Content Layout — Bento Mission + Resume Row -> Editorial Subjects Index */}
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-5 sm:py-6 space-y-6" suppressHydrationWarning>
+        <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-4 items-stretch [&>*:only-child]:lg:col-span-2">
+          <FinalsHomeBanner />
+          <SmartResumeCard />
+        </div>
 
         <SubjectsCatalogSection
           subjects={subjects}
@@ -300,7 +302,7 @@ export default function Home() {
         }}
         className="mt-12 border-t py-6 px-4 transition-colors"
       >
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
           <DeveloperCreditsPill
             isGirls={isGirls}
             onClick={() => setIsDevCreditsOpen(true)}

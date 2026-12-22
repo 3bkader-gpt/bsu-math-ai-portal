@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
 import content from '@/data/content.json';
 import { AcademicSubject } from '@/types/academic';
 import { SUBJECT_THEME_STYLES } from '@/lib/subjectMeta';
@@ -193,10 +192,6 @@ export default function SubjectsCatalogSection({
                     </div>
                   </div>
                 </div>
-                <ChevronLeft
-                  className="w-4 h-4 opacity-40 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0"
-                  style={{ color: 'var(--text-muted)' }}
-                />
               </Link>
             );
           })}

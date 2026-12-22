@@ -89,32 +89,41 @@ export function SmartResumeCard() {
     <Link
       href={targetUrl}
       onClick={handleResumeClick}
-      className="group w-full flex items-center justify-between gap-3 px-4 min-h-[44px] py-2 rounded-xl border transition-colors hover:border-[var(--border-strong)]"
+      className="group h-full w-full flex flex-col justify-between gap-3 p-4 sm:p-5 rounded-xl border transition-colors hover:border-[var(--border-strong)]"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-subtle)',
+        boxShadow: 'var(--card-shadow)',
       }}
     >
-      <div className="min-w-0 flex items-center gap-2 text-xs sm:text-[13px] truncate">
-        <span className="shrink-0 font-bold" style={{ color: 'var(--text-muted)' }}>
-          كمّل من آخر مرة:
-        </span>
-        <span className="font-extrabold truncate" style={{ color: 'var(--text-primary)' }}>
-          {displayName}
-        </span>
-        {positionLabel && (
-          <>
-            <span className="opacity-40 shrink-0">·</span>
-            <span className="shrink-0 font-semibold tabular-nums" style={{ color: 'var(--accent)' }}>
+      <div className="space-y-1.5 min-w-0">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-bold" style={{ color: 'var(--text-muted)' }}>
+            كمّل من آخر مرة
+          </span>
+          {positionLabel && (
+            <span className="font-semibold tabular-nums shrink-0" style={{ color: 'var(--accent)' }}>
               {positionLabel}
             </span>
-          </>
+          )}
+        </div>
+        <h3
+          className="text-sm sm:text-[15px] font-extrabold leading-snug line-clamp-2 group-hover:underline"
+          style={{ color: 'var(--text-primary)' }}
+        >
+          {displayName}
+        </h3>
+        {subjectName && lectureTitle && subjectName !== lectureTitle && (
+          <p className="text-xs font-medium truncate" style={{ color: 'var(--text-muted)' }}>
+            {subjectName}
+          </p>
         )}
       </div>
-      <ArrowLeft
-        className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
-        style={{ color: 'var(--text-muted)' }}
-      />
+
+      <div className="flex items-center justify-end gap-1.5 text-xs font-bold pt-1" style={{ color: 'var(--accent)' }}>
+        <span>متابعة للمذاكرة</span>
+        <ArrowLeft className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:-translate-x-0.5" />
+      </div>
     </Link>
   );
 }
