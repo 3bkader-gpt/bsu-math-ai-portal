@@ -359,13 +359,18 @@ export default function FormulaSheetModal({
                     catBorder = 'rgba(245, 158, 11, 0.3)';
                   }
 
+                  const rawFormula = (item.formula || '').trim();
+                  const hasArabicText = /[\u0600-\u06FF]/.test(rawFormula);
+                  const hasLatexSyntax = /\\[a-zA-Z]+|[_^{}]/.test(rawFormula);
+                  const isArabicProse = hasArabicText && !hasLatexSyntax;
+
                   return (
                     <div
                       key={item.id}
-                      className="formula-print-card p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-all hover:border-emerald-500/50 shadow-xs"
+                      className="formula-print-card p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-colors hover:border-[var(--border-strong)] shadow-xs"
                       style={{
-                        backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
-                        borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-subtle)',
                       }}
                     >
                       {/* Top Bar: Category & Lecture */}
@@ -377,24 +382,24 @@ export default function FormulaSheetModal({
                           >
                             {item.category}
                           </span>
-                          <span className="text-[11px] font-semibold text-gray-400">
+                          <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
                             المحاضرة {item.lectureNum}
                           </span>
                         </div>
 
-                        {/* Copy LaTeX button (no-print) */}
+                        {/* Copy button (no-print) */}
                         <button
                           type="button"
-                          onClick={() => handleCopy(item.id, item.formula)}
-                          className="no-print inline-flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-lg border transition-all cursor-pointer hover:bg-white/5 active:scale-95"
+                          onClick={() => handleCopy(item.id, rawFormula)}
+                          className="no-print inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg border transition-colors cursor-pointer hover:bg-[var(--bg-inset)]"
                           style={{
-                            borderColor: isCopied ? '#10B981' : 'var(--border-subtle)',
-                            color: isCopied ? '#10B981' : 'var(--text-muted)',
+                            borderColor: isCopied ? 'var(--status-done)' : 'var(--border-subtle)',
+                            color: isCopied ? 'var(--status-done)' : 'var(--text-muted)',
                           }}
-                          title="نسخ صيغة الـ LaTeX للحافظة"
+                          title={isArabicProse ? 'نسخ النص للحافظة' : 'نسخ صيغة الـ LaTeX للحافظة'}
                         >
                           {isCopied ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <Copy className="w-3.5 h-3.5" />}
-                          <span>{isCopied ? 'تم النسخ' : 'نسخ LaTeX'}</span>
+                          <span>{isCopied ? 'تم النسخ' : isArabicProse ? 'نسخ النص' : 'نسخ LaTeX'}</span>
                         </button>
                       </div>
 
@@ -403,17 +408,31 @@ export default function FormulaSheetModal({
                         {item.title}
                       </h4>
 
-                      {/* Rendered Math Formula */}
-                      <div
-                        className="p-3 rounded-xl border text-center font-bold text-base sm:text-lg overflow-x-auto py-3.5"
-                        style={{
-                          backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : '#FFFFFF',
-                          borderColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)',
-                          color: 'var(--text-primary)',
-                        }}
-                      >
-                        <MathRenderer text={item.formula.startsWith('$$') ? item.formula : `$$${item.formula}$$`} />
-                      </div>
+                      {/* Rendered Formula (LaTeX) or Clean RTL Arabic Definition */}
+                      {isArabicProse ? (
+                        <div
+                          dir="rtl"
+                          className="p-3.5 rounded-xl border text-right font-semibold text-sm sm:text-base leading-relaxed"
+                          style={{
+                            backgroundColor: 'var(--bg-inset)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          {rawFormula}
+                        </div>
+                      ) : (
+                        <div
+                          className="p-3 rounded-xl border text-center font-bold text-base sm:text-lg overflow-x-auto py-3.5"
+                          style={{
+                            backgroundColor: 'var(--bg-inset)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          <MathRenderer text={rawFormula.startsWith('$$') ? rawFormula : `$$${rawFormula}$$`} />
+                        </div>
+                      )}
 
                       {/* Explanation */}
                       {item.explanation && (
