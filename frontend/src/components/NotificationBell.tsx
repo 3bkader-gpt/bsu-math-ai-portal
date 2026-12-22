@@ -171,7 +171,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
         {/* Unread Counter Badge — WCAG AA >= 5:1 contrast */}
         {unreadCount > 0 && (
           <span
-            className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-[20px] px-1 text-[11px] font-black text-white rounded-full transition-transform duration-300 scale-100 shadow-sm tabular-nums"
+            className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-[20px] px-1 text-xs font-black text-white rounded-full transition-transform duration-300 scale-100 shadow-sm tabular-nums"
             style={{
               backgroundColor: isGirls ? '#BE123C' : '#B45309',
               boxShadow: glowShadow,

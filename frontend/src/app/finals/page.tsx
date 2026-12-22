@@ -435,7 +435,7 @@ export default function FinalsHubPage() {
                     >
                       <span>{opt.label}</span>
                       <span
-                        className="text-[11px] font-extrabold tabular-nums px-1.5 py-0.5 rounded-md"
+                        className="text-xs font-extrabold tabular-nums px-1.5 py-0.5 rounded-md"
                         style={{
                           backgroundColor: active ? 'rgba(0, 0, 0, 0.14)' : 'var(--bg-inset)',
                           color: active ? 'var(--accent-fg)' : 'var(--text-muted)',
@@ -503,7 +503,7 @@ export default function FinalsHubPage() {
                           <div className="min-w-0 space-y-1.5">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
-                                className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
+                                className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold"
                                 style={{
                                   backgroundColor:
                                     subject.category === 'specialty'
@@ -519,7 +519,7 @@ export default function FinalsHubPage() {
                               </span>
                               {isComplete && (
                                 <span
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold"
                                   style={{
                                     backgroundColor: 'var(--status-done-bg)',
                                     color: 'var(--status-done)',
@@ -560,14 +560,14 @@ export default function FinalsHubPage() {
                                 <div className="text-base font-extrabold leading-none tabular-nums">
                                   {days}
                                 </div>
-                                <div className="text-[10px] font-bold mt-1 opacity-85">
+                                <div className="text-xs font-bold mt-1 opacity-90">
                                   يوم
                                 </div>
                               </>
                             ) : days === 0 ? (
                               <div className="text-xs font-extrabold py-1">اليوم</div>
                             ) : (
-                              <div className="text-[11px] font-bold py-1">انتهى</div>
+                              <div className="text-xs font-bold py-1">انتهى</div>
                             )}
                           </div>
                         </div>
@@ -632,7 +632,7 @@ export default function FinalsHubPage() {
                       >
                         {subject.isExternalPlatform ? (
                           <span
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold"
                             style={{
                               backgroundColor: 'var(--bg-inset)',
                               color: 'var(--text-secondary)',

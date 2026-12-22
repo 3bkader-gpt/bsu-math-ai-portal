@@ -197,14 +197,24 @@ export default function LectureQuizEngine({
     }
   }, [currentQuestionIdx, quizMode]);
 
-  // Desktop keyboard shortcuts: Enter / ArrowLeft (RTL next), ArrowRight (RTL prev)
+  // Desktop keyboard shortcuts: 1-4 select option, Enter / ArrowLeft (RTL next), ArrowRight (RTL prev)
   useEffect(() => {
     if (quizMode !== 'test' || quizQuestions.length === 0) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return;
-      if (e.key === 'Enter' && target?.tagName?.toLowerCase() !== 'button') {
+      if (e.key >= '1' && e.key <= '4') {
+        const optIdx = Number(e.key) - 1;
+        const btn = document.querySelector<HTMLButtonElement>(
+          `[data-quiz-option="${currentQuestionIdx}-${optIdx}"]`
+        );
+        if (btn && !btn.disabled) {
+          e.preventDefault();
+          btn.click();
+        }
+      } else if (e.key === 'Enter' && target?.tagName?.toLowerCase() !== 'button') {
         if (currentQuestionIdx < quizQuestions.length - 1) {
           e.preventDefault();
           const nextIdx = currentQuestionIdx + 1;
@@ -1245,6 +1255,7 @@ export default function LectureQuizEngine({
                       <button
                         key={optIdx}
                         type="button"
+                        data-quiz-option={`${qIdx}-${optIdx}`}
                         disabled={isAnswered}
                         onClick={() => {
                           const next = { ...userAnswers, [qIdx]: optIdx };
