@@ -483,14 +483,16 @@ export default function FormulaSheetModal({
                         </button>
                       </div>
 
-                      {/* Title (strip redundant leading category prefix like "صيغة رياضية (...)") */}
+                      {/* Title (strip redundant leading category prefix & render inline KaTeX math) */}
                       <h4 className="text-sm sm:text-base font-black leading-snug" style={{ color: 'var(--text-primary)' }}>
-                        {(() => {
-                          const t = (item.title || '').trim();
-                          const match = t.match(/^صيغة رياضية\s*\(([\s\S]*)\)$/);
-                          if (match) return match[1].trim();
-                          return t.replace(/^صيغة رياضية\s*[:\-–—]?\s*/, '').trim() || t;
-                        })()}
+                        <MathRenderer
+                          text={(() => {
+                            const t = (item.title || '').trim();
+                            const match = t.match(/^صيغة رياضية\s*\(([\s\S]*)\)$/);
+                            if (match) return match[1].trim();
+                            return t.replace(/^صيغة رياضية\s*[:\-–—]?\s*/, '').trim() || t;
+                          })()}
+                        />
                       </h4>
 
                       {/* Rendered Formula (LaTeX), Mixed Arabic=Math (true RTL), or Plain Arabic Definition */}
