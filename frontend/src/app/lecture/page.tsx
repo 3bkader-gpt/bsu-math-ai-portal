@@ -919,31 +919,20 @@ function LectureContent() {
                     key={pdf.id}
                     onClick={() => !downloadingAssetId && handleDownloadOriginalFile(info.downloadUrl, info.suggestedFilename, pdf.id)}
                     style={{
-                      backgroundColor: isDark
-                        ? (isBook ? 'rgba(59, 130, 246, 0.12)' : 'rgba(245, 158, 11, 0.12)')
-                        : (isBook ? 'rgba(59, 130, 246, 0.06)' : 'rgba(245, 158, 11, 0.06)'),
-                      borderColor: isDark
-                        ? (isBook ? 'rgba(59, 130, 246, 0.35)' : 'rgba(245, 158, 11, 0.35)')
-                        : (isBook ? '#BFDBFE' : '#FDE68A'),
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-subtle)',
+                      borderRightColor: isBook ? 'var(--accent)' : 'var(--status-warn)',
                     }}
-                    className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer group hover:scale-[1.01] active:scale-[0.99] shadow-xs ${
-                      isBook
-                        ? 'hover:border-blue-500 hover:bg-blue-500/10'
-                        : 'hover:border-amber-500 hover:bg-amber-500/10'
-                    }`}
+                    className="p-3.5 sm:p-4 rounded-xl border border-r-2 transition-colors flex items-center justify-between gap-3 cursor-pointer group hover:border-[var(--border-strong)]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {/* Icon Container */}
                       <div
                         style={{
-                          backgroundColor: isDark
-                            ? (isBook ? 'rgba(59, 130, 246, 0.25)' : 'rgba(245, 158, 11, 0.25)')
-                            : (isBook ? 'rgba(59, 130, 246, 0.15)' : 'rgba(245, 158, 11, 0.15)'),
-                          color: isDark
-                            ? (isBook ? '#93C5FD' : '#FCD34D')
-                            : (isBook ? '#1D4ED8' : '#B45309'),
+                          backgroundColor: isBook ? 'var(--accent-soft)' : 'var(--status-warn-bg)',
+                          color: isBook ? 'var(--accent)' : 'var(--status-warn)',
                         }}
-                        className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-xl shadow-xs"
+                        className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-lg"
                       >
                         {info.badgeEmoji}
                       </div>
@@ -955,9 +944,8 @@ function LectureContent() {
                             style={{
                               backgroundColor: isBook ? 'var(--accent-soft)' : 'var(--status-warn-bg)',
                               color: isBook ? 'var(--accent)' : 'var(--status-warn)',
-                              borderColor: isBook ? 'var(--accent)' : 'var(--status-warn)',
                             }}
-                            className="text-xs font-extrabold px-2 py-0.5 rounded-md border"
+                            className="text-xs font-extrabold px-2 py-0.5 rounded-md"
                           >
                             {info.badgeText}
                           </span>
@@ -997,17 +985,17 @@ function LectureContent() {
                         type="button"
                         disabled={downloadingAssetId !== null}
                         style={{
-                          backgroundColor: isBook ? '#2563EB' : '#D97706',
-                          borderColor: isBook ? '#1D4ED8' : '#B45309',
+                          backgroundColor: isBook ? 'var(--accent)' : 'var(--status-warn)',
+                          color: isBook ? 'var(--accent-fg)' : '#141008',
                         }}
-                        className="w-10 h-10 rounded-xl flex items-center justify-center transition-all shadow-xs border cursor-pointer hover:scale-105 active:scale-95 text-white"
+                        className="w-10 h-10 rounded-xl flex items-center justify-center transition-opacity cursor-pointer hover:opacity-90 active:opacity-80"
                         title={`تحميل ${info.title}`}
                         aria-label={`تحميل ${info.title}`}
                       >
                         {isDownloading ? (
-                          <Loader2 className="w-4 h-4 animate-spin text-white" />
+                          <Loader2 className="w-4 h-4 animate-spin" />
                         ) : (
-                          <Download className="w-4 h-4 text-white group-hover:translate-y-0.5 transition-transform" />
+                          <Download className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
                         )}
                       </button>
                     </div>

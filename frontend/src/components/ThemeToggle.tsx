@@ -180,6 +180,14 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       // fallback
     }
     setMounted(true);
+
+    const handleExternalThemeChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ persona?: PersonaType; mode?: ModeType }>).detail;
+      if (detail?.persona) setPersona(detail.persona);
+      if (detail?.mode) setMode(detail.mode);
+    };
+    window.addEventListener('bsu_theme_changed', handleExternalThemeChange);
+    return () => window.removeEventListener('bsu_theme_changed', handleExternalThemeChange);
   }, []);
 
   const handlePersonaChange = (newPersona: PersonaType) => {
@@ -226,14 +234,14 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
         <button
           type="button"
           onClick={() => handlePersonaChange('boys')}
-          title="النسخة الشبابية: طابع تيل كلاسيكي وستيلث تكنو"
+          title="النسخة الشبابية: طابع أكاديمي دافئ"
           className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${!isGirls
-              ? 'shadow-sm text-white scale-[1.02]'
-              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 opacity-75'
+              ? 'shadow-sm'
+              : 'opacity-75 hover:opacity-100'
             }`}
           style={{
-            backgroundColor: !isGirls ? (isDark ? 'var(--accent-soft)' : '#115E59') : 'transparent',
-            color: !isGirls ? (isDark ? '#EBB652' : '#FFFFFF') : undefined,
+            backgroundColor: !isGirls ? (isDark ? 'var(--accent-soft)' : '#0F625B') : 'transparent',
+            color: !isGirls ? (isDark ? '#EBB652' : '#FFFFFF') : 'var(--text-muted)',
             border: !isGirls && isDark ? '1px solid rgba(226, 163, 54, 0.30)' : '1px solid transparent',
           }}
         >
@@ -244,14 +252,15 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
         <button
           type="button"
           onClick={() => handlePersonaChange('girls')}
-          title="نسخة البنات: درجات كوزي روز بودري وميدنايت بيري"
+          title="نسخة البنات: درجات برقوقي دافئ وروز هادئ"
           className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${isGirls
-              ? 'shadow-sm text-white scale-[1.02]'
-              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 opacity-75'
+              ? 'shadow-sm'
+              : 'opacity-75 hover:opacity-100'
             }`}
           style={{
-            backgroundColor: isGirls ? (isDark ? '#E5738A' : '#C46D82') : 'transparent',
-            color: isGirls ? (isDark ? '#1F090E' : '#FFFFFF') : undefined,
+            backgroundColor: isGirls ? (isDark ? 'var(--accent-soft)' : '#B03E5B') : 'transparent',
+            color: isGirls ? (isDark ? '#EE889D' : '#FFFFFF') : 'var(--text-muted)',
+            border: isGirls && isDark ? '1px solid rgba(229, 115, 138, 0.32)' : '1px solid transparent',
           }}
         >
           <span>🎀</span>
