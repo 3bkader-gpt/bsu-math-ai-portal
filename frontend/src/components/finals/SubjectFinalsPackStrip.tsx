@@ -16,7 +16,10 @@ interface SubjectFinalsPackStripProps {
 }
 
 export default function SubjectFinalsPackStrip({ subjectId }: SubjectFinalsPackStripProps) {
-  const todayISO = useMemo(() => getCairoDateISO(), []);
+  const [todayISO, setTodayISO] = React.useState<string>(() => getCairoDateISO());
+  React.useEffect(() => {
+    setTodayISO(getCairoDateISO());
+  }, []);
   const finalsSubject = useMemo(
     () => (subjectId ? getFinalsSubjectById(subjectId) : undefined),
     [subjectId]
@@ -51,7 +54,7 @@ export default function SubjectFinalsPackStrip({ subjectId }: SubjectFinalsPackS
             }}
           >
             <Calendar className="w-3 h-3 shrink-0" />
-            <span>
+            <span suppressHydrationWarning>
               {formatArabicDateFull(finalsSubject.examDate)} ·{' '}
               {days > 0 ? `باقي ${days} يوم` : days === 0 ? 'اليوم' : 'انتهى'}
             </span>

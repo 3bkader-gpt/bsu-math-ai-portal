@@ -399,22 +399,18 @@ export default function FocusAmbienceModal({
                     onClick={() => handleSelectAmbient(opt.type)}
                     className="p-3 rounded-2xl border text-center transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
                     style={{
-                      backgroundColor: isSelected
-                        ? (isGirls ? 'rgba(244, 63, 94, 0.18)' : 'rgba(168, 85, 247, 0.18)')
-                        : (isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)'),
-                      borderColor: isSelected
-                        ? (isGirls ? '#F43F5E' : '#A855F7')
-                        : (isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)'),
+                      backgroundColor: isSelected ? 'var(--accent-soft)' : 'var(--bg-inset)',
+                      borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)',
                     }}
                   >
                     <span className="text-xl block mb-1">{opt.emoji}</span>
                     <span 
                       className="block text-xs font-black truncate"
-                      style={{ color: isSelected ? (isGirls ? '#FB7185' : '#C084FC') : (isDark ? '#F8FAFC' : '#0F172A') }}
+                      style={{ color: isSelected ? 'var(--accent)' : 'var(--text-primary)' }}
                     >
                       {opt.title}
                     </span>
-                    <span className="block text-[10px] font-semibold opacity-60 truncate mt-0.5" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                    <span className="block text-[11px] font-semibold truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
                       {opt.sub}
                     </span>
                   </button>
@@ -427,11 +423,11 @@ export default function FocusAmbienceModal({
               <div 
                 className="p-3 rounded-2xl border flex items-center gap-3 animate-in fade-in"
                 style={{
-                  backgroundColor: isDark ? 'rgba(15, 23, 42, 0.3)' : 'rgba(248, 250, 252, 0.6)',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)',
+                  backgroundColor: 'var(--bg-inset)',
+                  borderColor: 'var(--border-subtle)',
                 }}
               >
-                {volume === 0 ? <VolumeX className="w-4 h-4 opacity-50" /> : <Volume2 className="w-4 h-4 text-purple-400" />}
+                {volume === 0 ? <VolumeX className="w-4 h-4" style={{ color: 'var(--text-muted)' }} /> : <Volume2 className="w-4 h-4" style={{ color: 'var(--accent)' }} />}
                 <input
                   type="range"
                   min="0"
@@ -439,9 +435,10 @@ export default function FocusAmbienceModal({
                   step="0.05"
                   value={volume}
                   onChange={handleVolumeChange}
-                  className="flex-1 accent-purple-500 cursor-pointer h-1.5 rounded-lg"
+                  className="flex-1 cursor-pointer h-1.5 rounded-lg"
+                  style={{ accentColor: 'var(--accent)' }}
                 />
-                <span className="text-xs font-bold w-10 text-left opacity-75" style={{ color: isDark ? '#CBD5E1' : '#475569' }}>
+                <span className="text-xs font-bold w-10 text-left tabular-nums" style={{ color: 'var(--text-secondary)' }}>
                   {Math.round(volume * 100)}%
                 </span>
               </div>
@@ -452,24 +449,24 @@ export default function FocusAmbienceModal({
 
         {/* Modal Footer */}
         <div 
-          className="p-3.5 sm:p-4 border-t flex items-center justify-between text-xs"
+          className="p-3.5 sm:p-4 border-t flex items-center justify-between gap-3 text-xs"
           style={{
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.6)' : 'rgba(248, 250, 252, 0.8)',
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-inset)',
           }}
         >
-          <div className="text-[11px] font-bold opacity-75" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
-            الصوت يظل يعمل في الخلفية أثناء حل الكويزات أو تصفح الملخصات 🎧
+          <div className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+            الصوت يظل يعمل في الخلفية أثناء حل الكويزات أو تصفح الملخصات
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl border text-xs font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl border text-xs font-bold transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
             style={{
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
-              color: isDark ? '#CBD5E1' : '#334155',
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-primary)',
             }}
           >
             إغلاق ومتابعة المذاكرة

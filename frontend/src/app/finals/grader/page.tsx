@@ -511,7 +511,7 @@ export default function ExamGraderPage() {
       <FinalsHeader
         title="مصحح الامتحان"
         backHref="/subject?id=3"
-        backLabel="تدريس مصغر"
+        backLabel="رجوع"
         readinessLabel={remaining !== undefined ? `باقي لك ${remaining}/${dailyLimit} اليوم` : undefined}
       />
 

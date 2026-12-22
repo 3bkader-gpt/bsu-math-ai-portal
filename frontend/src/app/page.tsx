@@ -209,7 +209,7 @@ export default function Home() {
                 backgroundColor: 'var(--bg-inset)',
                 color: 'var(--text-primary)',
               }}
-              className="w-10 h-10 rounded-xl flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
+              className="w-11 h-11 rounded-xl flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
               title="القائمة وأدوات المذاكرة"
               aria-label="القائمة وأدوات المذاكرة"
             >
@@ -310,7 +310,7 @@ export default function Home() {
 
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 transition-colors opacity-70 hover:opacity-100"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-2 transition-colors opacity-80 hover:opacity-100"
             style={{ color: 'var(--text-muted)' }}
           >
             <Lock className="w-3 h-3" />

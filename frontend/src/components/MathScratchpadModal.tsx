@@ -72,11 +72,11 @@ export default function MathScratchpadModal({
   }, [isOpen, isDark]);
 
   const drawCanvasGrid = (ctx: CanvasRenderingContext2D, width: number, height: number, dark: boolean) => {
-    ctx.fillStyle = dark ? '#0F172A' : '#F8FAFC';
+    ctx.fillStyle = dark ? '#151310' : '#F6F2E9';
     ctx.fillRect(0, 0, width, height);
 
     // Subtle math graph paper grid
-    ctx.strokeStyle = dark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.04)';
+    ctx.strokeStyle = dark ? 'rgba(242, 237, 228, 0.05)' : 'rgba(15, 31, 31, 0.06)';
     ctx.lineWidth = 1;
 
     const gridSize = 24;
@@ -117,7 +117,7 @@ export default function MathScratchpadModal({
     ctx.moveTo(x, y);
 
     if (tool === 'eraser') {
-      ctx.strokeStyle = isDark ? '#0F172A' : '#F8FAFC';
+      ctx.strokeStyle = isDark ? '#151310' : '#F6F2E9';
       ctx.lineWidth = penWidth * 5;
     } else {
       ctx.strokeStyle = penColor;
@@ -239,9 +239,9 @@ export default function MathScratchpadModal({
 
   if (!isOpen) return null;
 
-  const penColors = isDark 
-    ? ['#F8FAFC', '#60A5FA', '#34D399', '#F472B6', '#FBBF24'] 
-    : ['#0F172A', '#2563EB', '#059669', '#E11D48', '#D97706'];
+  const penColors = isDark
+    ? ['#F2EDE4', '#E2A336', '#47C98E', '#E5738A', '#EF6461']
+    : ['#0F1F1F', '#0F625B', '#047857', '#B03E5B', '#B45309'];
 
   return (
     <div 
@@ -336,11 +336,12 @@ export default function MathScratchpadModal({
                     setPenColor(c);
                     setTool('pen');
                   }}
-                  className="w-5 h-5 rounded-full border transition-transform hover:scale-125 cursor-pointer"
+                  aria-label={`لون القلم ${c}`}
+                  className="w-6 h-6 rounded-full border transition-transform hover:scale-110 cursor-pointer"
                   style={{
                     backgroundColor: c,
-                    borderColor: penColor === c ? '#FFFFFF' : 'transparent',
-                    boxShadow: penColor === c ? '0 0 0 2px #3B82F6' : 'none',
+                    borderColor: penColor === c ? 'var(--bg-surface)' : 'transparent',
+                    boxShadow: penColor === c ? '0 0 0 2px var(--accent)' : 'none',
                   }}
                 />
               ))}
@@ -351,13 +352,14 @@ export default function MathScratchpadModal({
               type="button"
               onClick={handleUndo}
               disabled={undoStack.length <= 1}
-              className="p-1.5 rounded-xl border transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+              className="min-w-[38px] min-h-[38px] p-1.5 rounded-xl border transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
               style={{
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
-                color: isDark ? '#CBD5E1' : '#475569',
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
               }}
               title="تراجع"
+              aria-label="تراجع"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -366,13 +368,14 @@ export default function MathScratchpadModal({
             <button
               type="button"
               onClick={handleClear}
-              className="p-1.5 rounded-xl border transition-all hover:text-rose-400 cursor-pointer"
+              className="min-w-[38px] min-h-[38px] p-1.5 rounded-xl border transition-all hover:text-[var(--status-urgent)] cursor-pointer flex items-center justify-center"
               style={{
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
-                color: isDark ? '#CBD5E1' : '#475569',
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
               }}
               title="مسح المسودة بالكامل"
+              aria-label="مسح المسودة بالكامل"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -381,15 +384,11 @@ export default function MathScratchpadModal({
             <button
               type="button"
               onClick={() => setIsCalcOpen(!isCalcOpen)}
-              className="px-2.5 py-1.5 rounded-xl border text-xs font-black transition-all cursor-pointer flex items-center gap-1.5"
+              className="min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs font-black transition-all cursor-pointer flex items-center gap-1.5"
               style={{
-                backgroundColor: isCalcOpen
-                  ? 'rgba(168, 85, 247, 0.2)'
-                  : (isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)'),
-                borderColor: isCalcOpen
-                  ? '#A855F7'
-                  : (isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)'),
-                color: isCalcOpen ? '#D8B4FE' : (isDark ? '#CBD5E1' : '#475569'),
+                backgroundColor: isCalcOpen ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                borderColor: isCalcOpen ? 'var(--accent)' : 'var(--border-subtle)',
+                color: isCalcOpen ? 'var(--accent)' : 'var(--text-secondary)',
               }}
             >
               <Calculator className="w-3.5 h-3.5" />
@@ -400,11 +399,12 @@ export default function MathScratchpadModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl border transition-all hover:scale-105 active:scale-95 cursor-pointer mr-1"
+              aria-label="إغلاق"
+              className="min-w-[38px] min-h-[38px] p-1.5 rounded-xl border transition-all hover:opacity-80 cursor-pointer mr-1 flex items-center justify-center"
               style={{
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
-                color: isDark ? '#94A3B8' : '#64748B',
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
               }}
             >
               <X className="w-4 h-4" />
@@ -466,9 +466,9 @@ export default function MathScratchpadModal({
                     }}
                     className="p-1.5 rounded-lg border text-center transition-all hover:scale-105 active:scale-95 cursor-pointer font-black"
                     style={{
-                      backgroundColor: k === 'C' ? 'rgba(239, 68, 68, 0.15)' : (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.9)'),
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)',
-                      color: k === 'C' ? '#FCA5A5' : (isDark ? '#F8FAFC' : '#0F172A'),
+                      backgroundColor: k === 'C' ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
+                      borderColor: 'var(--border-subtle)',
+                      color: k === 'C' ? 'var(--status-urgent)' : 'var(--text-primary)',
                     }}
                   >
                     {k}
@@ -504,9 +504,9 @@ export default function MathScratchpadModal({
                     onClick={() => appendCalc(k)}
                     className="p-1.5 rounded-lg border text-center transition-all hover:scale-105 active:scale-95 cursor-pointer font-black"
                     style={{
-                      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.9)',
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)',
-                      color: isDark ? '#F8FAFC' : '#0F172A',
+                      backgroundColor: 'var(--bg-inset)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-primary)',
                     }}
                   >
                     {k}

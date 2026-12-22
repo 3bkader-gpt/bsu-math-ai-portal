@@ -79,7 +79,7 @@ export function DeveloperCreditsPill({
       <button
         type="button"
         onClick={onClick}
-        className="font-semibold underline underline-offset-4 decoration-[var(--border-strong)] transition-colors hover:text-[var(--accent)] cursor-pointer py-2.5 -my-2.5 px-1 -mx-1"
+        className="min-h-[44px] inline-flex items-center font-semibold underline underline-offset-4 decoration-[var(--border-strong)] transition-colors hover:text-[var(--accent)] cursor-pointer px-1.5 -mx-1.5"
         style={{ color: 'var(--text-secondary)' }}
         title="بطاقة صانع ومطور المنصة"
       >
