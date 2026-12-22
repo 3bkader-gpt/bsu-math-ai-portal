@@ -213,7 +213,7 @@ export function MobileNavDrawer({
                 borderColor: 'var(--border-subtle)',
               }}
             >
-              {isGirls ? '🎀' : <GraduationCap className="w-4.5 h-4.5" style={{ color: 'var(--accent-primary)' }} />}
+              {<GraduationCap className="w-4.5 h-4.5" style={{ color: 'var(--accent-primary)' }} />}
             </div>
             <div>
               <h2 className="text-sm font-extrabold tracking-tight">إعدادات المنصة</h2>
@@ -264,7 +264,7 @@ export function MobileNavDrawer({
                   <span className="block text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>
                     {studentName ? studentName : 'طالب تانية رياضيات'}
                   </span>
-                  <span className="block text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                  <span className="block text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>
                     كلية التربية · دفعة 2026
                   </span>
                 </div>
@@ -277,7 +277,7 @@ export function MobileNavDrawer({
                     onClose();
                     setTimeout(onOpenEditProfile, 150);
                   }}
-                  className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg border transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
+                  className="text-[12px] font-bold px-2.5 py-1.5 rounded-[8px] border transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
                   style={{
                     backgroundColor: 'var(--bg-surface)',
                     borderColor: 'var(--border-subtle)',
@@ -289,7 +289,7 @@ export function MobileNavDrawer({
               )}
             </div>
             <div className="pt-1 border-t flex items-center justify-between" style={{ borderColor: 'var(--border-subtle)' }}>
-              <span className="text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>
                 تقدمك ونقاطك
               </span>
               <StudentGamificationPill isGirls={isGirls} isDark={isDark} />
@@ -298,7 +298,7 @@ export function MobileNavDrawer({
 
           {/* Group 1: Revision & Exams */}
           <div className="space-y-1.5">
-            <h3 className="text-[11px] font-bold tracking-wide px-1" style={{ color: 'var(--text-muted)' }}>
+            <h3 className="text-[12px] font-bold tracking-wide px-1" style={{ color: 'var(--text-muted)' }}>
               المراجعة والامتحانات
             </h3>
 
@@ -306,12 +306,12 @@ export function MobileNavDrawer({
               <Link
                 href="/books"
                 onClick={onClose}
-                className="w-full flex items-center justify-between px-3 min-h-[40px] rounded-xl text-xs sm:text-[13px] font-bold transition-colors hover:bg-[var(--bg-inset)]"
+                className="w-full flex items-center justify-between px-3 min-h-[44px] rounded-[8px] text-[13px] font-bold transition-colors hover:bg-[var(--bg-inset)]"
                 style={{ color: 'var(--text-primary)' }}
               >
                 <div className="flex items-center gap-2.5">
                   <BookOpen className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
-                  <span>كتب الدكاترة PDF (١١ مادة)</span>
+                  <span>كتب الدكاترة PDF (11 مادة)</span>
                 </div>
                 <ChevronLeft className="w-4 h-4 opacity-45" />
               </Link>
@@ -405,7 +405,7 @@ export function MobileNavDrawer({
 
           {/* Group 2: Study Tools (separated by hairline divider) */}
           <div className="space-y-1.5 pt-3 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-            <h3 className="text-[11px] font-bold tracking-wide px-1" style={{ color: 'var(--text-muted)' }}>
+            <h3 className="text-[12px] font-bold tracking-wide px-1" style={{ color: 'var(--text-muted)' }}>
               أدوات المذاكرة
             </h3>
 
@@ -511,7 +511,7 @@ export function MobileNavDrawer({
                 </span>
               </div>
               <div 
-                className="p-1 rounded-2xl border grid grid-cols-2 gap-1"
+                className="p-1 rounded-[14px] border grid grid-cols-2 gap-1"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -555,7 +555,7 @@ export function MobileNavDrawer({
                 </span>
               </div>
               <div 
-                className="p-1 rounded-2xl border grid grid-cols-2 gap-1"
+                className="p-1 rounded-[14px] border grid grid-cols-2 gap-1"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -601,7 +601,7 @@ export function MobileNavDrawer({
                 </span>
               </div>
               <div 
-                className="p-1 rounded-2xl border grid grid-cols-2 gap-1"
+                className="p-1 rounded-[14px] border grid grid-cols-2 gap-1"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',

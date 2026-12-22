@@ -46,7 +46,7 @@ export default function SubjectFinalsPackStrip({ subjectId }: SubjectFinalsPackS
         >
           <span>ملفات الفاينال لهذه المادة</span>
           <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold border tabular-nums"
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[12px] font-bold border tabular-nums"
             style={{
               backgroundColor: isUrgent ? 'var(--status-urgent-bg)' : 'var(--bg-surface)',
               borderColor: isUrgent ? 'var(--status-urgent)' : 'var(--border-subtle)',

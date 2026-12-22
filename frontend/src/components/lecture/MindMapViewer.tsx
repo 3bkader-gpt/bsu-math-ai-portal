@@ -299,7 +299,7 @@ export default function MindMapViewer({
                 backgroundColor: isGirls ? 'rgba(236, 72, 153, 0.15)' : 'rgba(20, 184, 166, 0.15)',
                 color: isGirls ? '#EC4899' : '#14B8A6',
               }}
-              className="text-[11px] font-black px-2.5 py-0.5 rounded-full font-mono"
+              className="text-[12px] font-black px-2.5 py-0.5 rounded-full font-mono"
             >
               {totalNodes} مفهوم مترابط
             </span>

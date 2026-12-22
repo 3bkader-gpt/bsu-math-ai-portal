@@ -117,7 +117,7 @@ export function StudyHeatmap({
           </h4>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] font-bold">
+        <div className="flex items-center gap-1.5 text-[12px] font-bold">
           <span
             style={{
               backgroundColor: isGirls
@@ -188,7 +188,7 @@ export function StudyHeatmap({
       )}
 
       {/* Interactive Day Details + Intensity Legend */}
-      <div className="flex items-center justify-between gap-2 pt-1 border-t border-black/5 dark:border-white/5 text-[11px]">
+      <div className="flex items-center justify-between gap-2 pt-1 border-t border-black/5 dark:border-white/5 text-[12px]">
         <div
           style={{ color: isDark ? '#CBD5E1' : '#526E6E' }}
           className="font-bold truncate"

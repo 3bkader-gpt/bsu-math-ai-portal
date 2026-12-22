@@ -184,7 +184,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <span
-                      className="text-[11px] font-bold px-2 py-0.5 rounded-md"
+                      className="text-[12px] font-bold px-2 py-0.5 rounded-md"
                       style={
                         isSpecialty
                           ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }
@@ -194,7 +194,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
                       {isSpecialty ? 'تخصص' : 'تربوي'}
                     </span>
                     <span
-                      className="text-[11px] font-bold px-2 py-0.5 rounded-md border tabular-nums"
+                      className="text-[12px] font-bold px-2 py-0.5 rounded-md border tabular-nums"
                       style={{
                         backgroundColor: 'var(--bg-surface)',
                         borderColor: 'var(--border-subtle)',
@@ -212,7 +212,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
                     {group.title}
                   </h4>
 
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>
                     <span>{group.doctor}</span>
                     {group.books.length > 1 && (
                       <>
@@ -241,7 +241,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
 
                     <Link
                       href={`/finals/subject?id=${group.subjectId}`}
-                      className="min-h-[38px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center shrink-0 transition-colors hover:border-[var(--border-strong)]"
+                      className="min-h-[38px] px-2.5 rounded-xl border text-[12px] font-bold inline-flex items-center justify-center shrink-0 transition-colors hover:border-[var(--border-strong)]"
                       style={{
                         backgroundColor: 'var(--bg-surface)',
                         borderColor: 'var(--border-subtle)',
@@ -275,7 +275,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
                           href={extraBook.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 min-h-[36px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors hover:border-[var(--border-strong)]"
+                          className="flex-1 min-h-[36px] px-2.5 rounded-xl border text-[12px] font-bold inline-flex items-center justify-center gap-1 transition-colors hover:border-[var(--border-strong)]"
                           style={{
                             backgroundColor: 'var(--bg-surface)',
                             borderColor: 'var(--border-subtle)',
@@ -289,7 +289,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
 
                       <Link
                         href={`/finals/subject?id=${group.subjectId}`}
-                        className="min-h-[36px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center shrink-0 transition-colors hover:border-[var(--border-strong)]"
+                        className="min-h-[36px] px-2.5 rounded-xl border text-[12px] font-bold inline-flex items-center justify-center shrink-0 transition-colors hover:border-[var(--border-strong)]"
                         style={{
                           backgroundColor: 'var(--bg-surface)',
                           borderColor: 'var(--border-subtle)',

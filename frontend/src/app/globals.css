@@ -16,6 +16,17 @@
 :root,
 html[data-persona="boys"][data-mode="light"] {
   color-scheme: light;
+  /* Shared Geometry & Explicit px Type Scale (independent of 18px desktop root) */
+  --r-control: 8px;
+  --r-card: 14px;
+  --r-pill: 999px;
+  --fs-display: 32px;
+  --fs-h1: 24px;
+  --fs-h2: 19px;
+  --fs-body: 15px;
+  --fs-meta: 13px;
+  --fs-micro: 12px;
+
   /* Boys Light — Warm Archival Parchment & Deep Teal */
   --bg-canvas: #F6F2E9;
   --bg-surface: #FFFFFF;
@@ -77,7 +88,7 @@ html[data-persona="boys"][data-mode="dark"] {
   --accent: #E2A336;
   --accent-hover: #ECA93F;
   --accent-fg: #141008;
-  --accent-soft: rgba(226, 163, 54, 0.12);
+  --accent-soft: rgba(226, 163, 54, 0.16);
 
   --status-urgent: #EF6461;
   --status-urgent-bg: rgba(239, 100, 97, 0.12);
@@ -165,7 +176,7 @@ html[data-persona="girls"][data-mode="dark"] {
   --accent: #E5738A;
   --accent-hover: #EE889D;
   --accent-fg: #1F090E;
-  --accent-soft: rgba(229, 115, 138, 0.13);
+  --accent-soft: rgba(229, 115, 138, 0.16);
 
   --status-urgent: #FDA4AF;
   --status-urgent-bg: rgba(244, 63, 94, 0.18);
@@ -271,6 +282,12 @@ body {
 /* Editorial Display Font for large headings & hero numbers only */
 .font-display {
   font-family: var(--font-amiri), var(--font-cairo), Georgia, serif;
+}
+
+/* Outfit Font for crisp large Latin numerals & counters */
+.font-num {
+  font-family: var(--font-outfit), var(--font-cairo), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Fluid Typography with clamp() - Refined, Proportional & Crisp for Arabic */

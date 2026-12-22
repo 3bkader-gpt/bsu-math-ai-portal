@@ -353,7 +353,7 @@ export default function DesignLabPage() {
 
               {/* Color Swatches */}
               <div className="flex flex-row md:flex-col items-start gap-2 bg-slate-950/90 p-4 rounded-2xl border border-slate-800/80 min-w-[210px] shrink-0">
-                <div className="text-[11px] font-bold text-slate-400 mb-0.5">لوحة الألوان المعتمدة:</div>
+                <div className="text-[12px] font-bold text-slate-400 mb-0.5">لوحة الألوان المعتمدة:</div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-6 h-6 rounded-md shadow border border-white/20" style={{ backgroundColor: activeTheme.colors.bg }} title={`الخلفية: ${activeTheme.colors.bg}`} />
                   <span className="w-6 h-6 rounded-md shadow border border-white/20" style={{ backgroundColor: activeTheme.colors.primary }} title={`الرئيسي: ${activeTheme.colors.primary}`} />
@@ -375,11 +375,11 @@ export default function DesignLabPage() {
               <div className="flex items-center justify-between mb-2 px-1">
                 <div className="text-xs font-bold text-slate-300 flex items-center gap-2">
                   <span>📚 مواد الفرقة الثانية الـ 12 وأسماء الدكاترة:</span>
-                  <span className="text-[11px] text-slate-400 font-normal">
+                  <span className="text-[12px] text-slate-400 font-normal">
                     (انقر لاختبار ظهور المادة)
                   </span>
                 </div>
-                <span className="text-[11px] font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">
+                <span className="text-[12px] font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">
                   12 مقرر دراسي معتمد
                 </span>
               </div>
@@ -470,7 +470,7 @@ export default function DesignLabPage() {
                     <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
                       <div>
                         <span
-                          className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                          className={`text-[12px] font-bold px-2 py-0.5 rounded-full border ${
                             theme.persona === 'girls'
                               ? 'bg-rose-950/80 text-rose-300 border-rose-800/60'
                               : 'bg-teal-950/80 text-teal-300 border-teal-800/60'
@@ -648,7 +648,7 @@ function RenderPortalScreen({
             <div className="text-xs font-bold leading-tight">
               جامعة بني سويف • كلية التربية (عام)
             </div>
-            <div className="text-[11px] opacity-75 font-medium">
+            <div className="text-[12px] opacity-75 font-medium">
               الفرقة الثانية (الترم الأول) • شعبة رياضيات
             </div>
           </div>
@@ -677,7 +677,7 @@ function RenderPortalScreen({
                 backgroundColor: theme.colors.primary,
                 color: theme.colors.buttonText,
               }}
-              className={`text-[11px] font-bold px-2.5 py-0.5 ${
+              className={`text-[12px] font-bold px-2.5 py-0.5 ${
                 isGirls ? 'rounded-full' : 'rounded-lg'
               }`}
             >
@@ -720,7 +720,7 @@ function RenderPortalScreen({
               backgroundColor: theme.colors.tagBg,
               color: theme.colors.tagText,
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[12px] font-bold"
           >
             <span>🎙️</span>
             <span>بودكاست كامل (29:40 دقيقة)</span>
@@ -729,7 +729,7 @@ function RenderPortalScreen({
             style={{
               backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-medium opacity-85"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[12px] font-medium opacity-85"
           >
             <span>🎬</span>
             <span>فيديو شرح مرئي</span>
@@ -738,7 +738,7 @@ function RenderPortalScreen({
             style={{
               backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-medium opacity-85"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[12px] font-medium opacity-85"
           >
             <span>📝</span>
             <span>كويز تفاعلي (10 أسئلة)</span>
@@ -747,7 +747,7 @@ function RenderPortalScreen({
             style={{
               backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-medium opacity-85"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[12px] font-medium opacity-85"
           >
             <span>💡</span>
             <span>20 بطاقة مراجعة</span>
@@ -756,7 +756,7 @@ function RenderPortalScreen({
             style={{
               backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-medium opacity-85"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[12px] font-medium opacity-85"
           >
             <span>📖</span>
             <span>دليل دراسي PDF</span>
@@ -827,7 +827,7 @@ function RenderPortalScreen({
             style={{
               backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
             }}
-            className="text-[11px] font-mono px-2 py-1 rounded opacity-80"
+            className="text-[12px] font-mono px-2 py-1 rounded opacity-80"
           >
             1.25x
           </span>
@@ -956,7 +956,7 @@ function RenderPortalScreen({
                       backgroundColor:
                         isSelected && opt.isCorrect ? '#10B981' : 'transparent',
                     }}
-                    className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black border shrink-0"
+                    className="w-5 h-5 rounded-full flex items-center justify-center text-[12px] font-black border shrink-0"
                   >
                     {opt.id === 0 ? 'أ' : opt.id === 1 ? 'ب' : 'ج'}
                   </span>

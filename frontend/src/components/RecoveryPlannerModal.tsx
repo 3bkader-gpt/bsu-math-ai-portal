@@ -328,7 +328,7 @@ export default function RecoveryPlannerModal({
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] font-bold opacity-80 pt-1" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                <div className="flex items-center justify-between text-[12px] font-bold opacity-80 pt-1" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
                   <span>المسار: {PACING_MODES[activePlan.pacingMode].title}</span>
                   <span>المكافأة المحصودة: +{activePlan.totalXpClaimed} XP</span>
                 </div>
@@ -391,7 +391,7 @@ export default function RecoveryPlannerModal({
                           </span>
                         )}
                       </h4>
-                      <p className="text-[11px] font-semibold opacity-75 mt-0.5" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                      <p className="text-[12px] font-semibold opacity-75 mt-0.5" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
                         الوقت المستهدف لليوم: {currentDay.targetMinutes} دقيقة مذاكرة مركّزة
                       </p>
                     </div>
@@ -509,7 +509,7 @@ export default function RecoveryPlannerModal({
                   <span>إلغاء الخطة وبدء خطة جديدة</span>
                 </button>
 
-                <div className="text-[11px] font-medium opacity-60" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                <div className="text-[12px] font-medium opacity-60" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
                   كل يوم تخلصه بتاخد +50 XP في المنصة 🌟
                 </div>
               </div>
@@ -535,7 +535,7 @@ export default function RecoveryPlannerModal({
                   <h3 className="text-xs sm:text-sm font-black" style={{ color: isDark ? '#F8FAFC' : '#0F172A' }}>
                     لديك {uncompletedLectures.length} محاضرات متاحة في {activeSubject?.name || 'هذا المقرر'}
                   </h3>
-                  <p className="text-[11px] font-semibold opacity-80 mt-0.5" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                  <p className="text-[12px] font-semibold opacity-80 mt-0.5" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
                     اختر ميزانيتك اليومية وسيقوم الخوارزم الذكي بتقطيع المنهج عليك بالتساوي دون أي ضغط ذهني.
                   </p>
                 </div>
@@ -656,7 +656,7 @@ export default function RecoveryPlannerModal({
                                 {mode.badge}
                               </span>
                             </div>
-                            <p className="text-[11px] font-semibold opacity-75 mt-0.5" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                            <p className="text-[12px] font-semibold opacity-75 mt-0.5" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
                               {mode.description}
                             </p>
                           </div>
@@ -705,7 +705,7 @@ export default function RecoveryPlannerModal({
             backgroundColor: isDark ? 'rgba(15, 23, 42, 0.6)' : 'rgba(248, 250, 252, 0.8)',
           }}
         >
-          <div className="text-[11px] font-bold opacity-75" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+          <div className="text-[12px] font-bold opacity-75" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
             {activePlan ? `خطة نشطة: ${activePlan.days.length} أيام` : 'خوارزمية ذكية لا تستهلك أي سيرفرات (0-Ops)'}
           </div>
 

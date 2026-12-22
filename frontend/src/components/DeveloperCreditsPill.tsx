@@ -55,7 +55,7 @@ export function DeveloperCreditsPill({
         </div>
 
         <span
-          className="text-[11px] font-bold px-2 py-0.5 rounded-full border shrink-0 transition-transform group-hover:-translate-x-0.5"
+          className="text-[12px] font-bold px-2 py-0.5 rounded-full border shrink-0 transition-transform group-hover:-translate-x-0.5"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',

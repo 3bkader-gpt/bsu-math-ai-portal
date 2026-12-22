@@ -120,3 +120,11 @@ export function formatChapterUnit(count: number, unit: 'باب' | 'محاضرة'
   }
   return 'باب';
 }
+
+/**
+ * Converts any Arabic-Indic numerals (٠-٩) in text to Latin numerals (0-9)
+ * so the entire UI uses one consistent numeral system.
+ */
+export function toLatin(value: string | number): string {
+  return String(value).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+}

@@ -299,7 +299,7 @@ export default function DailyMicroHookCard({ isGirls = false }: DailyMicroHookCa
                 {isGirls ? 'سؤال اليوم السريع (60 ثانية) 🌸' : 'سؤال اليوم السريع (60 ثانية) ⚡'}
               </span>
               <span
-                className="px-2 py-0.5 rounded-full text-[11px] font-black border"
+                className="px-2 py-0.5 rounded-full text-[12px] font-black border"
                 style={{
                   backgroundColor: 'rgba(234, 179, 8, 0.12)',
                   borderColor: 'rgba(234, 179, 8, 0.35)',
@@ -313,7 +313,7 @@ export default function DailyMicroHookCard({ isGirls = false }: DailyMicroHookCa
             <div className="flex items-center gap-3 text-xs font-semibold mt-0.5" style={{ color: 'var(--text-muted)' }}>
               <span>تجديد يومي لكسر الملل والروتين</span>
               {isMounted && timeLeft && (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] opacity-80">
+                <span className="inline-flex items-center gap-1 font-mono text-[12px] opacity-80">
                   <Clock className="w-3 h-3" />
                   <span>يتغير بعد: {timeLeft}</span>
                 </span>

@@ -35,7 +35,7 @@ export default function FinalsHeader({
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <Link
             href={backHref}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] rounded-xl border text-xs font-bold shrink-0 transition-colors hover:border-[var(--border-strong)]"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] rounded-[8px] border text-xs font-bold shrink-0 transition-colors hover:border-[var(--border-strong)]"
             style={{
               borderColor: 'var(--border-subtle)',
               backgroundColor: 'var(--bg-surface)',
@@ -55,7 +55,7 @@ export default function FinalsHeader({
 
           {readinessLabel && (
             <span
-              className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[12px] font-semibold tabular-nums whitespace-nowrap shrink-0"
               style={{
                 borderColor: readinessDone ? 'var(--status-done)' : 'var(--border-subtle)',
                 backgroundColor: readinessDone ? 'var(--status-done-bg)' : 'var(--bg-inset)',

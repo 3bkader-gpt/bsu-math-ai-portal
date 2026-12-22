@@ -170,7 +170,7 @@ export function DeveloperCreditsModal({ isOpen, onClose, isGirls = false }: Deve
 
               <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                 <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-[11px] font-bold shadow-2xs"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-[12px] font-bold shadow-2xs"
                   style={{
                     backgroundColor: 'var(--bg-surface-elevated)',
                     borderColor: 'var(--border-subtle)',
@@ -182,7 +182,7 @@ export function DeveloperCreditsModal({ isOpen, onClose, isGirls = false }: Deve
                 </span>
 
                 <span
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold shadow-2xs font-mono"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[12px] font-bold shadow-2xs font-mono"
                   style={{
                     backgroundColor: 'var(--bg-surface-elevated)',
                     borderColor: 'var(--border-subtle)',

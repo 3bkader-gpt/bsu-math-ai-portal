@@ -821,7 +821,7 @@ function LectureContent() {
           className="px-3.5 py-2.5 sm:p-5 rounded-2xl border transition-colors"
         >
           <div className="flex items-center justify-between gap-2 mb-1">
-            <div className="flex items-center gap-1.5 min-w-0 text-[11px] sm:text-xs font-bold flex-wrap">
+            <div className="flex items-center gap-1.5 min-w-0 text-[12px] sm:text-xs font-bold flex-wrap">
               <span className="truncate" style={{ color: 'var(--accent)' }}>
                 {subjectName || 'المقرر الدراسي'}
               </span>
@@ -846,7 +846,7 @@ function LectureContent() {
             {lectureBundle.subject_id && getFinalsSubjectById(Number(lectureBundle.subject_id)) && (
               <Link
                 href={`/finals/subject?id=${lectureBundle.subject_id}&mode=full`}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors hover:border-[var(--border-strong)]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[12px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors hover:border-[var(--border-strong)]"
                 style={{
                   backgroundColor: 'var(--bg-inset)',
                   borderColor: 'var(--border-subtle)',
@@ -901,10 +901,9 @@ function LectureContent() {
                 </div>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <span>📄</span>
-                <span>{sortedOriginalPdfs.length === 1 ? 'ملف أصلي متاح' : `${sortedOriginalPdfs.length} ملفات أصلية`}</span>
-              </div>
+              <span className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                {sortedOriginalPdfs.length === 1 ? 'ملف أصلي واحد' : `${sortedOriginalPdfs.length} ملفات أصلية`}
+              </span>
             </div>
 
             {/* File Cards Grid */}
@@ -937,7 +936,7 @@ function LectureContent() {
                         {info.badgeEmoji}
                       </div>
 
-                      {/* Details - Full text without clipping */}
+                      {/* Details - Single status badge + muted inline metadata */}
                       <div className="min-w-0 text-right space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
@@ -945,20 +944,16 @@ function LectureContent() {
                               backgroundColor: isBook ? 'var(--accent-soft)' : 'var(--status-warn-bg)',
                               color: isBook ? 'var(--accent)' : 'var(--status-warn)',
                             }}
-                            className="text-xs font-extrabold px-2 py-0.5 rounded-md"
+                            className="text-[12px] font-semibold px-2 py-0.5 rounded-full"
                           >
                             {info.badgeText}
                           </span>
                           {info.formattedSize && (
                             <span
-                              style={{
-                                color: 'var(--text-secondary)',
-                                backgroundColor: 'var(--bg-inset)',
-                                borderColor: 'var(--border-subtle)',
-                              }}
-                              className="inline-flex items-center text-xs font-bold tabular-nums px-2 py-0.5 rounded-md border shrink-0"
+                              style={{ color: 'var(--text-muted)' }}
+                              className="text-[13px] font-medium font-num shrink-0"
                             >
-                              {info.formattedSize}
+                              · {info.formattedSize}
                             </span>
                           )}
                         </div>
@@ -1043,14 +1038,11 @@ function LectureContent() {
           if (lectureTabs.length <= 1) return null;
           return (
             <nav
-              style={{
-                backgroundColor: 'var(--bg-inset)',
-                borderColor: 'var(--border-subtle)',
-              }}
-              className="relative rounded-2xl border p-1.5 transition-colors overflow-hidden"
+              style={{ borderColor: 'var(--border-subtle)' }}
+              className="relative border-b overflow-hidden"
               aria-label="أقسام المحاضرة"
             >
-              <div className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain py-0.5 px-1 pe-4 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
+              <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto overscroll-x-contain px-1 pe-4 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
                 {lectureTabs.map((item) => {
                   const isActive = activeTab === item.id;
                   const IconComp = item.icon;
@@ -1060,23 +1052,23 @@ function LectureContent() {
                       ref={isActive ? activeTabRef : null}
                       type="button"
                       onClick={() => setActiveTab(item.id)}
-                      className="shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 min-h-[40px] rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none"
+                      className="shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 min-h-[44px] font-bold text-[13px] sm:text-[14px] whitespace-nowrap transition-colors cursor-pointer select-none border-b-2 -mb-px"
                       style={{
-                        backgroundColor: isActive ? 'var(--accent)' : 'transparent',
-                        color: isActive ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                        borderBottomColor: isActive ? 'var(--accent)' : 'transparent',
+                        color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
                       }}
                     >
-                      {!isGirls && <IconComp className="w-4 h-4 shrink-0" />}
+                      <IconComp
+                        className="w-4 h-4 shrink-0"
+                        style={{ color: isActive ? 'var(--accent)' : 'var(--text-muted)' }}
+                      />
                       <span className="shrink-0">{item.label}</span>
                       {item.count !== null && (
                         <span
-                          className="inline-flex items-center justify-center text-[11px] font-extrabold px-1.5 py-0.5 rounded-md tabular-nums shrink-0"
-                          style={{
-                            backgroundColor: isActive ? 'rgba(0, 0, 0, 0.14)' : 'var(--bg-surface)',
-                            color: isActive ? 'var(--accent-fg)' : 'var(--text-muted)',
-                          }}
+                          className="text-[12px] font-semibold font-num shrink-0 opacity-75"
+                          style={{ color: isActive ? 'var(--accent)' : 'var(--text-muted)' }}
                         >
-                          {item.count}
+                          ({item.count})
                         </span>
                       )}
                     </button>
@@ -1100,8 +1092,19 @@ function LectureContent() {
                     borderColor: 'var(--border-subtle)',
                     boxShadow: 'var(--card-shadow)',
                   }}
-                  className="p-6 sm:p-10 rounded-3xl border text-center space-y-6 relative overflow-hidden"
+                  className="p-6 sm:p-10 rounded-[14px] border text-center space-y-6 relative overflow-hidden"
                 >
+                  {/* Subtle non-competing mathematical watermark */}
+                  <div
+                    aria-hidden="true"
+                    dir="ltr"
+                    className="absolute inset-0 flex items-center justify-between px-6 sm:px-10 opacity-[0.06] pointer-events-none select-none font-num font-bold text-[80px] sm:text-[96px] leading-none"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    <span>π</span>
+                    <span>e</span>
+                    <span>1729</span>
+                  </div>
                   <audio
                     ref={audioRef}
                     src={getApiUrl(audioAsset.stream_url)}
@@ -1743,23 +1746,6 @@ function LectureContent() {
           >
             <span>← العودة للرئيسية</span>
           </Link>
-        </div>
-
-        {/* Phase 4.5 — Mathematical easter eggs: click a constant for trivia */}
-        <div className="mt-5 flex items-center justify-center gap-2 select-none">
-          {([['π', 'pi'], ['e', 'e'], ['1729', '1729']] as const).map(([label, key]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setEasterEgg(key)}
-              dir="ltr"
-              title="اضغط لحكاية رياضيات"
-              className="px-3 py-1 rounded-full border text-xs font-mono font-bold cursor-pointer transition-all hover:scale-110 hover:opacity-100 opacity-50"
-              style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
-            >
-              {label}
-            </button>
-          ))}
         </div>
       </footer>
 

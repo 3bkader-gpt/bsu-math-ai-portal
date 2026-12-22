@@ -116,7 +116,7 @@ export default function AdminSmartUploaderForm({
               1. اختر المادة الدراسية ({subjects.length} مادة متاحة)
             </label>
             <span
-              className="md:hidden text-[11px] font-semibold flex items-center gap-1"
+              className="md:hidden text-[12px] font-semibold flex items-center gap-1"
               style={{ color: 'var(--text-muted)' }}
             >
               <span>اسحب المقررات أفقياً</span>
@@ -153,7 +153,7 @@ export default function AdminSmartUploaderForm({
                     {sub.name}
                   </span>
                   <div
-                    className="mt-2 flex items-center justify-between text-[11px] font-medium"
+                    className="mt-2 flex items-center justify-between text-[12px] font-medium"
                     style={{ color: 'var(--text-secondary)' }}
                   >
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
@@ -245,7 +245,7 @@ export default function AdminSmartUploaderForm({
               required
             />
             {subjectLectures.some((l: Lecture) => l.lecture_num === lectureNum) && (
-              <p className="text-[11px] sm:text-xs font-black mt-1.5 text-amber-600 dark:text-amber-400 leading-relaxed">
+              <p className="text-[12px] sm:text-xs font-black mt-1.5 text-amber-600 dark:text-amber-400 leading-relaxed">
                 ⚠️ محاضرة بهذا الرقم موجودة — الرفع هيستبدل ملفاتها ويعيد معالجتها من الصفر
               </p>
             )}
@@ -369,7 +369,7 @@ export default function AdminSmartUploaderForm({
                           {f.name}
                         </span>
                         <span
-                          className="text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md font-bold shrink-0 border"
+                          className="text-[10px] sm:text-[12px] px-1.5 py-0.5 rounded-md font-bold shrink-0 border"
                           style={{
                             backgroundColor: isBook
                               ? 'rgba(59, 130, 246, 0.1)'

@@ -212,7 +212,7 @@ export function QuickMicroSessionModal({ isOpen, onClose }: QuickMicroSessionMod
                 }}
                 className="min-h-[220px] p-6 rounded-2xl border flex flex-col justify-between items-center text-center cursor-pointer transition-all duration-300 hover:scale-[1.01] shadow-sm select-none"
               >
-                <div className="text-[11px] font-bold px-3 py-1 rounded-full bg-black/5 dark:bg-white/5" style={{ color: 'var(--text-muted)' }}>
+                <div className="text-[12px] font-bold px-3 py-1 rounded-full bg-black/5 dark:bg-white/5" style={{ color: 'var(--text-muted)' }}>
                   {isFlipped ? '💡 الإجابة والشرح' : '❓ انقر لإظهار الإجابة'}
                 </div>
 

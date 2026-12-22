@@ -97,14 +97,14 @@ export default function FinalsFoundationPage() {
             >
               {v.title}
             </div>
-            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <div className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               {channelLabel}
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <span
-              className="px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums border"
+              className="px-2 py-0.5 rounded-md text-[12px] font-bold tabular-nums border"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',

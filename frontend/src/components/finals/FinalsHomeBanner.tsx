@@ -10,10 +10,10 @@ import {
   getFinalsSubjectById,
   getTodayScheduleBlock,
 } from '@/data/finals-plan';
-import { formatArabicDateFull } from '@/lib/finalsFormatters';
+import { formatArabicDateFull, toLatin } from '@/lib/finalsFormatters';
 import { trackFinalsActivity } from '@/lib/finalsTelemetry';
 
-export default function FinalsHomeBanner() {
+export default function FinalsHomeBanner({ studentName }: { studentName?: string } = {}) {
   const [todayISO, setTodayISO] = React.useState<string>(() => getCairoDateISO());
   React.useEffect(() => {
     setTodayISO(getCairoDateISO());
@@ -30,7 +30,7 @@ export default function FinalsHomeBanner() {
   return (
     <section
       dir="rtl"
-      className="relative h-full overflow-hidden rounded-xl border border-r-2 p-4 sm:p-5 transition-colors"
+      className="relative h-full overflow-hidden rounded-[14px] border border-r-2 p-4 sm:p-5 transition-colors"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-subtle)',
@@ -43,63 +43,64 @@ export default function FinalsHomeBanner() {
           href={`/finals/subject?id=${todayBlock.subjectId}&mode=${todayBlock.modeHint}`}
           className="group block space-y-2 min-w-0 flex-1"
         >
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-bold" style={{ color: 'var(--accent)' }} suppressHydrationWarning>
-              وضع الفاينال · {todayBlock.phaseLabel.replace(' — ', ' · ')}
-            </span>
-            <span className="opacity-40">·</span>
-            <span className="font-medium" style={{ color: 'var(--text-muted)' }} suppressHydrationWarning>
-              {formatArabicDateFull(todayISO)}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {studentName ? (
+              <span className="text-[13px] font-semibold" style={{ color: 'var(--text-secondary)' }} suppressHydrationWarning>
+                يا {studentName}
+                {daysLeft !== null
+                  ? daysLeft === 0
+                    ? `، امتحان ${toLatin(todaySubject?.name ?? todayBlock.title)} النهارده`
+                    : `، باقي ${daysLeft} يوم على ${toLatin(todaySubject?.name ?? todayBlock.title)}`
+                  : ''}
+              </span>
+            ) : (
+              <span className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }} suppressHydrationWarning>
+                مهمتك النهارده
+              </span>
+            )}
+
+            {daysLeft !== null && (
+              <span
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-semibold font-num shrink-0"
+                suppressHydrationWarning
+                style={{
+                  backgroundColor: daysLeft <= 2 ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
+                  color: daysLeft <= 2 ? 'var(--status-urgent)' : 'var(--text-secondary)',
+                }}
+              >
+                {daysLeft === 0 ? 'اليوم' : `باقي ${daysLeft} يوم`}
+              </span>
+            )}
           </div>
 
           <div className="space-y-1">
             <h2
-              className="font-display text-xl sm:text-2xl font-bold leading-snug group-hover:underline"
+              className="font-display text-[24px] sm:text-[26px] font-bold leading-snug group-hover:underline"
               style={{ color: 'var(--text-primary)' }}
             >
-              مهمتك النهارده: {todayBlock.title}
+              {toLatin(todayBlock.title)}
             </h2>
             <p
-              className="text-xs sm:text-sm leading-relaxed"
+              className="text-[13px] font-medium"
+              style={{ color: 'var(--text-muted)' }}
+              suppressHydrationWarning
+            >
+              {toLatin(todayBlock.phaseLabel.replace(' — ', ' · '))} · {formatArabicDateFull(todayISO)}
+              {todaySubject ? ` · ${todaySubject.doctor}` : ''}
+            </p>
+            <p
+              className="text-[14px] sm:text-[15px] leading-relaxed pt-0.5"
               style={{ color: 'var(--text-secondary)' }}
             >
-              {todayBlock.subtitle}
+              {toLatin(todayBlock.subtitle)}
             </p>
           </div>
-
-          {todaySubject && (
-            <div
-              className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs pt-0.5"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              <span className="font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                {todaySubject.doctor}
-              </span>
-              <span className="opacity-45">·</span>
-              <span>الامتحان {formatArabicDateFull(todaySubject.examDate)}</span>
-              {daysLeft !== null && (
-                <>
-                  <span className="opacity-45">·</span>
-                  <span
-                    className="font-bold tabular-nums"
-                    suppressHydrationWarning
-                    style={{
-                      color: daysLeft <= 3 ? 'var(--status-urgent)' : 'var(--text-secondary)',
-                    }}
-                  >
-                    {daysLeft === 0 ? 'اليوم' : `باقي ${daysLeft} يوم`}
-                  </span>
-                </>
-              )}
-            </div>
-          )}
         </Link>
 
         <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-2.5 shrink-0">
           <Link
             href="/finals"
-            className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-opacity hover:opacity-90"
+            className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-[8px] text-[13px] font-bold whitespace-nowrap transition-opacity hover:opacity-90"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <span>افتح وضع الفاينال</span>
@@ -117,7 +118,7 @@ export default function FinalsHomeBanner() {
                 category: 'schedule',
               })
             }
-            className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-colors hover:border-[var(--border-strong)]"
+            className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] rounded-[8px] border text-[13px] font-bold whitespace-nowrap transition-colors hover:border-[var(--border-strong)]"
             style={{
               backgroundColor: 'var(--bg-inset)',
               borderColor: 'var(--border-subtle)',

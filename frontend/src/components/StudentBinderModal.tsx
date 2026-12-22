@@ -384,7 +384,7 @@ export default function StudentBinderModal({
             backgroundColor: isDark ? 'rgba(15, 23, 42, 0.6)' : 'rgba(248, 250, 252, 0.8)',
           }}
         >
-          <div className="text-[11px] font-bold opacity-75" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+          <div className="text-[12px] font-bold opacity-75" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
             الملاحظات تُحفظ في جهازك وتظل معك دائماً 💾
           </div>
 

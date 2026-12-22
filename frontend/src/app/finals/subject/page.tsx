@@ -287,7 +287,7 @@ export default function FinalsSubjectPage() {
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
-                  className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
+                  className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-bold"
                   style={{
                     backgroundColor:
                       subject.category === 'specialty' ? 'var(--accent-soft)' : 'var(--bg-inset)',
@@ -299,7 +299,7 @@ export default function FinalsSubjectPage() {
                 </span>
                 {videoHours && (
                   <span
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[12px] font-semibold"
                     style={{
                       backgroundColor: 'var(--bg-inset)',
                       color: 'var(--text-muted)',
@@ -346,7 +346,7 @@ export default function FinalsSubjectPage() {
               ) : days === 0 ? (
                 <div className="text-xs font-extrabold py-1">اليوم</div>
               ) : (
-                <div className="text-[11px] font-bold py-1">انتهى</div>
+                <div className="text-[12px] font-bold py-1">انتهى</div>
               )}
             </div>
           </div>
@@ -519,12 +519,12 @@ export default function FinalsSubjectPage() {
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span
-                  className="text-[11px] font-extrabold px-2 py-0.5 rounded-md"
+                  className="text-[12px] font-extrabold px-2 py-0.5 rounded-md"
                   style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
                 >
                   جديد · تصحيح بالصور
                 </span>
-                <span className="text-[11px] font-bold" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-[12px] font-bold" style={{ color: 'var(--text-muted)' }}>
                   45 درجة · ساعتان · أ.د/ عبد الرحمن برعي
                 </span>
               </div>
@@ -874,13 +874,13 @@ export default function FinalsSubjectPage() {
                                       >
                                         {vid.title}
                                         {vid.isOptional && (
-                                          <span className="mr-1.5 text-[11px] font-normal opacity-75">
+                                          <span className="mr-1.5 text-[12px] font-normal opacity-75">
                                             (اختياري / بديل)
                                           </span>
                                         )}
                                       </div>
                                       <div
-                                        className="text-[11px] tabular-nums"
+                                        className="text-[12px] tabular-nums"
                                         style={{ color: 'var(--text-muted)' }}
                                       >
                                         {vid.channel} · {vid.duration}
@@ -1028,7 +1028,7 @@ export default function FinalsSubjectPage() {
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
-                                className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
+                                className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-bold"
                                 style={{
                                   backgroundColor: 'var(--accent-soft)',
                                   color: 'var(--accent)',
@@ -1037,7 +1037,7 @@ export default function FinalsSubjectPage() {
                                 كتاب الدكتور PDF
                               </span>
                               <span
-                                className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
+                                className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-bold"
                                 style={{
                                   backgroundColor: 'var(--bg-inset)',
                                   color: 'var(--text-secondary)',
@@ -1153,7 +1153,7 @@ export default function FinalsSubjectPage() {
                       </div>
                       <div className="min-w-0 space-y-1">
                         <span
-                          className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
+                          className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-bold"
                           style={badgeStyle}
                         >
                           {meta.label}

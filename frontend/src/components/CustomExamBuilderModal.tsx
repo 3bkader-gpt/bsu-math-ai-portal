@@ -344,7 +344,7 @@ export default function CustomExamBuilderModal({
                       }}
                     >
                       <div>{cnt} سؤال</div>
-                      <div className="text-[11px] font-normal opacity-75 mt-0.5">
+                      <div className="text-[12px] font-normal opacity-75 mt-0.5">
                         {cnt === 10 ? 'سريع (15 د)' : cnt === 20 ? 'ميدترم (30 د)' : 'فاينال مكثف (45 د)'}
                       </div>
                     </button>

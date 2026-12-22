@@ -89,7 +89,7 @@ export default function CohortHurdlesModal({ isOpen, onClose, isDark = true }: C
                 <h3 className="text-base sm:text-xl font-black" style={{ color: 'var(--text-primary)' }}>
                   رادار فخاخ الدفعة 🎯
                 </h3>
-                <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-red-500/20 text-red-300 border border-red-500/40">
+                <span className="px-2 py-0.5 text-[12px] font-bold rounded-full bg-red-500/20 text-red-300 border border-red-500/40">
                   ذكاء جماعي
                 </span>
               </div>

@@ -223,7 +223,7 @@ export function RawFlashcardsViewer({ cards, onCardFlipped }: FlashcardsViewerPr
                 </span>
 
                 <span
-                  className="group-hover:opacity-100 opacity-70 transition-opacity flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/5 shrink-0 whitespace-nowrap"
+                  className="group-hover:opacity-100 opacity-70 transition-opacity flex items-center gap-1.5 text-[12px] sm:text-xs font-semibold px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/5 shrink-0 whitespace-nowrap"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   <span className="hidden sm:inline">{contentData.flashcardsTab.tapToFlip}</span>
@@ -283,7 +283,7 @@ export function RawFlashcardsViewer({ cards, onCardFlipped }: FlashcardsViewerPr
                 </span>
 
                 <span
-                  className="group-hover:opacity-100 opacity-70 transition-opacity flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 shrink-0 whitespace-nowrap"
+                  className="group-hover:opacity-100 opacity-70 transition-opacity flex items-center gap-1.5 text-[12px] sm:text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 shrink-0 whitespace-nowrap"
                 >
                   <span className="hidden sm:inline">{contentData.flashcardsTab.tapToFlip}</span>
                   <span className="sm:hidden">اقلب الكارت</span>

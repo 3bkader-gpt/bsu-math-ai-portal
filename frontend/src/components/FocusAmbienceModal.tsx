@@ -363,7 +363,7 @@ export default function FocusAmbienceModal({
                 <button
                   type="button"
                   onClick={() => handleSelectAmbient('none')}
-                  className="text-[11px] font-bold text-rose-400 hover:underline cursor-pointer"
+                  className="text-[12px] font-bold text-rose-400 hover:underline cursor-pointer"
                 >
                   إيقاف الصوت
                 </button>
@@ -410,7 +410,7 @@ export default function FocusAmbienceModal({
                     >
                       {opt.title}
                     </span>
-                    <span className="block text-[11px] font-semibold truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                    <span className="block text-[12px] font-semibold truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
                       {opt.sub}
                     </span>
                   </button>

@@ -71,7 +71,7 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
 
     elements.push(
       <div key={`table-wrapper-${keyIdx++}`} className="my-6">
-        <div className="flex sm:hidden items-center justify-between text-[11px] font-semibold mb-2 px-1" style={{ color: 'var(--text-muted)' }}>
+        <div className="flex sm:hidden items-center justify-between text-[12px] font-semibold mb-2 px-1" style={{ color: 'var(--text-muted)' }}>
           <span>{contentData.studyGuideTab.tableLabel}</span>
           <span style={{ color: 'var(--accent-primary)' }}>{contentData.studyGuideTab.mobileTableHint}</span>
         </div>

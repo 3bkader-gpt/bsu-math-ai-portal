@@ -555,7 +555,7 @@ export default function LectureQuizEngine({
                       borderColor: 'var(--accent-emerald)',
                       color: 'var(--accent-emerald)',
                     }}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border font-bold text-[11px] sm:text-xs tabular-nums"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border font-bold text-[12px] sm:text-xs tabular-nums"
                   >
                     <Award className="w-3.5 h-3.5" />
                     <span>
@@ -573,7 +573,7 @@ export default function LectureQuizEngine({
                       borderColor: '#F59E0B',
                       color: '#F59E0B',
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-black text-[11px]"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-black text-[12px]"
                   >
                     <Flame className="w-3.5 h-3.5 text-amber-500" />
                     <span>x{maxCombo}</span>
@@ -584,7 +584,7 @@ export default function LectureQuizEngine({
                   <button
                     type="button"
                     onClick={handleShareDuel}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[12px] sm:text-xs font-bold transition-all cursor-pointer"
                     style={{
                       backgroundColor: 'rgba(59, 130, 246, 0.12)',
                       borderColor: 'rgba(59, 130, 246, 0.4)',
@@ -602,7 +602,7 @@ export default function LectureQuizEngine({
                     type="button"
                     disabled={isGeneratingStory}
                     onClick={handleExportStoryCard}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[12px] sm:text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
                     style={{
                       backgroundColor: 'rgba(234, 179, 8, 0.12)',
                       borderColor: 'rgba(234, 179, 8, 0.4)',
@@ -623,7 +623,7 @@ export default function LectureQuizEngine({
                     borderColor: 'var(--border-subtle)',
                     color: 'var(--accent)',
                   }}
-                  className="px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer hover:border-[var(--border-strong)]"
+                  className="px-2.5 py-1.5 rounded-xl border text-[12px] sm:text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer hover:border-[var(--border-strong)]"
                 >
                   <Brain className="w-3.5 h-3.5 shrink-0" />
                   <span>كراسة الأخطاء</span>
@@ -638,7 +638,7 @@ export default function LectureQuizEngine({
                       borderColor: 'var(--border-subtle)',
                       color: 'var(--text-secondary)',
                     }}
-                    className="px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer hover:border-[var(--border-strong)]"
+                    className="px-2.5 py-1.5 rounded-xl border text-[12px] sm:text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer hover:border-[var(--border-strong)]"
                   >
                     <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                     <span>إعادة</span>
@@ -654,7 +654,7 @@ export default function LectureQuizEngine({
                       borderColor: 'var(--accent-emerald)',
                       color: ethicalExitPanelOpen ? '#ffffff' : 'var(--accent-emerald)',
                     }}
-                    className="px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-xl border text-[12px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <Coffee className="w-3.5 h-3.5" />
                     <span>{ETHICAL_EXIT.button(isGirls ? 'girls' : 'boys')}</span>
@@ -797,7 +797,7 @@ export default function LectureQuizEngine({
 
             {/* Quiet Previous Attempt Line (integrated inside the same strip) */}
             {savedHistory && Object.keys(userAnswers).length === 0 && (
-              <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold flex-wrap" style={{ color: 'var(--text-muted)' }}>
+              <div className="flex items-center gap-1.5 text-[12px] sm:text-xs font-semibold flex-wrap" style={{ color: 'var(--text-muted)' }}>
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--status-done)' }} />
                 <span>
                   أعلى درجة: <strong className="tabular-nums" style={{ color: 'var(--text-primary)' }}>{savedHistory.bestScore}/{savedHistory.total}</strong> ({Math.round((savedHistory.bestScore / Math.max(1, savedHistory.total)) * 100)}%)
@@ -1551,7 +1551,7 @@ export default function LectureQuizEngine({
                 </div>
 
                 {savedHistory && (
-                  <p className="text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>
                     اتحفظت النتيجة في جهازك · المحاولة رقم {savedHistory.attempts}
                   </p>
                 )}

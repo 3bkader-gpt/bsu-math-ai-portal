@@ -550,7 +550,7 @@ export default function AdminDiagnosticsModal({
                               <div className="font-black text-sm" style={{ color: 'var(--text-primary)' }}>
                                 {lec.title}
                               </div>
-                              <div className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">
+                              <div className="text-[12px] font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">
                                 {lec.subject} • محاضرة {lec.lecture_num} {lec.doctor ? `(${lec.doctor})` : ''}
                               </div>
                             </td>
@@ -619,7 +619,7 @@ export default function AdminDiagnosticsModal({
                                   <span className="text-[10px]">#{lec.modalities.audio.tg_msg}</span>
                                 </span>
                               ) : (
-                                <span className="text-gray-400 font-bold text-[11px]">قيد الإعداد</span>
+                                <span className="text-gray-400 font-bold text-[12px]">قيد الإعداد</span>
                               )}
                             </td>
 
@@ -633,7 +633,7 @@ export default function AdminDiagnosticsModal({
                                   <span className="text-[10px]">#{lec.modalities.video.tg_msg}</span>
                                 </span>
                               ) : (
-                                <span className="text-gray-400 font-bold text-[11px]">قيد الإعداد</span>
+                                <span className="text-gray-400 font-bold text-[12px]">قيد الإعداد</span>
                               )}
                             </td>
                           </tr>
@@ -717,7 +717,7 @@ export default function AdminDiagnosticsModal({
                 ) : (
                   logsData.map((lg, idx) => (
                     <div key={idx} className="flex items-start gap-2.5 hover:bg-white/5 p-1 rounded transition-colors">
-                      <span className="text-gray-500 select-none text-[11px] shrink-0">[{lg.timestamp}]</span>
+                      <span className="text-gray-500 select-none text-[12px] shrink-0">[{lg.timestamp}]</span>
                       <span
                         className={`px-1.5 py-0.2 rounded text-[10px] font-black uppercase shrink-0 ${
                           lg.level === 'ERROR'
@@ -729,7 +729,7 @@ export default function AdminDiagnosticsModal({
                       >
                         {lg.level}
                       </span>
-                      <span className="text-indigo-400 text-[11px] shrink-0">[{lg.logger}]</span>
+                      <span className="text-indigo-400 text-[12px] shrink-0">[{lg.logger}]</span>
                       <span className="text-gray-200 break-all">{lg.message}</span>
                     </div>
                   ))
@@ -776,7 +776,7 @@ export default function AdminDiagnosticsModal({
                   <div className="text-2xl sm:text-3xl font-black text-cyan-400">
                     {cohortAnalytics?.totalProfilesCount ?? '...'}
                   </div>
-                  <div className="text-[11px] font-semibold text-emerald-400">
+                  <div className="text-[12px] font-semibold text-emerald-400">
                     +{cohortAnalytics?.todayProfilesCount ?? 0} طالب دخلوا اليوم ⚡
                   </div>
                 </div>
@@ -789,7 +789,7 @@ export default function AdminDiagnosticsModal({
                   <div className="text-2xl sm:text-3xl font-black text-emerald-400">
                     {cohortAnalytics?.errorsList?.length === 0 ? '0 أخطاء' : `${cohortAnalytics?.errorsList?.length} تنبيه`}
                   </div>
-                  <div className="text-[11px] font-semibold text-gray-400">
+                  <div className="text-[12px] font-semibold text-gray-400">
                     {cohortAnalytics?.errorsList?.length === 0 ? '✅ جميع الأحداث تتدفق بامتياز' : '⚠️ راجع سجلات الأخطاء'}
                   </div>
                 </div>
@@ -802,7 +802,7 @@ export default function AdminDiagnosticsModal({
                   <div className="text-2xl sm:text-3xl font-black text-amber-400">
                     {cohortAnalytics?.activeXpStudentsCount ?? 0}
                   </div>
-                  <div className="text-[11px] font-semibold text-gray-400">طلاب حلوا كويزات وجمعوا نقاط</div>
+                  <div className="text-[12px] font-semibold text-gray-400">طلاب حلوا كويزات وجمعوا نقاط</div>
                 </div>
 
                 <div className="p-4 rounded-2xl border bg-[var(--bg-surface-elevated)] border-[var(--border-subtle)] space-y-1">
@@ -813,7 +813,7 @@ export default function AdminDiagnosticsModal({
                   <div className="text-2xl sm:text-3xl font-black text-purple-400">
                     {cohortAnalytics?.mistakesCount ?? 0}
                   </div>
-                  <div className="text-[11px] font-semibold text-gray-400">
+                  <div className="text-[12px] font-semibold text-gray-400">
                     {cohortAnalytics?.mistakeReviewStats
                       ? `معدل الإنجاز ${cohortAnalytics.mistakeReviewStats.review_completion_pct ?? 0}% (${cohortAnalytics.mistakeReviewStats.mistakes_fully_mastered ?? 0} متقن)`
                       : 'أسئلة محفوظة للمراجعة المتباعدة'}

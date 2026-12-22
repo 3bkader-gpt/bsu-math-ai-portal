@@ -191,7 +191,7 @@ export default function ActiveSubjectLecturesSection({
             {lec.title}
           </h4>
           <div
-            className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-medium"
+            className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] sm:text-xs font-medium"
             style={{ color: 'var(--text-muted)' }}
           >
             <span className={isQuizOnly ? 'font-bold' : ''} style={isQuizOnly ? { color: 'var(--status-warn)' } : undefined}>
@@ -257,7 +257,7 @@ export default function ActiveSubjectLecturesSection({
               </div>
               {examDays !== null && (
                 <span
-                  className="px-2.5 py-0.5 rounded-lg font-extrabold text-[11px] tabular-nums shrink-0"
+                  className="px-2.5 py-0.5 rounded-lg font-extrabold text-[12px] tabular-nums shrink-0"
                   style={{
                     backgroundColor: isUrgent ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
                     color: isUrgent ? 'var(--status-urgent)' : 'var(--text-secondary)',
@@ -392,7 +392,7 @@ export default function ActiveSubjectLecturesSection({
           >
             <Flame className="w-3.5 h-3.5 shrink-0" style={{ color: visibleSection === 'exam-night' ? 'var(--accent)' : undefined }} />
             <span>ليالي الامتحانات</span>
-            <span className="text-[11px] opacity-70 tabular-nums">
+            <span className="text-[12px] opacity-70 tabular-nums">
               {examNightLectures.length + (activeSubject.id === 3 ? 1 : 0)}
             </span>
           </button>
@@ -410,7 +410,7 @@ export default function ActiveSubjectLecturesSection({
           >
             <BookOpen className="w-3.5 h-3.5 shrink-0" />
             <span>محاضرات الترم</span>
-            <span className="text-[11px] opacity-70 tabular-nums">
+            <span className="text-[12px] opacity-70 tabular-nums">
               {allTermLectures.length}
             </span>
           </button>
@@ -437,7 +437,7 @@ export default function ActiveSubjectLecturesSection({
                 }}
               >
                 <span>{track.label}</span>
-                <span className="text-[11px] opacity-75 tabular-nums">{count}</span>
+                <span className="text-[12px] opacity-75 tabular-nums">{count}</span>
               </button>
             );
           })}
@@ -498,7 +498,7 @@ export default function ActiveSubjectLecturesSection({
                 >
                   الامتحان التجريبي المحاكي (نموذج أ) — مصحح AI بالصور
                 </div>
-                <div className="text-[11px] font-bold" style={{ color: 'var(--accent)' }}>
+                <div className="text-[12px] font-bold" style={{ color: 'var(--accent)' }}>
                   45 درجة · صوّر خط إيدك وخُد التصحيح فوراً
                 </div>
               </div>

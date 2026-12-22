@@ -225,7 +225,7 @@ export function StudentGamificationPill({
               ? (isDark ? '#FB7185' : '#BE185D')
               : (isDark ? '#5EEAD4' : '#0D9488'),
           }}
-          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold shrink-0"
+          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] sm:text-[12px] font-bold shrink-0"
         >
           <span>Lv.{level}</span>
         </div>
@@ -426,7 +426,7 @@ export function StudentGamificationPill({
                     </div>
                     <div
                       style={{ color: isDark ? '#94A3B8' : '#526E6E' }}
-                      className="flex justify-between text-[11px] font-medium"
+                      className="flex justify-between text-[12px] font-medium"
                     >
                       <span>{levelProgressPercent}% مكتمل</span>
                       <span>باقي {Math.max(0, nextLevelXp - totalXp)} XP للترقية</span>
@@ -618,7 +618,7 @@ export function StudentGamificationPill({
                                     ? 'rgba(16, 185, 129, 0.4)'
                                     : 'rgba(5, 150, 105, 0.3)',
                                 }}
-                                className="text-[11px] border px-2.5 py-0.5 rounded-full font-extrabold shrink-0"
+                                className="text-[12px] border px-2.5 py-0.5 rounded-full font-extrabold shrink-0"
                               >
                                 مفتوح ✓
                               </span>
@@ -631,7 +631,7 @@ export function StudentGamificationPill({
                                   color: isDark ? '#CBD5E1' : '#64748B',
                                   borderColor: isDark ? '#2A3B4F' : '#D9C8AC',
                                 }}
-                                className="text-[11px] border px-2.5 py-0.5 rounded-full font-bold shrink-0"
+                                className="text-[12px] border px-2.5 py-0.5 rounded-full font-bold shrink-0"
                               >
                                 مقفول 🔒
                               </span>
@@ -755,12 +755,12 @@ export function StudentGamificationPill({
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>اسمك في اللوحة:</span>
+                            <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>اسمك في اللوحة:</span>
                             <span className="text-xs font-extrabold truncate" style={{ color: 'var(--accent-primary)' }}>
                               {studentName}
                             </span>
                           </div>
-                          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                             {totalXp} XP • المستوى {level} • {streak} يوم استمرار 🔥
                           </p>
                         </div>
@@ -836,7 +836,7 @@ export function StudentGamificationPill({
                             <span>🎯 فارقك للمركز التالي:</span>
                             <strong style={{ color: accentColor }}>+{neighborhoodData.xpToNextRank} XP</strong>
                           </span>
-                          <span className="text-[11px] opacity-80">حل سؤال وتقدم! 🚀</span>
+                          <span className="text-[12px] opacity-80">حل سؤال وتقدم! 🚀</span>
                         </div>
                       );
                     }
@@ -917,7 +917,7 @@ export function StudentGamificationPill({
                                   <span className="truncate">{student.nickname}</span>
                                   {isMe && (
                                     <span 
-                                      className="text-[11px] px-1.5 py-0.2 rounded-full font-bold shrink-0 text-white"
+                                      className="text-[12px] px-1.5 py-0.2 rounded-full font-bold shrink-0 text-white"
                                       style={{ backgroundColor: 'var(--accent-primary)' }}
                                     >
                                       أنت
@@ -926,7 +926,7 @@ export function StudentGamificationPill({
                                 </div>
                                 <div
                                   style={{ color: isDark ? '#94A3B8' : '#526E6E' }}
-                                  className="text-[11px] font-medium"
+                                  className="text-[12px] font-medium"
                                 >
                                   المستوى {student.level} • {student.current_streak} يوم استمرار 🔥
                                 </div>

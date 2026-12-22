@@ -11,7 +11,6 @@ import {
   Clock,
   FileText,
   Layers,
-  Sparkles,
 } from 'lucide-react';
 import {
   EXAM_SCHEDULE_PDF_URL,
@@ -29,6 +28,7 @@ import {
   formatVideoHours,
   getPrimaryRescueFile,
   getQuickFileButtonLabel,
+  toLatin,
 } from '@/lib/finalsFormatters';
 import FinalsHeader from '@/components/finals/FinalsHeader';
 
@@ -127,12 +127,14 @@ export default function FinalsHubPage() {
         backLabel="الرئيسية"
         title="وضع الفاينال"
         readinessLabel={
-          <>
-            <span>جاهزيتك:</span>
-            <span dir="ltr" className="inline-block tabular-nums">
-              {readinessPercent}%
-            </span>
-          </>
+          completedCount > 0 ? (
+            <>
+              <span>جاهزيتك:</span>
+              <span dir="ltr" className="inline-block font-num">
+                {readinessPercent}%
+              </span>
+            </>
+          ) : undefined
         }
         readinessDone={readinessPercent === 100}
       />
@@ -143,7 +145,7 @@ export default function FinalsHubPage() {
           <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
             {/* 1. Hero Card: Today's Mission */}
             <section
-              className="relative overflow-hidden rounded-2xl border p-5 space-y-4"
+              className="relative overflow-hidden rounded-[14px] border p-5 space-y-4"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
@@ -154,75 +156,49 @@ export default function FinalsHubPage() {
                 className="absolute top-0 inset-x-0 h-[3px]"
                 style={{ backgroundColor: 'var(--accent)' }}
               />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-12 -left-12 w-40 h-40 rounded-full blur-2xl opacity-75"
-                style={{ backgroundColor: 'var(--accent-soft)' }}
-              />
 
               <div className="relative space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent)',
-                    }}
-                  >
-                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                    {todayBlock.phaseLabel.replace(' — ', ' · ')}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                   <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>
-                    {formatArabicDateFull(todayISO)}
+                    {toLatin(todayBlock.phaseLabel.replace(' — ', ' · '))}
                   </span>
+                  {todayDaysLeft !== null && (
+                    <span
+                      className="inline-flex items-center px-2.5 py-0.5 rounded-full font-semibold font-num shrink-0"
+                      style={{
+                        backgroundColor: todayDaysLeft <= 2 ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
+                        color: todayDaysLeft <= 2 ? 'var(--status-urgent)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      {todayDaysLeft === 0 ? 'الامتحان اليوم' : `باقي ${todayDaysLeft} يوم`}
+                    </span>
+                  )}
                 </div>
 
                 <div className="space-y-1">
                   <h2
-                    className="text-lg sm:text-xl font-extrabold leading-snug"
+                    className="font-display text-[22px] sm:text-[24px] font-bold leading-snug"
                     style={{ color: 'var(--text-primary)' }}
                   >
-                    مهمتك النهارده: {todayBlock.title}
+                    {toLatin(todayBlock.title)}
                   </h2>
+                  <p className="text-[13px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                    {formatArabicDateFull(todayISO)}
+                    {todaySubject ? ` · ${todaySubject.doctor}` : ''}
+                  </p>
                   <p
-                    className="text-xs sm:text-sm leading-relaxed"
+                    className="text-[14px] leading-relaxed pt-0.5"
                     style={{ color: 'var(--text-secondary)' }}
                   >
-                    {todayBlock.subtitle}
+                    {toLatin(todayBlock.subtitle)}
                   </p>
                 </div>
-
-                {todaySubject && (
-                  <div
-                    className="rounded-xl px-3 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs"
-                    style={{
-                      backgroundColor: 'var(--bg-inset)',
-                      borderColor: 'var(--border-subtle)',
-                    }}
-                  >
-                    <div className="min-w-0 truncate" style={{ color: 'var(--text-secondary)' }}>
-                      <span className="font-bold">{todaySubject.doctor}</span>
-                      <span className="mx-1.5 opacity-50">·</span>
-                      <span>{formatArabicDateFull(todaySubject.examDate)}</span>
-                    </div>
-                    {todayDaysLeft !== null && (
-                      <span
-                        className="shrink-0 font-extrabold tabular-nums"
-                        style={{
-                          color: todayDaysLeft <= 3 ? 'var(--status-urgent)' : 'var(--accent)',
-                        }}
-                      >
-                        {todayDaysLeft === 0 ? 'الامتحان اليوم' : `باقي ${todayDaysLeft} يوم`}
-                      </span>
-                    )}
-                  </div>
-                )}
               </div>
 
               <div className="relative flex flex-col xs:flex-row lg:flex-col gap-2.5 pt-1">
                 <Link
                   href={`/finals/subject?id=${todayBlock.subjectId}&mode=${todayBlock.modeHint}`}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl font-bold text-sm whitespace-nowrap transition-opacity hover:opacity-90"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-[8px] font-bold text-[13px] whitespace-nowrap transition-opacity hover:opacity-90"
                   style={{
                     backgroundColor: 'var(--accent)',
                     color: 'var(--accent-fg)',
@@ -243,7 +219,7 @@ export default function FinalsHubPage() {
                       category: 'schedule',
                     })
                   }
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-colors hover:border-[var(--border-strong)]"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] rounded-[8px] border text-[13px] font-bold whitespace-nowrap transition-colors hover:border-[var(--border-strong)]"
                   style={{
                     borderColor: 'var(--border-subtle)',
                     backgroundColor: 'var(--bg-inset)',
@@ -256,72 +232,85 @@ export default function FinalsHubPage() {
               </div>
             </section>
 
-            {/* 2. Overall Readiness Summary */}
-            <section
-              className="rounded-2xl border p-4 space-y-3"
+            {/* 2. Overall Readiness Summary (hidden at 0% to avoid wall of zeros) */}
+            {completedCount > 0 ? (
+              <section
+                className="rounded-[14px] border p-4 space-y-3"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                  boxShadow: 'var(--card-shadow)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="space-y-0.5">
+                    <div className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                      تقدمك الإجمالي في المنهج
+                    </div>
+                    <div className="text-[14px] font-bold font-num">
+                      {completedCount} من {totalChapters} باب مكتمل
+                    </div>
+                  </div>
+                  <span
+                    className="text-[22px] font-bold font-num"
+                    style={{
+                      color: readinessPercent === 100 ? 'var(--status-done)' : 'var(--accent)',
+                    }}
+                  >
+                    {readinessPercent}%
+                  </span>
+                </div>
+
+                <div
+                  className="w-full h-2 rounded-full overflow-hidden"
+                  style={{ backgroundColor: 'var(--bg-inset)' }}
+                >
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${readinessPercent}%`,
+                      backgroundColor:
+                        readinessPercent === 100 ? 'var(--status-done)' : 'var(--accent)',
+                    }}
+                  />
+                </div>
+              </section>
+            ) : (
+              <section
+                className="rounded-[14px] border p-4 space-y-2"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <div className="text-[13px] font-bold" style={{ color: 'var(--text-primary)' }}>
+                  لسه مبدأتش؟ ابدأ من هنا
+                </div>
+                <p className="text-[13px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  افتح أول مادة في الجدول وعلّم على كل باب تخلصه وهيتحسبلك التقدم تلقائياً.
+                </p>
+              </section>
+            )}
+
+            {/* 3. Tools grouped inside ONE card with divide-y rows */}
+            <nav
+              aria-label="روابط سريعة لوضع الفاينال"
+              className="rounded-[14px] border divide-y overflow-hidden"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
                 boxShadow: 'var(--card-shadow)',
               }}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="space-y-0.5">
-                  <div className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
-                    تقدمك الإجمالي في المنهج
-                  </div>
-                  <div className="text-sm font-extrabold tabular-nums">
-                    {completedCount} من {totalChapters} باب مكتمل
-                  </div>
-                </div>
-                <span
-                  className="text-xl font-extrabold tabular-nums"
-                  style={{
-                    color: readinessPercent === 100 ? 'var(--status-done)' : 'var(--accent)',
-                  }}
-                >
-                  {readinessPercent}%
-                </span>
-              </div>
-
-              <div
-                className="w-full h-2 rounded-full overflow-hidden"
-                style={{ backgroundColor: 'var(--bg-inset)' }}
-              >
-                <div
-                  className="h-full rounded-full transition-all duration-300"
-                  style={{
-                    width: `${readinessPercent}%`,
-                    backgroundColor:
-                      readinessPercent === 100 ? 'var(--status-done)' : 'var(--accent)',
-                  }}
-                />
-              </div>
-            </section>
-
-            {/* 3. Compact 2-Row Quick Links */}
-            <nav aria-label="روابط سريعة لوضع الفاينال" className="space-y-2.5">
               <Link
                 href="/finals/schedule"
-                className="group rounded-2xl border p-3.5 flex items-center justify-between gap-3 transition-colors hover:border-[var(--border-strong)]"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                }}
+                className="group px-4 py-3 flex items-center justify-between gap-3 transition-colors hover:bg-[var(--bg-inset)]"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent)',
-                    }}
-                  >
-                    <Calendar className="w-5 h-5" />
-                  </div>
+                  <Calendar className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
                   <div className="min-w-0">
-                    <div className="font-bold text-sm">خطة الأيام الكاملة</div>
-                    <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
+                    <div className="font-bold text-[14px]">خطة الأيام الكاملة</div>
+                    <div className="text-[12px] truncate" style={{ color: 'var(--text-muted)' }}>
                       {formatArabicDateRange('2026-12-06', '2027-01-17')}
                     </div>
                   </div>
@@ -334,25 +323,14 @@ export default function FinalsHubPage() {
 
               <Link
                 href="/finals/foundation"
-                className="group rounded-2xl border p-3.5 flex items-center justify-between gap-3 transition-colors hover:border-[var(--border-strong)]"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                }}
+                className="group px-4 py-3 flex items-center justify-between gap-3 transition-colors hover:bg-[var(--bg-inset)]"
+                style={{ borderColor: 'var(--border-subtle)' }}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent)',
-                    }}
-                  >
-                    <Layers className="w-5 h-5" />
-                  </div>
+                  <Layers className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
                   <div className="min-w-0">
-                    <div className="font-bold text-sm">خريطة التأسيس (اختياري)</div>
-                    <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
+                    <div className="font-bold text-[14px]">خريطة التأسيس (اختياري)</div>
+                    <div className="text-[12px] truncate" style={{ color: 'var(--text-muted)' }}>
                       قناة «أنا حر» + سد فجوات التخصص
                     </div>
                   </div>
@@ -365,26 +343,15 @@ export default function FinalsHubPage() {
 
               <Link
                 href="/books"
-                className="group rounded-2xl border p-3.5 flex items-center justify-between gap-3 transition-colors hover:border-[var(--border-strong)]"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                }}
+                className="group px-4 py-3 flex items-center justify-between gap-3 transition-colors hover:bg-[var(--bg-inset)]"
+                style={{ borderColor: 'var(--border-subtle)' }}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent)',
-                    }}
-                  >
-                    <BookOpen className="w-5 h-5" />
-                  </div>
+                  <BookOpen className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
                   <div className="min-w-0">
-                    <div className="font-bold text-sm">كتب الدكاترة PDF (١١ مادة)</div>
-                    <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
-                      كل كتب الدكاترة للتخصص والتربوي — فتح وتحميل مباشر
+                    <div className="font-bold text-[14px]">كتب الدكاترة PDF (11 مادة)</div>
+                    <div className="text-[12px] truncate" style={{ color: 'var(--text-muted)' }}>
+                      فتح وتحميل مباشر للتخصص والتربوي
                     </div>
                   </div>
                 </div>
@@ -451,7 +418,7 @@ export default function FinalsHubPage() {
 
             {filteredSubjects.length === 0 ? (
               <div
-                className="rounded-2xl border p-8 text-center space-y-2"
+                className="rounded-[14px] border p-8 text-center space-y-2"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -467,7 +434,10 @@ export default function FinalsHubPage() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div
+                className="divide-y border-y"
+                style={{ borderColor: 'var(--border-subtle)' }}
+              >
                 {filteredSubjects.map((subject) => {
                   const days = daysUntil(subject.examDate, todayISO);
                   const doneInSub = subject.chapters.filter((c) =>
@@ -478,7 +448,7 @@ export default function FinalsHubPage() {
                   const pct =
                     totalInSub > 0 ? Math.round((doneInSub / totalInSub) * 100) : 0;
                   const isComplete = pct === 100 && totalInSub > 0;
-                  const isUrgent = days >= 0 && days <= 3;
+                  const isUrgent = days >= 0 && days <= 2;
                   const isPast = days < 0;
                   const primaryFile = getPrimaryRescueFile(subject);
                   const videoHours = formatVideoHours(subject.totalVideoHours);
@@ -486,166 +456,102 @@ export default function FinalsHubPage() {
                   return (
                     <article
                       key={subject.subjectId}
-                      className="rounded-2xl border flex flex-col justify-between transition-colors hover:border-[var(--border-strong)]"
-                      style={{
-                        backgroundColor: 'var(--bg-surface)',
-                        borderColor: isComplete
-                          ? 'var(--status-done)'
-                          : 'var(--border-subtle)',
-                        boxShadow: 'var(--card-shadow)',
-                      }}
+                      className="flex items-center justify-between gap-3 py-3.5 px-2 transition-colors hover:bg-[var(--bg-surface)]/70 rounded-[8px]"
                     >
                       <Link
                         href={`/finals/subject?id=${subject.subjectId}&mode=full`}
-                        className="block p-4 space-y-3.5 flex-1"
+                        className="flex-1 min-w-0 space-y-1 group"
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0 space-y-1.5">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span
-                                className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold"
-                                style={{
-                                  backgroundColor:
-                                    subject.category === 'specialty'
-                                      ? 'var(--accent-soft)'
-                                      : 'var(--bg-inset)',
-                                  color:
-                                    subject.category === 'specialty'
-                                      ? 'var(--accent)'
-                                      : 'var(--text-muted)',
-                                }}
-                              >
-                                {subject.category === 'specialty' ? 'تخصص' : 'تربوي'}
-                              </span>
-                              {isComplete && (
-                                <span
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold"
-                                  style={{
-                                    backgroundColor: 'var(--status-done-bg)',
-                                    color: 'var(--status-done)',
-                                  }}
-                                >
-                                  <CheckCircle2 className="w-3 h-3" />
-                                  جاهز
-                                </span>
-                              )}
-                            </div>
-
-                            <h3
-                              className="font-extrabold text-sm sm:text-base leading-snug line-clamp-2"
-                              style={{ color: 'var(--text-primary)' }}
-                            >
-                              {subject.name}
-                            </h3>
-                          </div>
-
-                          <div
-                            className="shrink-0 min-w-[54px] px-2 py-1.5 rounded-xl border text-center"
+                        <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                          <h3
+                            className="font-bold text-[15px] leading-snug group-hover:text-[var(--accent)] transition-colors"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {toLatin(subject.name)}
+                          </h3>
+                          <span
+                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold shrink-0"
                             style={{
-                              backgroundColor: isUrgent
-                                ? 'var(--status-urgent-bg)'
-                                : 'var(--bg-inset)',
-                              borderColor: isUrgent
-                                ? 'var(--status-urgent)'
-                                : 'var(--border-subtle)',
-                              color: isUrgent
-                                ? 'var(--status-urgent)'
-                                : isPast
-                                  ? 'var(--text-muted)'
-                                  : 'var(--text-primary)',
+                              backgroundColor: isComplete
+                                ? 'var(--status-done-bg)'
+                                : isUrgent
+                                  ? 'var(--status-urgent-bg)'
+                                  : 'var(--bg-inset)',
+                              color: isComplete
+                                ? 'var(--status-done)'
+                                : isUrgent
+                                  ? 'var(--status-urgent)'
+                                  : 'var(--text-muted)',
                             }}
                           >
-                            {days > 0 ? (
-                              <>
-                                <div className="text-base font-extrabold leading-none tabular-nums">
-                                  {days}
-                                </div>
-                                <div className="text-xs font-bold mt-1 opacity-90">
-                                  يوم
-                                </div>
-                              </>
-                            ) : days === 0 ? (
-                              <div className="text-xs font-extrabold py-1">اليوم</div>
-                            ) : (
-                              <div className="text-xs font-bold py-1">انتهى</div>
-                            )}
-                          </div>
+                            {isComplete
+                              ? 'جاهز'
+                              : isPast
+                                ? 'انتهى'
+                                : days === 0
+                                  ? 'اليوم'
+                                  : `باقي ${days} يوم`}
+                          </span>
                         </div>
 
                         <div
-                          className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+                          className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]"
                           style={{ color: 'var(--text-muted)' }}
                         >
-                          <span className="font-semibold">{subject.doctor}</span>
-                          <span className="opacity-50">·</span>
+                          <span>{subject.category === 'specialty' ? 'تخصص' : 'تربوي'}</span>
+                          <span className="opacity-45">·</span>
+                          <span>{subject.doctor}</span>
+                          <span className="opacity-45">·</span>
                           <span>{formatArabicDateFull(subject.examDate)}</span>
                           {videoHours && (
                             <>
-                              <span className="opacity-50">·</span>
+                              <span className="opacity-45">·</span>
                               <span className="inline-flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
-                                {videoHours}
+                                {toLatin(videoHours)}
                               </span>
                             </>
                           )}
                         </div>
 
-                        <div className="space-y-1.5">
-                          <div
-                            className="flex items-center justify-between text-xs font-bold"
-                            style={{ color: 'var(--text-secondary)' }}
-                          >
-                            <span className="tabular-nums">
-                              {doneInSub} من {totalInSub} {unitLabel}
-                            </span>
+                        {doneInSub > 0 && (
+                          <div className="flex items-center gap-2 pt-1 max-w-xs">
+                            <div
+                              className="flex-1 h-1.5 rounded-full overflow-hidden"
+                              style={{ backgroundColor: 'var(--bg-inset)' }}
+                            >
+                              <div
+                                className="h-full rounded-full transition-all duration-300"
+                                style={{
+                                  width: `${pct}%`,
+                                  backgroundColor: isComplete
+                                    ? 'var(--status-done)'
+                                    : 'var(--accent)',
+                                }}
+                              />
+                            </div>
                             <span
-                              className="tabular-nums"
+                              className="text-[12px] font-semibold font-num shrink-0"
                               style={{
                                 color: isComplete
                                   ? 'var(--status-done)'
                                   : 'var(--text-muted)',
                               }}
                             >
-                              {pct}%
+                              {doneInSub}/{totalInSub} {unitLabel}
                             </span>
                           </div>
-                          <div
-                            className="w-full h-1.5 rounded-full overflow-hidden"
-                            style={{ backgroundColor: 'var(--bg-inset)' }}
-                          >
-                            <div
-                              className="h-full rounded-full transition-all duration-300"
-                              style={{
-                                width: `${pct}%`,
-                                backgroundColor: isComplete
-                                  ? 'var(--status-done)'
-                                  : 'var(--accent)',
-                              }}
-                            />
-                          </div>
-                        </div>
+                        )}
                       </Link>
 
-                      <div
-                        className="px-4 py-2.5 border-t flex items-center justify-between gap-2"
-                        style={{ borderColor: 'var(--border-subtle)' }}
-                      >
-                        {subject.isExternalPlatform ? (
-                          <span
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold"
-                            style={{
-                              backgroundColor: 'var(--bg-inset)',
-                              color: 'var(--text-secondary)',
-                            }}
-                          >
-                            <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                            منصة الدكتور + محاضرات المنصة
-                          </span>
-                        ) : primaryFile ? (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {primaryFile && !subject.isExternalPlatform && (
                           <a
                             href={primaryFile.url}
                             target="_blank"
                             rel="noopener noreferrer"
+                            title={getQuickFileButtonLabel(primaryFile)}
+                            aria-label={getQuickFileButtonLabel(primaryFile)}
                             onClick={() =>
                               trackFinalsActivity('finals_pdf_open', {
                                 subjectId: subject.subjectId,
@@ -654,32 +560,19 @@ export default function FinalsHubPage() {
                                 source: 'hub_card_quick_pdf',
                               })
                             }
-                            className="inline-flex items-center gap-1.5 px-2.5 min-h-[34px] rounded-lg border text-xs font-bold transition-colors hover:border-[var(--border-strong)]"
-                            style={{
-                              backgroundColor: 'var(--bg-inset)',
-                              borderColor: 'var(--border-subtle)',
-                              color: 'var(--text-primary)',
-                            }}
+                            className="w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors hover:bg-[var(--bg-inset)]"
+                            style={{ color: 'var(--accent)' }}
                           >
-                            <FileText
-                              className="w-3.5 h-3.5 shrink-0"
-                              style={{ color: 'var(--accent)' }}
-                            />
-                            <span>{getQuickFileButtonLabel(primaryFile)}</span>
+                            <FileText className="w-4 h-4" />
                           </a>
-                        ) : (
-                          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                            خطة المذاكرة جاهزة
-                          </span>
                         )}
-
                         <Link
                           href={`/finals/subject?id=${subject.subjectId}&mode=full`}
-                          className="inline-flex items-center gap-1 px-2.5 min-h-[34px] rounded-lg text-xs font-bold transition-opacity hover:opacity-80"
-                          style={{ color: 'var(--accent)' }}
+                          aria-label={`افتح ${toLatin(subject.name)}`}
+                          className="w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors hover:bg-[var(--bg-inset)]"
+                          style={{ color: 'var(--text-muted)' }}
                         >
-                          <span>افتح المادة</span>
-                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <ChevronLeft className="w-4 h-4" />
                         </Link>
                       </div>
                     </article>

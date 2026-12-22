@@ -436,7 +436,7 @@ export default function ExamGraderPage() {
         onClick={() => handleSelectOption(FULL_EXAM_OPTION)}
         className="w-full text-right px-4 sm:px-5 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer"
         style={{
-          backgroundColor: selectedKey === 'COMPLETE_EXAM' ? 'var(--accent-soft)' : 'transparent',
+          backgroundColor: selectedKey === 'COMPLETE_EXAM' ? 'var(--bg-surface-elevated)' : 'transparent',
           borderRight: selectedKey === 'COMPLETE_EXAM' ? '3px solid var(--accent)' : '3px solid transparent',
         }}
       >
@@ -463,7 +463,7 @@ export default function ExamGraderPage() {
             onClick={() => handleSelectOption(q)}
             className="w-full text-right px-4 sm:px-5 py-3.5 transition-colors cursor-pointer block"
             style={{
-              backgroundColor: isActive ? 'var(--accent-soft)' : 'transparent',
+              backgroundColor: isActive ? 'var(--bg-surface-elevated)' : 'transparent',
               borderRight: isActive ? '3px solid var(--accent)' : '3px solid transparent',
               borderTopColor: 'var(--border-subtle)',
             }}
@@ -494,7 +494,7 @@ export default function ExamGraderPage() {
 
       {/* Quiet Footer Line for Excluded Skills */}
       <div
-        className="px-4 sm:px-5 py-2.5 text-[11px] font-medium"
+        className="px-4 sm:px-5 py-2.5 text-[12px] font-medium"
         style={{ color: 'var(--text-muted)', borderTopColor: 'var(--border-subtle)' }}
       >
         الملغي هذا الترم: {examConfig.excludedSkills.join(' · ')}.
@@ -521,7 +521,7 @@ export default function ExamGraderPage() {
             {/* Desktop RIGHT (58%) / Mobile SECOND (closed accordion by default): Exam Paper */}
             <section className="order-2 lg:order-1 lg:col-span-7">
               <div
-                className="rounded-2xl border overflow-hidden"
+                className="rounded-[14px] border overflow-hidden"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -572,7 +572,7 @@ export default function ExamGraderPage() {
             {/* Desktop LEFT (42%, sticky) / Mobile FIRST (above the fold): Upload & Grade */}
             <section className="order-1 lg:order-2 lg:col-span-5 lg:sticky lg:top-20">
               <div
-                className="rounded-2xl border p-4 sm:p-5 space-y-4"
+                className="rounded-[14px] border p-4 sm:p-5 space-y-4"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -587,7 +587,7 @@ export default function ExamGraderPage() {
                     </span>
                     {remaining !== undefined && (
                       <span
-                        className="sm:hidden text-[11px] font-bold tabular-nums"
+                        className="sm:hidden text-[12px] font-bold tabular-nums"
                         style={{ color: remaining > 0 ? 'var(--text-muted)' : 'var(--status-urgent)' }}
                       >
                         باقي {remaining}/{dailyLimit} اليوم
@@ -603,14 +603,14 @@ export default function ExamGraderPage() {
                       <div className="text-xs sm:text-sm font-extrabold truncate" style={{ color: 'var(--text-primary)' }}>
                         {selectedOption.shortLabel}
                       </div>
-                      <div className="text-[11px] font-medium tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                      <div className="text-[12px] font-medium tabular-nums" style={{ color: 'var(--text-muted)' }}>
                         {selectedOption.maxScore}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setOpenQuestionPrompt((prev) => !prev)}
-                      className="text-[11px] font-bold shrink-0 cursor-pointer"
+                      className="text-[12px] font-bold shrink-0 cursor-pointer"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       {openQuestionPrompt ? 'إخفاء النص' : 'تعديل'}
@@ -636,7 +636,7 @@ export default function ExamGraderPage() {
                   <button
                     type="button"
                     onClick={() => setShowVariants((prev) => !prev)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer pt-0.5"
+                    className="inline-flex items-center gap-1 text-[12px] font-semibold cursor-pointer pt-0.5"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     <span>أو اختر تدريباً إضافياً ({QUICK_VARIANTS.length} نماذج)</span>
@@ -655,7 +655,7 @@ export default function ExamGraderPage() {
                         style={{ color: selectedKey === 'COMPLETE_EXAM' ? 'var(--accent)' : 'var(--text-primary)' }}
                       >
                         <span>الامتحان كامل (نموذج أ)</span>
-                        <span className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>45 درجة</span>
+                        <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>45 درجة</span>
                       </button>
                       {QUICK_VARIANTS.map((v) => (
                         <button
@@ -672,7 +672,7 @@ export default function ExamGraderPage() {
                           }}
                         >
                           <span className="truncate">{v.shortLabel}</span>
-                          <span className="text-[11px] font-medium shrink-0" style={{ color: 'var(--text-muted)' }}>
+                          <span className="text-[12px] font-medium shrink-0" style={{ color: 'var(--text-muted)' }}>
                             {v.maxScore}
                           </span>
                         </button>
@@ -687,7 +687,7 @@ export default function ExamGraderPage() {
                     <span className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
                       صور الحل (1 إلى 5 صور واضحة)
                     </span>
-                    <span className="text-[11px] font-semibold tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                    <span className="text-[12px] font-semibold tabular-nums" style={{ color: 'var(--text-muted)' }}>
                       {images.length}/5
                     </span>
                   </div>
@@ -832,7 +832,7 @@ export default function ExamGraderPage() {
                         <button
                           type="button"
                           onClick={handleCancelGrading}
-                          className="px-3 py-1 rounded-lg border text-[11px] font-bold cursor-pointer"
+                          className="px-3 py-1 rounded-lg border text-[12px] font-bold cursor-pointer"
                           style={{
                             backgroundColor: 'var(--bg-surface)',
                             borderColor: 'var(--border-subtle)',
@@ -863,7 +863,7 @@ export default function ExamGraderPage() {
                       <button
                         type="button"
                         onClick={handleGrade}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-extrabold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[12px] font-extrabold cursor-pointer"
                         style={{
                           backgroundColor: 'var(--bg-surface)',
                           borderColor: 'rgba(239, 68, 68, 0.35)',
@@ -881,16 +881,33 @@ export default function ExamGraderPage() {
                   type="button"
                   disabled={isGrading || isCompressing || images.length === 0 || (status !== null && !status.enabled)}
                   onClick={handleGrade}
-                  className="w-full min-h-[46px] rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                  style={{
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--accent-fg)',
-                  }}
+                  className={`w-full min-h-[46px] rounded-[8px] text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
+                    images.length === 0 && !isGrading
+                      ? 'border border-dashed cursor-not-allowed'
+                      : 'cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed hover:opacity-90'
+                  }`}
+                  style={
+                    images.length === 0 && !isGrading
+                      ? {
+                          backgroundColor: 'var(--bg-inset)',
+                          borderColor: 'var(--border-strong)',
+                          color: 'var(--text-muted)',
+                        }
+                      : {
+                          backgroundColor: 'var(--accent)',
+                          color: 'var(--accent-fg)',
+                        }
+                  }
                 >
                   {isGrading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
                       <span>جاري التصحيح ({elapsedSec}ث)...</span>
+                    </>
+                  ) : images.length === 0 ? (
+                    <>
+                      <ImagePlus className="w-4 h-4" />
+                      <span>ارفع صورة الحل الأول</span>
                     </>
                   ) : (
                     <>
@@ -929,7 +946,7 @@ export default function ExamGraderPage() {
 
             {/* Balanced Horizontal Summary Card */}
             <section
-              className="rounded-2xl border p-5 sm:p-6 space-y-4"
+              className="rounded-[14px] border p-5 sm:p-6 space-y-4"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
@@ -959,7 +976,7 @@ export default function ExamGraderPage() {
                       {result.totalAwarded} / {result.totalPossible}
                     </div>
                     <div
-                      className="text-[11px] font-bold tabular-nums mt-1"
+                      className="text-[12px] font-bold tabular-nums mt-1"
                       style={{ color: 'var(--text-muted)' }}
                     >
                       {Math.round(result.percentage)}%
@@ -1019,7 +1036,7 @@ export default function ExamGraderPage() {
             {/* 6-Trap Lesson Plan Checklist */}
             {result.lessonPlanTrapChecklist.length > 0 && (
               <section
-                className="rounded-2xl border overflow-hidden"
+                className="rounded-[14px] border overflow-hidden"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -1083,7 +1100,7 @@ export default function ExamGraderPage() {
               return (
                 <section
                   key={`${q.questionId}-${qIdx}`}
-                  className="rounded-2xl border p-5 sm:p-6 space-y-5"
+                  className="rounded-[14px] border p-5 sm:p-6 space-y-5"
                   style={{
                     backgroundColor: 'var(--bg-surface)',
                     borderColor: 'var(--border-subtle)',
@@ -1126,7 +1143,7 @@ export default function ExamGraderPage() {
                             >
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span
-                                  className="text-[11px] font-bold px-1.5 py-0.5 rounded"
+                                  className="text-[12px] font-bold px-1.5 py-0.5 rounded"
                                   style={{ backgroundColor: 'var(--bg-surface)', color: b.color }}
                                 >
                                   {b.label}
@@ -1157,7 +1174,7 @@ export default function ExamGraderPage() {
                             borderColor: 'var(--border-subtle)',
                           }}
                         >
-                          <div className="text-[11px] font-bold" style={{ color: 'var(--text-muted)' }}>
+                          <div className="text-[12px] font-bold" style={{ color: 'var(--text-muted)' }}>
                             الصياغة النموذجية للجزء الناقص
                           </div>
                           <p
@@ -1191,7 +1208,7 @@ export default function ExamGraderPage() {
                             >
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span
-                                  className="text-[11px] font-bold px-1.5 py-0.5 rounded"
+                                  className="text-[12px] font-bold px-1.5 py-0.5 rounded"
                                   style={{ backgroundColor: 'var(--bg-surface)', color: b.color }}
                                 >
                                   {b.label}
@@ -1222,7 +1239,7 @@ export default function ExamGraderPage() {
                             borderColor: 'var(--border-subtle)',
                           }}
                         >
-                          <div className="text-[11px] font-bold" style={{ color: 'var(--text-muted)' }}>
+                          <div className="text-[12px] font-bold" style={{ color: 'var(--text-muted)' }}>
                             الصياغة النموذجية للجزء الناقص
                           </div>
                           <p
@@ -1286,7 +1303,7 @@ export default function ExamGraderPage() {
                             {q.verbatimKeyValues.map((val, vIdx) => (
                               <span
                                 key={vIdx}
-                                className="text-[11px] font-medium px-2 py-0.5 rounded-md"
+                                className="text-[12px] font-medium px-2 py-0.5 rounded-md"
                                 style={{
                                   backgroundColor: 'var(--bg-surface)',
                                   color: 'var(--text-secondary)',
@@ -1307,7 +1324,7 @@ export default function ExamGraderPage() {
             {/* Calm Readable Exam Advice */}
             {result.topAdviceBeforeExam.length > 0 && (
               <section
-                className="rounded-2xl border p-5 sm:p-6 space-y-3"
+                className="rounded-[14px] border p-5 sm:p-6 space-y-3"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -1342,7 +1359,7 @@ export default function ExamGraderPage() {
                 <span>العودة لمادة تدريس مصغر</span>
               </Link>
               {meta && (
-                <div className="text-[11px] font-normal tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                <div className="text-[12px] font-normal tabular-nums" style={{ color: 'var(--text-muted)' }}>
                   تم التصحيح خلال {(meta.latencyMs / 1000).toFixed(1)}s
                 </div>
               )}

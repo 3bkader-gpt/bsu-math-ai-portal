@@ -92,7 +92,7 @@ export default function BurnoutReliefModal({
           </button>
         </div>
 
-        <p className="text-[11px] sm:text-xs font-bold text-center mt-4" style={{ color: 'var(--text-muted)' }}>
+        <p className="text-[12px] sm:text-xs font-bold text-center mt-4" style={{ color: 'var(--text-muted)' }}>
           السؤال هيتحفظ في دفتر الأخطاء تلقائياً وهيراجعه معاك التكرار المتباعد
         </p>
       </div>

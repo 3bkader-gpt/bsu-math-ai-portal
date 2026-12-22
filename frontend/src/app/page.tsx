@@ -15,6 +15,7 @@ import {
 } from '@/lib/studentProfile';
 import FinalsHomeBanner from '@/components/finals/FinalsHomeBanner';
 import { SmartResumeCard } from '@/modules/gamification/ui/SmartResumeCard';
+import { useGamificationStore } from '@/modules/gamification/store/useGamificationStore';
 import { useSmartHeaderVisibility } from '@/lib/useSmartHeaderVisibility';
 import {
   CANONICAL_COURSES,
@@ -90,8 +91,16 @@ export default function Home() {
   const [isMathScratchpadOpen, setIsMathScratchpadOpen] = useState(false);
   const [isStudentBinderOpen, setIsStudentBinderOpen] = useState(false);
   const [studentName, setStudentName] = useState<string>('');
+  const [hydrated, setHydrated] = useState(false);
   const [, setTimeGreeting] = useState<{ icon: string; title: string; subtitle: string } | null>(null);
   const isHeaderVisible = useSmartHeaderVisibility({ threshold: 12, topBoundary: 25 });
+  const level = useGamificationStore((s) => s.level);
+  const totalXp = useGamificationStore((s) => s.totalXp);
+  const currentStreak = useGamificationStore((s) => s.currentStreak);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   // Load student profile & prompt onboarding if first visit
   useEffect(() => {
@@ -180,7 +189,7 @@ export default function Home() {
                 backgroundColor: 'var(--bg-inset)',
                 color: 'var(--text-primary)',
               }}
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+              className="w-9 h-9 rounded-[8px] flex items-center justify-center shrink-0"
             >
               <GraduationCap className="w-5 h-5" />
             </div>
@@ -209,7 +218,7 @@ export default function Home() {
                 backgroundColor: 'var(--bg-inset)',
                 color: 'var(--text-primary)',
               }}
-              className="w-11 h-11 rounded-xl flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
+              className="w-11 h-11 rounded-[8px] flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
               title="القائمة وأدوات المذاكرة"
               aria-label="القائمة وأدوات المذاكرة"
             >
@@ -219,26 +228,29 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Practical RTL App Header — Right-Aligned Title + Compact Left Search & Books Link */}
+      {/* Focused Content Hero — No header duplication, single content line + quiet progress line + search */}
       <section
         style={{ borderColor: 'var(--border-subtle)' }}
         className="border-b"
       >
         <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-5 flex flex-col md:flex-row md:items-end justify-between gap-3.5">
-          <div className="text-right space-y-0.5 min-w-0">
+          <div className="text-right space-y-1 min-w-0">
             <h2
-              className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-snug"
+              className="font-display text-[26px] sm:text-[32px] font-bold tracking-tight leading-[1.15]"
               style={{ color: 'var(--text-primary)' }}
             >
-              منصة المنهج · رياضيات
+              تدور على إيه النهارده؟
             </h2>
             <p
-              className="text-xs sm:text-[13px] font-medium"
+              className="text-[13px] font-medium font-num flex flex-wrap items-center gap-x-2 gap-y-0.5"
               style={{ color: 'var(--text-muted)' }}
+              suppressHydrationWarning
             >
-              {isGirls
-                ? 'محاضرات وملخصات واختبارات الفرقة الثانية'
-                : 'محاضرات وشرح وملخصات الفرقة الثانية'}
+              <span>{subjects.filter((s) => (s.semester ?? 1) === 1).length} مادة</span>
+              <span className="opacity-45">·</span>
+              <span>
+                {hydrated ? `Lv.${level} · ${totalXp} نقطة · ${currentStreak} يوم متواصل` : 'Lv.1 · 0 نقطة · 0 يوم متواصل'}
+              </span>
             </p>
           </div>
 
@@ -254,14 +266,14 @@ export default function Home() {
                   borderColor: 'var(--border-subtle)',
                   color: 'var(--text-primary)',
                 }}
-                className="w-full pr-9 pl-3.5 min-h-[40px] rounded-xl border text-xs sm:text-sm focus:outline-none focus:border-[var(--border-strong)] transition-colors"
+                className="w-full pr-9 pl-3.5 min-h-[40px] rounded-[8px] border text-[13px] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
               />
               <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--text-muted)' }} />
             </div>
 
             <Link
               href="/books"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold transition-colors hover:text-[var(--accent)] self-start sm:self-center shrink-0"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold transition-colors hover:text-[var(--accent)] self-start sm:self-center shrink-0"
               style={{ color: 'var(--text-secondary)' }}
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} />
@@ -276,7 +288,7 @@ export default function Home() {
       {/* Main Content Layout — Bento Mission + Resume Row -> Editorial Subjects Index */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-5 sm:py-6 space-y-6" suppressHydrationWarning>
         <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-4 items-stretch [&>*:only-child]:lg:col-span-2">
-          <FinalsHomeBanner />
+          <FinalsHomeBanner studentName={hydrated ? studentName : ''} />
           <SmartResumeCard />
         </div>
 

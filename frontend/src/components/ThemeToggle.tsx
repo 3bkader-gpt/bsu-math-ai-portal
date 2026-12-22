@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Sun, Moon, Zap, Heart } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Sun, Moon, Check } from 'lucide-react';
 
 export type PersonaType = 'boys' | 'girls';
 export type ModeType = 'light' | 'dark';
@@ -123,10 +123,19 @@ export const THEME_PALETTES = {
   },
 };
 
+const THEME_OPTIONS: { persona: PersonaType; mode: ModeType; label: string; dot: string }[] = [
+  { persona: 'boys', mode: 'light', label: 'شبابي نهاري', dot: '#0F625B' },
+  { persona: 'boys', mode: 'dark', label: 'شبابي ليلي', dot: '#E2A336' },
+  { persona: 'girls', mode: 'light', label: 'بناتي نهاري', dot: '#B03E5B' },
+  { persona: 'girls', mode: 'dark', label: 'بناتي ليلي', dot: '#E5738A' },
+];
+
 export function ThemeToggle({ className = '' }: { className?: string }) {
   const [persona, setPersona] = useState<PersonaType>('boys');
   const [mode, setMode] = useState<ModeType>('light');
   const [mounted, setMounted] = useState(false);
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const applyTheme = (p: PersonaType, m: ModeType) => {
     if (typeof document === 'undefined') return;
@@ -190,107 +199,102 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
     return () => window.removeEventListener('bsu_theme_changed', handleExternalThemeChange);
   }, []);
 
-  const handlePersonaChange = (newPersona: PersonaType) => {
-    setPersona(newPersona);
-    applyTheme(newPersona, mode);
-  };
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [open]);
 
-  const handleModeToggle = () => {
-    const newMode: ModeType = mode === 'dark' ? 'light' : 'dark';
-    setMode(newMode);
-    applyTheme(persona, newMode);
+  const handleSelectOption = (p: PersonaType, m: ModeType) => {
+    setPersona(p);
+    setMode(m);
+    applyTheme(p, m);
+    setOpen(false);
   };
 
   if (!mounted) {
     return (
-      <div className={`inline-flex items-center gap-1.5 p-1 rounded-2xl border border-slate-300 dark:border-white/10 bg-slate-100 dark:bg-slate-900/50 opacity-60 ${className}`}>
-        <div className="w-18 h-7 rounded-xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-        <div className="w-14 h-7 rounded-xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-      </div>
+      <div className={`w-11 h-11 rounded-[8px] animate-pulse ${className}`} style={{ backgroundColor: 'var(--bg-inset)' }} />
     );
   }
 
   const isDark = mode === 'dark';
-  const isGirls = persona === 'girls';
 
   return (
-    <div
-      className={`inline-flex items-center gap-1 p-0.5 rounded-xl transition-colors ${className}`}
-      style={{
-        backgroundColor: 'var(--bg-inset)',
-      }}
-      role="region"
-      aria-label="إعدادات المظهر والنسخة"
-    >
-      {/* 1. Persona Selector (Boys vs Girls) */}
-      <div className="flex items-center gap-0.5 shrink-0">
-        <button
-          type="button"
-          onClick={() => handlePersonaChange('boys')}
-          title="النسخة الشبابية: طابع أكاديمي دافئ"
-          aria-label="النسخة الشبابية"
-          className={`min-h-[44px] min-w-[44px] px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${!isGirls
-              ? 'shadow-sm'
-              : 'opacity-75 hover:opacity-100'
-            }`}
-          style={{
-            backgroundColor: !isGirls ? (isDark ? 'var(--accent-soft)' : '#0F625B') : 'transparent',
-            color: !isGirls ? (isDark ? '#EBB652' : '#FFFFFF') : 'var(--text-muted)',
-            border: !isGirls && isDark ? '1px solid rgba(226, 163, 54, 0.30)' : '1px solid transparent',
-          }}
-        >
-          <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span className="hidden md:inline">شبابي</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handlePersonaChange('girls')}
-          title="نسخة البنات: درجات برقوقي دافئ وروز هادئ"
-          aria-label="نسخة البنات"
-          className={`min-h-[44px] min-w-[44px] px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${isGirls
-              ? 'shadow-sm'
-              : 'opacity-75 hover:opacity-100'
-            }`}
-          style={{
-            backgroundColor: isGirls ? (isDark ? 'var(--accent-soft)' : '#B03E5B') : 'transparent',
-            color: isGirls ? (isDark ? '#EE889D' : '#FFFFFF') : 'var(--text-muted)',
-            border: isGirls && isDark ? '1px solid rgba(229, 115, 138, 0.32)' : '1px solid transparent',
-          }}
-        >
-          <Heart className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span className="hidden md:inline">بناتي</span>
-        </button>
-      </div>
-
-      {/* Vertical Divider */}
-      <div
-        className="h-4 w-px mx-0.5 opacity-40 shrink-0"
-        style={{ backgroundColor: 'var(--border-prominent)' }}
-      />
-
-      {/* 2. Light / Dark Mode Toggle */}
+    <div ref={containerRef} className={`relative inline-flex ${className}`}>
       <button
         type="button"
-        onClick={handleModeToggle}
-        title={isDark ? 'التبديل إلى الوضع النهاري (Light Mode)' : 'التبديل إلى الوضع الليلي (Dark Mode)'}
-        className="min-h-[44px] min-w-[44px] p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0 hover:bg-[var(--bg-surface)]"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="المظهر والنسخة"
+        title="تغيير المظهر والنسخة"
+        className="min-h-[44px] min-w-[44px] rounded-[8px] flex items-center justify-center transition-colors cursor-pointer hover:opacity-85"
         style={{
+          backgroundColor: 'var(--bg-inset)',
           color: 'var(--text-primary)',
         }}
       >
         {isDark ? (
-          <>
-            <Sun className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden md:inline">نهاري</span>
-          </>
+          <Moon className="w-[18px] h-[18px]" style={{ color: 'var(--accent)' }} aria-hidden="true" />
         ) : (
-          <>
-            <Moon className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />
-            <span className="hidden md:inline">ليلي</span>
-          </>
+          <Sun className="w-[18px] h-[18px]" style={{ color: 'var(--accent)' }} aria-hidden="true" />
         )}
       </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label="اختيارات المظهر"
+          dir="rtl"
+          className="absolute left-0 top-full mt-2 w-44 rounded-[14px] border p-1.5 z-50"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+            boxShadow: 'var(--card-shadow-hover)',
+          }}
+        >
+          {THEME_OPTIONS.map((opt) => {
+            const active = persona === opt.persona && mode === opt.mode;
+            return (
+              <button
+                key={`${opt.persona}-${opt.mode}`}
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                onClick={() => handleSelectOption(opt.persona, opt.mode)}
+                className="w-full min-h-[40px] px-3 rounded-[8px] flex items-center justify-between gap-2 text-[13px] font-semibold transition-colors cursor-pointer"
+                style={{
+                  backgroundColor: active ? 'var(--bg-inset)' : 'transparent',
+                  color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
+                }}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: opt.dot }}
+                    aria-hidden="true"
+                  />
+                  <span>{opt.label}</span>
+                </span>
+                {active && <Check className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

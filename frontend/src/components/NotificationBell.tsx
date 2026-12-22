@@ -197,7 +197,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
               <span className="text-lg">📢</span>
               <span className="font-bold text-sm">أحدث المحاضرات والتنبيهات</span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 text-[11px] font-extrabold rounded-md bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                <span className="px-1.5 py-0.5 text-[12px] font-extrabold rounded-md bg-amber-500/20 text-amber-500 border border-amber-500/30">
                   {unreadCount} جديد
                 </span>
               )}
@@ -236,7 +236,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
                   <p className="text-xs font-bold leading-snug">
                     فعّل إشعارات الموبايل والكمبيوتر
                   </p>
-                  <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+                  <p className="text-[12px] text-muted-foreground leading-tight mt-0.5">
                     علشان يوصلك روقان كل محاضرة فور نزولها حتى والموقع مقفول!
                   </p>
                 </div>
@@ -312,7 +312,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
                             👨‍🏫 {item.doctor}
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-500 hover:underline mr-auto">
+                        <span className="inline-flex items-center gap-1 text-[12px] font-bold text-teal-500 hover:underline mr-auto">
                           <span>افتح المحاضرة</span>
                           <ExternalLink className="w-3 h-3" />
                         </span>
@@ -326,7 +326,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
 
           {/* Footer */}
           <div className="p-2.5 text-center border-t border-white/10 bg-white/5">
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-[12px] text-muted-foreground">
               منصة تانية رياضيات • كلية التربية جامعة بني سويف 💖
             </span>
           </div>
