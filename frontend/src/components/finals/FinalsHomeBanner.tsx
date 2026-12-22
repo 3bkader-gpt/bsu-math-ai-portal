@@ -27,7 +27,7 @@ export default function FinalsHomeBanner() {
   return (
     <section
       dir="rtl"
-      className="relative overflow-hidden rounded-xl border border-r-2 p-4 sm:p-5 transition-colors"
+      className="relative h-full overflow-hidden rounded-xl border border-r-2 p-4 sm:p-5 transition-colors"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-subtle)',
@@ -35,7 +35,7 @@ export default function FinalsHomeBanner() {
         boxShadow: 'var(--card-shadow)',
       }}
     >
-      <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="relative h-full flex flex-col justify-between gap-4">
         <Link
           href={`/finals/subject?id=${todayBlock.subjectId}&mode=${todayBlock.modeHint}`}
           className="group block space-y-2 min-w-0 flex-1"
