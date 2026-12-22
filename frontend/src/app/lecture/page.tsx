@@ -7,7 +7,6 @@ import MathRenderer from '@/components/MathRenderer';
 import StudyGuideViewer from '@/components/StudyGuideViewer';
 import FlashcardsViewer from '@/components/FlashcardsViewer';
 import ThemeToggle from '@/components/ThemeToggle';
-import { StudentGamificationPill } from '@/components/gamification/StudentGamificationPill';
 import NotificationBell from '@/components/NotificationBell';
 import content from '@/data/content.json';
 import { getFinalsSubjectById } from '@/data/finals-plan';
@@ -786,41 +785,24 @@ function LectureContent() {
             )}
           </div>
 
-          {/* Theme & Persona Switcher */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <button
-              onClick={() => setShowMistakeNotebook(true)}
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
-              className="hidden md:inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl border text-xs font-bold hover:scale-102 active:scale-98 transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-              title="كراسة الأخطاء الذكية وتكرار لايتنر"
-            >
-              <span>🧠</span>
-              <span className="hidden sm:inline">كراسة الأخطاء</span>
-            </button>
-            <div className="hidden md:inline-flex">
-              <StudentGamificationPill isGirls={currentPersona === 'girls'} isDark={currentMode === 'dark'} />
-            </div>
+          {/* Clean Header Controls (XP, Mistake Notebook & tools live inside ☰ Drawer) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <NotificationBell isGirls={currentPersona === 'girls'} isDark={currentMode === 'dark'} />
             <div className="hidden md:inline-flex">
               <ThemeToggle />
             </div>
-            {/* Mobile Hamburger Drawer Trigger */}
             <button
+              type="button"
               onClick={() => setIsMobileNavOpen(true)}
               style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
+                backgroundColor: 'var(--bg-inset)',
                 color: 'var(--text-primary)',
               }}
-              className="lg:hidden p-1.5 rounded-lg border flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-xl flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
               title="القائمة والإعدادات"
               aria-label="القائمة والإعدادات"
             >
-              <Menu className="w-4.5 h-4.5" style={{ color: 'var(--accent-primary)' }} />
+              <Menu className="w-4.5 h-4.5" />
             </button>
           </div>
         </div>

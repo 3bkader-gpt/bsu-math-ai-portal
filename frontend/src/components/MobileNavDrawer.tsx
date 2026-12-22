@@ -239,7 +239,7 @@ export function MobileNavDrawer({
         </div>
 
         {/* Drawer Body (Scrollable inside drawer without affecting background) */}
-        <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-4">
+        <div className="flex-1 overflow-y-auto px-4 pt-3.5 pb-6 space-y-4">
           
           {/* Student Profile Card + XP/Streak (moved out of header navbar) */}
           <div
@@ -511,30 +511,28 @@ export function MobileNavDrawer({
                 <button
                   type="button"
                   onClick={() => handlePersonaSelect('boys')}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    !isGirls ? 'shadow-sm text-white' : 'opacity-70 hover:opacity-100'
+                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                    !isGirls ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
-                    backgroundColor: !isGirls ? (isDark ? '#2DD4BF' : '#115E59') : 'transparent',
-                    color: !isGirls ? (isDark ? '#0B0F14' : '#FFFFFF') : undefined,
+                    backgroundColor: !isGirls ? 'var(--accent)' : 'transparent',
+                    color: !isGirls ? 'var(--accent-fg)' : 'var(--text-secondary)',
                   }}
                 >
-                  <span>⚡</span>
                   <span>نسخة الشباب</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handlePersonaSelect('girls')}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    isGirls ? 'shadow-sm text-white' : 'opacity-70 hover:opacity-100'
+                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                    isGirls ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
-                    backgroundColor: isGirls ? (isDark ? '#FF6584' : '#C46D82') : 'transparent',
-                    color: isGirls ? (isDark ? '#0D0811' : '#FFFFFF') : undefined,
+                    backgroundColor: isGirls ? 'var(--accent)' : 'transparent',
+                    color: isGirls ? 'var(--accent-fg)' : 'var(--text-secondary)',
                   }}
                 >
-                  <span>🎀</span>
                   <span>نسخة البنات</span>
                 </button>
               </div>
@@ -557,30 +555,30 @@ export function MobileNavDrawer({
                 <button
                   type="button"
                   onClick={() => handleModeSelect('light')}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    !isDark ? 'shadow-sm text-white' : 'opacity-70 hover:opacity-100'
+                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                    !isDark ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
-                    backgroundColor: !isDark ? '#D97706' : 'transparent',
-                    color: !isDark ? '#FFFFFF' : undefined,
+                    backgroundColor: !isDark ? 'var(--accent)' : 'transparent',
+                    color: !isDark ? 'var(--accent-fg)' : 'var(--text-secondary)',
                   }}
                 >
-                  <Sun className={`w-3.5 h-3.5 ${!isDark ? 'text-white' : 'text-amber-500'}`} />
+                  <Sun className="w-3.5 h-3.5" />
                   <span>الوضع النهاري</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleModeSelect('dark')}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    isDark ? 'shadow-sm text-white' : 'opacity-70 hover:opacity-100'
+                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                    isDark ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
-                    backgroundColor: isDark ? '#4F46E5' : 'transparent',
-                    color: isDark ? '#FFFFFF' : undefined,
+                    backgroundColor: isDark ? 'var(--accent)' : 'transparent',
+                    color: isDark ? 'var(--accent-fg)' : 'var(--text-secondary)',
                   }}
                 >
-                  <Moon className={`w-3.5 h-3.5 ${isDark ? 'text-white' : 'text-indigo-400'}`} />
+                  <Moon className="w-3.5 h-3.5" />
                   <span>الوضع الليلي</span>
                 </button>
               </div>
@@ -603,30 +601,30 @@ export function MobileNavDrawer({
                 <button
                   type="button"
                   onClick={() => handleSoundSelect(false)}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    !isMuted ? 'shadow-sm text-white' : 'opacity-70 hover:opacity-100'
+                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                    !isMuted ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
-                    backgroundColor: !isMuted ? '#0D9488' : 'transparent',
-                    color: !isMuted ? '#FFFFFF' : undefined,
+                    backgroundColor: !isMuted ? 'var(--accent)' : 'transparent',
+                    color: !isMuted ? 'var(--accent-fg)' : 'var(--text-secondary)',
                   }}
                 >
-                  <Volume2 className={`w-3.5 h-3.5 ${!isMuted ? 'text-white' : 'text-teal-500'}`} />
+                  <Volume2 className="w-3.5 h-3.5" />
                   <span>مفعّلة</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleSoundSelect(true)}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    isMuted ? 'shadow-sm text-white' : 'opacity-70 hover:opacity-100'
+                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                    isMuted ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
-                    backgroundColor: isMuted ? '#E11D48' : 'transparent',
-                    color: isMuted ? '#FFFFFF' : undefined,
+                    backgroundColor: isMuted ? 'var(--accent)' : 'transparent',
+                    color: isMuted ? 'var(--accent-fg)' : 'var(--text-secondary)',
                   }}
                 >
-                  <VolumeX className={`w-3.5 h-3.5 ${isMuted ? 'text-white' : 'text-rose-500'}`} />
+                  <VolumeX className="w-3.5 h-3.5" />
                   <span>مكتومة</span>
                 </button>
               </div>

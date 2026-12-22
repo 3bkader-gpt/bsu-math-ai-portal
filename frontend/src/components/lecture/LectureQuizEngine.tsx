@@ -700,11 +700,15 @@ export default function LectureQuizEngine({
               )}
             </div>
 
-            {/* Compact Horizontal Number Strip (Test Mode only) */}
+            {/* Compact Horizontal Number Strip (Test Mode only) with soft left scroll fade */}
             {quizMode === 'test' && (
               <div
-                className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5"
-                style={{ scrollbarWidth: 'none' }}
+                className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 pl-6"
+                style={{
+                  scrollbarWidth: 'none',
+                  maskImage: 'linear-gradient(to left, black 88%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to left, black 88%, transparent 100%)',
+                }}
                 aria-label="أرقام الأسئلة"
               >
                 {quizQuestions.map((qItem, idx) => {
@@ -860,90 +864,96 @@ export default function LectureQuizEngine({
                     quizMode === 'review' ? 'p-4 sm:p-5 space-y-3.5' : 'p-4 sm:p-7 space-y-4 sm:space-y-5'
                   } rounded-2xl border transition-all ${isShaking ? 'animate-micro-shake' : ''}`}
                 >
-                {/* Question Header */}
-                <div className="flex items-center justify-between gap-3 pb-4 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <span
-                      style={{
-                        backgroundColor: 'var(--bg-surface-elevated)',
-                        borderColor: 'var(--border-prominent)',
-                        color: 'var(--accent-primary)',
-                      }}
-                      className="px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-bold tracking-wide shadow-sm"
-                    >
-                      {content.quizTab.questionHeaderFormat
-                        .replace('{number}', q.number.toString())
-                        .replace('{total}', quizQuestions.length.toString())}
-                    </span>
+                {/* Question Header (skip redundant question-number pill in Test Mode where X/N is shown below) */}
+                {(quizMode === 'review' ||
+                  (!isMinimalExam && combo >= 2 && !isAnswered) ||
+                  (isAnswered && !isMinimalExam) ||
+                  (!isMinimalExam && Boolean(q.hint?.trim()) && !isAnswered)) && (
+                  <div className="flex items-center justify-between gap-3 pb-3 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      {quizMode === 'review' && (
+                        <span
+                          style={{
+                            backgroundColor: 'var(--bg-inset)',
+                            color: 'var(--text-secondary)',
+                          }}
+                          className="px-3 py-1 rounded-lg text-xs font-bold tabular-nums"
+                        >
+                          {content.quizTab.questionHeaderFormat
+                            .replace('{number}', q.number.toString())
+                            .replace('{total}', quizQuestions.length.toString())}
+                        </span>
+                      )}
 
-                    {/* Arcade Combo Badge */}
-                    {!isMinimalExam && combo >= 2 && !isAnswered && (
-                      <span
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black shadow-xs border animate-bounce"
-                        style={{
-                          background:
-                            combo >= 5
-                              ? 'linear-gradient(135deg, #EF4444 0%, #F59E0B 100%)'
-                              : 'linear-gradient(135deg, #F59E0B 0%, #10B981 100%)',
-                          color: '#FFFFFF',
-                          borderColor: 'rgba(255, 255, 255, 0.4)',
-                        }}
-                      >
-                        <Flame className="w-3.5 h-3.5 text-white animate-pulse" />
-                        <span>x{combo} كومبو!</span>
-                        {combo >= 5 && <span className="text-[10px] font-black mr-0.5">🔥 مولع</span>}
-                      </span>
-                    )}
+                      {/* Arcade Combo Badge */}
+                      {!isMinimalExam && combo >= 2 && !isAnswered && (
+                        <span
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black shadow-xs border animate-bounce"
+                          style={{
+                            background:
+                              combo >= 5
+                                ? 'linear-gradient(135deg, #EF4444 0%, #F59E0B 100%)'
+                                : 'linear-gradient(135deg, #F59E0B 0%, #10B981 100%)',
+                            color: '#FFFFFF',
+                            borderColor: 'rgba(255, 255, 255, 0.4)',
+                          }}
+                        >
+                          <Flame className="w-3.5 h-3.5 text-white animate-pulse" />
+                          <span>x{combo} كومبو!</span>
+                          {combo >= 5 && <span className="text-[10px] font-black mr-0.5">🔥 مولع</span>}
+                        </span>
+                      )}
 
-                    {isAnswered && !isMinimalExam && (
-                      <span
-                        style={{
-                          backgroundColor:
-                            selectedOpt === q.correctIndex ? 'rgba(16, 185, 129, 0.15)' : 'rgba(244, 63, 94, 0.15)',
-                          borderColor: selectedOpt === q.correctIndex ? 'var(--accent-emerald)' : 'var(--accent-rose)',
-                          color: selectedOpt === q.correctIndex ? 'var(--accent-emerald)' : 'var(--accent-rose)',
+                      {isAnswered && !isMinimalExam && (
+                        <span
+                          style={{
+                            backgroundColor:
+                              selectedOpt === q.correctIndex ? 'rgba(16, 185, 129, 0.15)' : 'rgba(244, 63, 94, 0.15)',
+                            borderColor: selectedOpt === q.correctIndex ? 'var(--accent-emerald)' : 'var(--accent-rose)',
+                            color: selectedOpt === q.correctIndex ? 'var(--accent-emerald)' : 'var(--accent-rose)',
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold shadow-xs animate-in fade-in"
+                        >
+                          {selectedOpt === q.correctIndex ? (
+                            <>
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>إجابة صحيحة</span>
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="w-3.5 h-3.5" />
+                              <span>إجابة غير صحيحة</span>
+                            </>
+                          )}
+                        </span>
+                      )}
+                    </div>
+
+                    {!isMinimalExam && q.hint?.trim() && !isAnswered && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const current = (hintTier[qIdx] ?? 0) as HintTier;
+                          if (current >= 3) return;
+                          const nextTier = (current + 1) as HintTier;
+                          setHintTier((prev) => ({ ...prev, [qIdx]: nextTier }));
+                          setShowHints((prev) => ({ ...prev, [qIdx]: true }));
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold shadow-xs animate-in fade-in"
+                        className="text-xs sm:text-sm hover:underline flex items-center gap-1.5 transition-colors font-bold cursor-pointer"
+                        style={{ color: 'var(--accent-amber)' }}
                       >
-                        {selectedOpt === q.correctIndex ? (
-                          <>
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>إجابة صحيحة</span>
-                          </>
-                        ) : (
-                          <>
-                            <XCircle className="w-3.5 h-3.5" />
-                            <span>إجابة غير صحيحة</span>
-                          </>
-                        )}
-                      </span>
+                        <Lightbulb className="w-4 h-4" />
+                        <span>
+                          {(() => {
+                            const tier = (hintTier[qIdx] ?? 0) as HintTier;
+                            if (tier === 0) return isGirls ? 'غششة صغننة 💡' : content.quizTab.showHint;
+                            return nextHintAction(tier) ?? content.quizTab.hideHint;
+                          })()}
+                        </span>
+                      </button>
                     )}
                   </div>
-
-                  {!isMinimalExam && q.hint?.trim() && !isAnswered && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const current = (hintTier[qIdx] ?? 0) as HintTier;
-                        if (current >= 3) return;
-                        const nextTier = (current + 1) as HintTier;
-                        setHintTier((prev) => ({ ...prev, [qIdx]: nextTier }));
-                        setShowHints((prev) => ({ ...prev, [qIdx]: true }));
-                      }}
-                      className="text-xs sm:text-sm hover:underline flex items-center gap-1.5 transition-colors font-bold cursor-pointer"
-                      style={{ color: 'var(--accent-amber)' }}
-                    >
-                      <Lightbulb className="w-4 h-4" />
-                      <span>
-                        {(() => {
-                          const tier = (hintTier[qIdx] ?? 0) as HintTier;
-                          if (tier === 0) return isGirls ? 'غششة صغننة 💡' : content.quizTab.showHint;
-                          return nextHintAction(tier) ?? content.quizTab.hideHint;
-                        })()}
-                      </span>
-                    </button>
-                  )}
-                </div>
+                )}
 
                 {/* Exam Trap Badge */}
                 {(() => {
