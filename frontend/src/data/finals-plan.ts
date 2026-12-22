@@ -482,7 +482,8 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     category: 'pedagogy',
     totalVideoHours: '23د مراجعة مركزة (٣ فيديوهات) + 29د اختياري',
     files: [
-      f('finals/sub_3/zatouna.pdf', 'زتونة تدريس مصغر ١ (المقرر فقط — الاسطمبة الذهبية والبطاقات)', 'zatouna'),
+      f('finals/sub_3/zatouna.pdf', 'زتونة تدريس مصغر ١ (المقرر فقط)', 'zatouna'),
+      f('finals/sub_3/golden_template.pdf', 'الاسطمبة الذهبية لتحضير الدرس (د. عبدالرحمن)', 'guide'),
       f('finals/sub_3/platform_exam.pdf', 'امتحان المنصة — تدريس مصغر 1 (10/10)', 'exam'),
     ],
     chapters: [
