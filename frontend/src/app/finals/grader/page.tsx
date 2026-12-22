@@ -588,6 +588,9 @@ export default function ExamGraderPage() {
                       {images.length}/5
                     </span>
                   </div>
+                  <p className="text-[11px] font-medium -mt-1" style={{ color: 'var(--text-muted)' }}>
+                    صوّر الورقة بالطول وتأكد إن الأرقام واضحة
+                  </p>
 
                   <input
                     ref={cameraInputRef}
@@ -751,7 +754,11 @@ export default function ExamGraderPage() {
                         : 'var(--status-urgent)',
                   }}
                 >
-                  <div className="text-xl sm:text-2xl font-black tabular-nums" style={{ color: 'var(--text-primary)' }}>
+                  <div
+                    dir="ltr"
+                    className="text-xl sm:text-2xl font-black tabular-nums"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
                     {result.totalAwarded} / {result.totalPossible}
                   </div>
                   <div className="text-[11px] font-bold tabular-nums" style={{ color: 'var(--text-muted)' }}>
@@ -760,7 +767,10 @@ export default function ExamGraderPage() {
                 </div>
               </div>
 
-              {result.imageQualityNote?.trim() && (
+              {result.imageQualityNote?.trim() &&
+                /(غير|ضعيف|مهزوز|مظلم|معتم|مائل|مقطوع|شطب|تعديل|تداخل|مشوش|صعب|تأكد|مفقود)/.test(
+                  result.imageQualityNote
+                ) && (
                 <div
                   className="p-2.5 rounded-xl border text-xs font-semibold flex items-start gap-2"
                   style={{
@@ -856,7 +866,7 @@ export default function ExamGraderPage() {
                   <h3 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
                     {q.questionTitle}
                   </h3>
-                  <span className="text-xs font-bold tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                  <span dir="ltr" className="text-xs font-bold tabular-nums" style={{ color: 'var(--text-muted)' }}>
                     {q.awardedScore} / {q.maxScore}
                   </span>
                 </div>
