@@ -13,12 +13,13 @@ import {
   ImagePlus,
   Loader2,
   RotateCcw,
+  RotateCw,
   ShieldCheck,
   Trash2,
   XCircle,
 } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/api';
-import { compressExamImage, type CompressedImage } from '@/lib/imageCompress';
+import { compressExamImage, rotateExamImage90, type CompressedImage } from '@/lib/imageCompress';
 import FinalsHeader from '@/components/finals/FinalsHeader';
 import examConfig from '@/data/microteaching-exam.json';
 
@@ -157,6 +158,7 @@ export default function ExamGraderPage() {
   const [questionText, setQuestionText] = useState<string>(FULL_EXAM_PROMPT);
   const [images, setImages] = useState<CompressedImage[]>([]);
   const [isCompressing, setIsCompressing] = useState(false);
+  const [rotatingIdx, setRotatingIdx] = useState<number | null>(null);
   const [isGrading, setIsGrading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [status, setStatus] = useState<GraderStatus | null>(null);
@@ -250,6 +252,27 @@ export default function ExamGraderPage() {
       if (target) URL.revokeObjectURL(target.previewUrl);
       return prev.filter((_, i) => i !== idx);
     });
+  };
+
+  const rotateImage = async (idx: number) => {
+    if (rotatingIdx !== null || isGrading) return;
+    const target = images[idx];
+    if (!target) return;
+    setRotatingIdx(idx);
+    try {
+      const rotated = await rotateExamImage90(target, 0.85);
+      setImages((prev) =>
+        prev.map((item, i) => {
+          if (i !== idx) return item;
+          URL.revokeObjectURL(item.previewUrl);
+          return rotated;
+        })
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'تعذر تدوير الصورة.');
+    } finally {
+      setRotatingIdx(null);
+    }
   };
 
   const handleGrade = async () => {
@@ -668,6 +691,16 @@ export default function ExamGraderPage() {
                             className="absolute top-1 left-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={rotatingIdx !== null || isGrading}
+                            onClick={() => rotateImage(idx)}
+                            title="تدوير الصورة 90°"
+                            aria-label="تدوير الصورة"
+                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer disabled:opacity-50"
+                          >
+                            <RotateCw className={`w-3 h-3 ${rotatingIdx === idx ? 'animate-spin' : ''}`} />
                           </button>
                           <span className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[10px] font-semibold text-center py-0.5 tabular-nums">
                             {formatKb(img.compressedBytes)}

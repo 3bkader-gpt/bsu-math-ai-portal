@@ -70,3 +70,58 @@ export async function compressExamImage(
     URL.revokeObjectURL(objectUrl);
   }
 }
+
+/**
+ * Rotates an already-compressed exam image 90 degrees clockwise in memory
+ * so students can straighten sideways photos before grading.
+ */
+export async function rotateExamImage90(
+  current: CompressedImage,
+  quality = 0.85
+): Promise<CompressedImage> {
+  const objectUrl = URL.createObjectURL(current.file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('تعذر تدوير الصورة.'));
+      el.src = objectUrl;
+    });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalHeight;
+    canvas.height = img.naturalWidth;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('المتصفح لا يدعم تدوير الصور حالياً.');
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error('فشل حفظ الصورة بعد التدوير.'))),
+        'image/jpeg',
+        quality
+      );
+    });
+
+    const rotatedFile = new File([blob], current.file.name, {
+      type: 'image/jpeg',
+      lastModified: Date.now(),
+    });
+    const previewUrl = URL.createObjectURL(blob);
+    return {
+      file: rotatedFile,
+      previewUrl,
+      originalBytes: current.originalBytes,
+      compressedBytes: rotatedFile.size,
+    };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
