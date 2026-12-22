@@ -140,47 +140,82 @@ export default function FormulaSheetModal({
 
   return (
     <>
-      {/* Dedicated Print Media Stylesheet to guarantee crisp black-and-white printouts */}
+      {/* Dedicated Print Media Stylesheet to guarantee crisp black-and-white multi-page printouts */}
       <style jsx global>{`
         @media print {
+          html, body {
+            background: #ffffff !important;
+            color: #000000 !important;
+            height: auto !important;
+            overflow: visible !important;
+          }
           body * {
             visibility: hidden;
           }
-          #printable-formula-sheet, #printable-formula-sheet * {
+          .print-formula-backdrop,
+          .print-formula-backdrop #printable-formula-sheet,
+          .print-formula-backdrop #printable-formula-sheet * {
             visibility: visible;
           }
+          .print-formula-backdrop {
+            position: static !important;
+            inset: auto !important;
+            display: block !important;
+            background: #ffffff !important;
+            backdrop-filter: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: visible !important;
+          }
           #printable-formula-sheet {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
+            position: static !important;
+            width: 100% !important;
+            max-width: none !important;
+            max-height: none !important;
+            height: auto !important;
+            overflow: visible !important;
+            display: block !important;
             background: #ffffff !important;
             color: #000000 !important;
-            padding: 20px;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            padding: 16px !important;
+          }
+          .print-formula-scroll {
+            overflow: visible !important;
+            max-height: none !important;
+            height: auto !important;
+            padding: 0 !important;
           }
           .no-print {
             display: none !important;
           }
           .formula-print-card {
             break-inside: avoid;
-            border: 1px solid #ccc !important;
+            page-break-inside: avoid;
+            border: 1px solid #cbd5e1 !important;
             background: #ffffff !important;
             color: #000000 !important;
             box-shadow: none !important;
             margin-bottom: 12px;
-            page-break-inside: avoid;
+          }
+          .formula-print-card * {
+            color: #000000 !important;
+            background: transparent !important;
+            border-color: #cbd5e1 !important;
           }
         }
       `}</style>
 
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 overflow-y-auto bg-black/75 backdrop-blur-md animate-fadeIn no-print">
+      <div className="print-formula-backdrop fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 overflow-y-auto bg-black/75 backdrop-blur-md animate-fadeIn">
         <div
           id="printable-formula-sheet"
           className="relative w-full max-w-4xl max-h-[94vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden transition-all"
           style={{
-            backgroundColor: isDark ? '#101520' : '#FFFFFF',
-            borderColor: isDark ? 'rgba(16, 185, 129, 0.3)' : 'rgba(16, 185, 129, 0.2)',
-            boxShadow: isDark ? '0 0 50px rgba(16, 185, 129, 0.15)' : '0 20px 40px rgba(0,0,0,0.1)',
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-strong)',
+            boxShadow: 'var(--card-shadow-hover)',
           }}
         >
           {/* Header */}
@@ -360,7 +395,7 @@ export default function FormulaSheetModal({
           </div>
 
           {/* Formulas Content Grid */}
-          <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
+          <div className="print-formula-scroll p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
             {loading ? (
               <div className="py-20 flex flex-col items-center justify-center gap-3">
                 <Loader2 className="w-8 h-8 animate-spin text-emerald-500" />
