@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardCheck,
   Clock,
   Download,
   ExternalLink,
@@ -424,6 +425,20 @@ export default function FinalsSubjectPage() {
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   <span>الامتحان المحلول</span>
                 </a>
+              )}
+              {subject.subjectId === 3 && (
+                <Link
+                  href="/finals/grader"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl border text-xs font-extrabold transition-opacity hover:opacity-90"
+                  style={{
+                    borderColor: 'var(--status-done)',
+                    backgroundColor: 'var(--status-done-bg)',
+                    color: 'var(--status-done)',
+                  }}
+                >
+                  <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>صحّح إجابتك بالصور (AI)</span>
+                </Link>
               )}
               {hasFoundation && (
                 <Link
