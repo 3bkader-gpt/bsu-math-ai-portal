@@ -134,6 +134,21 @@ export function extractFormulasFromMarkdown(
     // Check if formula is already in items
     const alreadyFound = items.some(it => it.formula.includes(rawFormula) || rawFormula.includes(it.formula));
     if (!alreadyFound) {
+      // Find the ACTUAL nearest preceding Markdown heading at match.index (not the stale end-of-file heading)
+      const beforeText = markdownText.slice(0, match.index);
+      const beforeLines = beforeText.split('\n');
+      let nearestHeading = `المحاضرة ${lectureNum}`;
+      for (let k = beforeLines.length - 1; k >= 0; k--) {
+        const trimmed = beforeLines[k].trim();
+        if (trimmed.startsWith('#')) {
+          const cleaned = trimmed.replace(/^#+\s*/, '').replace(/\*\*|__/g, '').trim();
+          if (cleaned) {
+            nearestHeading = cleaned;
+            break;
+          }
+        }
+      }
+
       itemCounter++;
       items.push({
         id: `form_math_${lectureId}_${itemCounter}`,
@@ -141,7 +156,7 @@ export function extractFormulasFromMarkdown(
         lectureNum,
         lectureTitle,
         category: 'صيغة رياضية',
-        title: `صيغة رياضية (${currentSectionTitle})`,
+        title: nearestHeading,
         formula: rawFormula,
         explanation: `صيغة معتمدة من المحاضرة ${lectureNum}`,
         rawText: rawFormula,
