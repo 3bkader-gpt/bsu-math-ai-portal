@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
   ChevronLeft,
+  ClipboardCheck,
   Clock,
   FileText,
   GraduationCap,
@@ -352,7 +353,7 @@ export default function ActiveSubjectLecturesSection({
                 color: visibleSection === 'exam-night' ? 'var(--accent-fg)' : 'var(--text-muted)',
               }}
             >
-              {examNightLectures.length}
+              {examNightLectures.length + (activeSubject.id === 3 ? 1 : 0)}
             </span>
           </button>
           <button
@@ -437,6 +438,41 @@ export default function ActiveSubjectLecturesSection({
         </div>
       ) : visibleSection === 'exam-night' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+          {activeSubject.id === 3 && (
+            <Link
+              href="/finals/grader"
+              className="group relative flex items-center gap-3 px-3.5 min-h-[72px] py-2.5 rounded-2xl border transition-colors hover:border-[var(--accent)]"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--accent)',
+              }}
+            >
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--accent-fg)',
+                }}
+              >
+                <ClipboardCheck className="w-5 h-5" />
+              </div>
+              <div className="min-w-0 flex-1 space-y-0.5 text-right">
+                <div
+                  className="text-sm font-extrabold leading-snug line-clamp-2"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  الامتحان التجريبي المحاكي (نموذج أ) — مصحح AI بالصور
+                </div>
+                <div className="text-[11px] font-bold" style={{ color: 'var(--accent)' }}>
+                  45 درجة · صوّر خط إيدك وخُد التصحيح فوراً
+                </div>
+              </div>
+              <ChevronLeft
+                className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                style={{ color: 'var(--accent)' }}
+              />
+            </Link>
+          )}
           {examNightLectures.map((lec, i) => renderLectureRow(lec, i + 1, 'exam-night'))}
         </div>
       ) : filteredTermLectures.length === 0 ? (
