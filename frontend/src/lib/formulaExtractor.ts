@@ -20,6 +20,68 @@ export interface FormulaItem {
   rawText: string;
 }
 
+const VALID_CATEGORIES = new Set<FormulaItem['category']>([
+  'قانون',
+  'نظرية',
+  'تعريف',
+  'نتيجة',
+  'خاصية',
+  'صيغة رياضية',
+]);
+
+/**
+ * Parses a structured `formulas_json` media asset (preferred source of truth).
+ * Returns [] if the JSON is empty, invalid, or contains no usable entries so the
+ * caller can cleanly fall back to markdown extraction.
+ */
+export function parseFormulasJson(
+  jsonText: string,
+  lectureId: number,
+  lectureNum: number,
+  lectureTitle: string
+): FormulaItem[] {
+  if (!jsonText || !jsonText.trim()) return [];
+  try {
+    const parsed = JSON.parse(jsonText);
+    const list = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(parsed?.formulas)
+      ? parsed.formulas
+      : [];
+
+    const out: FormulaItem[] = [];
+    list.forEach((entry: any, idx: number) => {
+      if (!entry || typeof entry !== 'object') return;
+      const title = typeof entry.title === 'string' ? entry.title.trim() : '';
+      const formula = typeof entry.formula === 'string' ? entry.formula.trim() : '';
+      if (!title && !formula) return;
+
+      const rawCat = typeof entry.category === 'string' ? entry.category.trim() : '';
+      const category: FormulaItem['category'] = VALID_CATEGORIES.has(rawCat as FormulaItem['category'])
+        ? (rawCat as FormulaItem['category'])
+        : 'صيغة رياضية';
+
+      const explanation =
+        typeof entry.explanation === 'string' ? entry.explanation.trim() : '';
+
+      out.push({
+        id: `form_json_${lectureId}_${idx + 1}`,
+        lectureId,
+        lectureNum,
+        lectureTitle,
+        category,
+        title: title || `${category} (${lectureNum})`,
+        formula: formula || title,
+        explanation,
+        rawText: `${title}\n${formula}\n${explanation}`,
+      });
+    });
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Extracts math formulas and labeled laws/theorems from a study guide markdown string
  */

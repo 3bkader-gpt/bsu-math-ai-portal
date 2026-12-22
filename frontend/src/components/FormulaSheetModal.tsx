@@ -20,7 +20,8 @@ import type { AcademicSubject, AcademicLectureBundle } from '@/types/academic';
 import { getDirectSupabaseBundle } from '@/lib/supabase';
 import { 
   FormulaItem, 
-  extractFormulasFromMarkdown, 
+  extractFormulasFromMarkdown,
+  parseFormulasJson,
   deduplicateFormulas 
 } from '@/lib/formulaExtractor';
 
@@ -66,6 +67,23 @@ export default function FormulaSheetModal({
       for (const lec of subjectLectures) {
         try {
           const bundle: AcademicLectureBundle = await getDirectSupabaseBundle(lec.id, getApiBaseUrl());
+
+          // 1. Prefer structured `formulas_json` asset (100% deterministic, zero regex)
+          const jsonAsset = bundle?.assets?.find(a => a.asset_type === 'formulas_json');
+          if (jsonAsset?.content_text) {
+            const structured = parseFormulasJson(
+              jsonAsset.content_text,
+              lec.id,
+              lec.lecture_num,
+              lec.title
+            );
+            if (structured.length > 0) {
+              collected.push(...structured);
+              continue;
+            }
+          }
+
+          // 2. Fallback to markdown regex extraction for legacy lectures without formulas_json
           const guideAsset = bundle?.assets?.find(a => a.asset_type === 'study_guide_md');
           if (guideAsset) {
             let guideText = guideAsset.content_text || '';
