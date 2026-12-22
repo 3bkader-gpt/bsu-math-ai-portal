@@ -150,24 +150,24 @@ function severityBadge(sev: TrapDeduction['severity']) {
   if (sev === 'CRITICAL') {
     return {
       label: 'فخ خصم',
-      bg: 'rgba(239, 68, 68, 0.10)',
-      border: 'rgba(239, 68, 68, 0.30)',
+      bg: 'rgba(239, 68, 68, 0.05)',
+      bar: '#EF4444',
       color: '#EF4444',
     };
   }
   if (sev === 'MODERATE') {
     return {
       label: 'نقص',
-      bg: 'rgba(245, 158, 11, 0.10)',
-      border: 'rgba(245, 158, 11, 0.30)',
+      bg: 'rgba(245, 158, 11, 0.05)',
+      bar: '#F59E0B',
       color: '#D97706',
     };
   }
   return {
-    label: 'نصيحة',
-    bg: 'rgba(59, 130, 246, 0.10)',
-    border: 'rgba(59, 130, 246, 0.30)',
-    color: '#2563EB',
+    label: 'نصيحة (بدون خصم)',
+    bg: 'rgba(59, 130, 246, 0.05)',
+    bar: '#3B82F6',
+    color: '#3B82F6',
   };
 }
 
@@ -903,14 +903,14 @@ export default function ExamGraderPage() {
             </section>
           </div>
         ) : (
-          /* Graded Result View */
-          <div ref={resultRef} className="max-w-3xl mx-auto space-y-4">
+          /* Graded Result View — Calm Editorial Report Layout */
+          <div ref={resultRef} className="max-w-3xl mx-auto space-y-5">
             {meta && (meta.autoRotatedCount ?? 0) > 0 && (
               <div
-                className="text-xs font-semibold px-3 py-1.5 rounded-xl border inline-flex items-center gap-1.5"
+                className="text-xs font-medium px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 border-r-2"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
+                  borderRightColor: 'var(--border-strong)',
                   color: 'var(--text-muted)',
                 }}
               >
@@ -918,51 +918,76 @@ export default function ExamGraderPage() {
                 <span>تم ضبط اتجاه {meta.autoRotatedCount} صورة تلقائياً</span>
               </div>
             )}
+
+            {/* Balanced Horizontal Summary Card */}
             <section
-              className="rounded-2xl border p-4 sm:p-5 space-y-3"
+              className="rounded-2xl border p-5 sm:p-6 space-y-4"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
                 boxShadow: 'var(--card-shadow)',
               }}
             >
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="space-y-0.5">
-                  <div className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-                    {result.overallStatus === 'COMPLETE_EXAM'
-                      ? 'امتحان كامل'
-                      : result.overallStatus === 'PARTIAL_SUBMISSION'
-                      ? 'تصحيح جزئي'
-                      : 'الصورة غير واضحة'}
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6">
+                {/* Right side (RTL start): Score Badge + Status & Verdict */}
+                <div className="flex items-center gap-4 min-w-0">
+                  <div
+                    className="px-3.5 py-2.5 rounded-xl text-center shrink-0 border-r-2 min-w-[84px]"
+                    style={{
+                      backgroundColor: 'var(--bg-inset)',
+                      borderRightColor:
+                        result.percentage >= 80
+                          ? 'var(--status-done)'
+                          : result.percentage >= 60
+                          ? 'var(--status-warn)'
+                          : 'var(--status-urgent)',
+                    }}
+                  >
+                    <div
+                      dir="ltr"
+                      className="text-xl sm:text-2xl font-black tabular-nums leading-none"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      {result.totalAwarded} / {result.totalPossible}
+                    </div>
+                    <div
+                      className="text-[11px] font-bold tabular-nums mt-1"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {Math.round(result.percentage)}%
+                    </div>
                   </div>
-                  <h2 className="text-base sm:text-lg font-extrabold" style={{ color: 'var(--text-primary)' }}>
-                    {result.verdict}
-                  </h2>
+
+                  <div className="space-y-1 min-w-0">
+                    <div className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                      {result.overallStatus === 'COMPLETE_EXAM'
+                        ? 'امتحان كامل'
+                        : result.overallStatus === 'PARTIAL_SUBMISSION'
+                        ? 'تصحيح جزئي'
+                        : 'الصورة غير واضحة'}
+                    </div>
+                    <h2
+                      className="text-base sm:text-lg font-extrabold leading-snug"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      {result.verdict}
+                    </h2>
+                  </div>
                 </div>
 
-                <div
-                  className="px-4 py-2 rounded-xl border text-center shrink-0"
+                {/* Left side (RTL end): Primary CTA */}
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold transition-opacity hover:opacity-90 cursor-pointer"
                   style={{
-                    backgroundColor: 'var(--bg-inset)',
-                    borderColor:
-                      result.percentage >= 80
-                        ? 'var(--status-done)'
-                        : result.percentage >= 60
-                        ? 'var(--status-warn)'
-                        : 'var(--status-urgent)',
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--accent-fg)',
                   }}
                 >
-                  <div
-                    dir="ltr"
-                    className="text-xl sm:text-2xl font-black tabular-nums"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    {result.totalAwarded} / {result.totalPossible}
-                  </div>
-                  <div className="text-[11px] font-bold tabular-nums" style={{ color: 'var(--text-muted)' }}>
-                    {Math.round(result.percentage)}%
-                  </div>
-                </div>
+                  <RotateCcw className="w-4 h-4" />
+                  <span>صحّح ورقة جديدة</span>
+                </button>
               </div>
 
               {result.imageQualityNote?.trim() &&
@@ -970,10 +995,10 @@ export default function ExamGraderPage() {
                   result.imageQualityNote
                 ) && (
                 <div
-                  className="p-2.5 rounded-xl border text-xs font-semibold flex items-start gap-2"
+                  className="pr-3.5 pl-3 py-2.5 rounded-lg border-r-2 text-xs font-medium flex items-start gap-2 leading-relaxed"
                   style={{
-                    backgroundColor: 'rgba(245, 158, 11, 0.08)',
-                    borderColor: 'rgba(245, 158, 11, 0.30)',
+                    backgroundColor: 'rgba(245, 158, 11, 0.05)',
+                    borderRightColor: '#F59E0B',
                     color: '#D97706',
                   }}
                 >
@@ -981,27 +1006,6 @@ export default function ExamGraderPage() {
                   <span>{result.imageQualityNote}</span>
                 </div>
               )}
-
-              <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] rounded-xl border text-xs font-bold cursor-pointer"
-                  style={{
-                    backgroundColor: 'var(--bg-inset)',
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>صحّح ورقة جديدة</span>
-                </button>
-                {meta && (
-                  <span className="text-[11px] font-medium tabular-nums" style={{ color: 'var(--text-muted)' }}>
-                    {(meta.latencyMs / 1000).toFixed(1)}s
-                  </span>
-                )}
-              </div>
             </section>
 
             {/* 6-Trap Lesson Plan Checklist */}
@@ -1014,7 +1018,7 @@ export default function ExamGraderPage() {
                 }}
               >
                 <div
-                  className="px-4 py-3 border-b flex items-center gap-1.5"
+                  className="px-5 py-3.5 border-b flex items-center gap-2"
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   <ShieldCheck className="w-4 h-4" style={{ color: 'var(--text-secondary)' }} />
@@ -1026,20 +1030,20 @@ export default function ExamGraderPage() {
                   {result.lessonPlanTrapChecklist.map((item, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-2.5 px-4 py-2.5 text-xs"
+                      className="flex items-start gap-2.5 px-5 py-3 text-xs"
                       style={{ borderTopColor: 'var(--border-subtle)' }}
                     >
                       {item.passed ? (
-                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" />
+                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-500/80" />
                       ) : (
-                        <XCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+                        <XCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500/85" />
                       )}
-                      <div className="min-w-0">
+                      <div className="min-w-0 space-y-0.5">
                         <div className="font-bold" style={{ color: 'var(--text-primary)' }}>
                           {item.trapName}
                         </div>
                         {item.note && (
-                          <div className="text-[11px] font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                          <div className="text-xs font-normal leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                             {item.note}
                           </div>
                         )}
@@ -1050,123 +1054,252 @@ export default function ExamGraderPage() {
               </section>
             )}
 
-            {/* Per-Question Breakdown */}
-            {result.questions.map((q, qIdx) => (
-              <section
-                key={`${q.questionId}-${qIdx}`}
-                className="rounded-2xl border p-4 space-y-3"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                }}
-              >
-                <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                  <h3 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
-                    {q.questionTitle}
-                  </h3>
-                  <span dir="ltr" className="text-xs font-bold tabular-nums" style={{ color: 'var(--text-muted)' }}>
-                    {q.awardedScore} / {q.maxScore}
-                  </span>
-                </div>
+            {/* Per-Question Editorial Breakdown */}
+            {result.questions.map((q, qIdx) => {
+              const deductions = q.trapsAndDeductions.filter((t) => t.severity !== 'TIP');
+              const tips = q.trapsAndDeductions.filter((t) => t.severity === 'TIP');
+              const hasModelFix = Boolean(
+                q.trapsAndDeductions.length > 0 &&
+                  q.modelFix?.trim() &&
+                  !/لا\s*تحتاج\s*(لأي\s*)?تعديل/.test(q.modelFix)
+              );
+              const hasCritical = deductions.some((d) => d.severity === 'CRITICAL');
+              const deductionBarColor = hasCritical ? '#EF4444' : '#F59E0B';
+              const deductionBgColor = hasCritical
+                ? 'rgba(239, 68, 68, 0.05)'
+                : 'rgba(245, 158, 11, 0.05)';
+              const hasOcr = Boolean(
+                q.transcribedSummary || (q.verbatimKeyValues && q.verbatimKeyValues.length > 0)
+              );
 
-                {(q.transcribedSummary || (q.verbatimKeyValues && q.verbatimKeyValues.length > 0)) && (
+              return (
+                <section
+                  key={`${q.questionId}-${qIdx}`}
+                  className="rounded-2xl border p-5 sm:p-6 space-y-5"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
+                >
+                  {/* Question Header */}
                   <div
-                    className="p-2.5 rounded-xl text-xs space-y-1.5"
-                    style={{ backgroundColor: 'var(--bg-inset)' }}
+                    className="flex items-baseline justify-between gap-3 pb-3 border-b flex-wrap"
+                    style={{ borderColor: 'var(--border-subtle)' }}
                   >
-                    <div className="text-[11px] font-bold" style={{ color: 'var(--text-muted)' }}>
-                      ما تمت قراءته من ورقتك:
-                    </div>
-                    {q.transcribedSummary && (
-                      <p className="font-medium leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                        {q.transcribedSummary}
-                      </p>
-                    )}
-                    {q.verbatimKeyValues && q.verbatimKeyValues.length > 0 && (
-                      <div className="flex flex-wrap gap-1 pt-0.5">
-                        {q.verbatimKeyValues.map((val, vIdx) => (
-                          <span
-                            key={vIdx}
-                            className="text-[11px] font-semibold px-2 py-0.5 rounded-md border"
-                            style={{
-                              backgroundColor: 'var(--bg-surface)',
-                              borderColor: 'var(--border-subtle)',
-                              color: 'var(--text-secondary)',
-                            }}
-                          >
-                            {val}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                    <h3 className="text-sm sm:text-base font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                      {q.questionTitle}
+                    </h3>
+                    <span
+                      dir="ltr"
+                      className="text-xs sm:text-sm font-extrabold tabular-nums shrink-0"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      {q.awardedScore} / {q.maxScore}
+                    </span>
                   </div>
-                )}
 
-                {q.strengths.length > 0 && (
-                  <ul className="space-y-1 text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
-                    {q.strengths.map((s, i) => (
-                      <li key={i} className="flex items-start gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-500" />
-                        <span>{s}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {q.trapsAndDeductions.length > 0 && (
-                  <div className="space-y-1.5">
-                    {q.trapsAndDeductions.map((t, i) => {
-                      const b = severityBadge(t.severity);
-                      return (
-                        <div
-                          key={i}
-                          className="p-2.5 rounded-xl border text-xs space-y-0.5"
-                          style={{ backgroundColor: b.bg, borderColor: b.border }}
-                        >
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span
-                              className="text-[10px] font-extrabold px-1.5 py-0.5 rounded"
-                              style={{ backgroundColor: 'var(--bg-surface)', color: b.color }}
+                  {/* 1. Deductions merged directly with Model Fix */}
+                  {deductions.length > 0 && (
+                    <div
+                      className="rounded-l-xl rounded-r-sm border-r-2 overflow-hidden"
+                      style={{
+                        backgroundColor: deductionBgColor,
+                        borderRightColor: deductionBarColor,
+                      }}
+                    >
+                      <div className="p-3.5 sm:p-4 space-y-3">
+                        {deductions.map((t, i) => {
+                          const b = severityBadge(t.severity);
+                          return (
+                            <div
+                              key={i}
+                              className={i > 0 ? 'pt-3 border-t space-y-1' : 'space-y-1'}
+                              style={i > 0 ? { borderColor: 'var(--border-subtle)' } : undefined}
                             >
-                              {b.label}
-                            </span>
-                            <span className="font-bold" style={{ color: 'var(--text-primary)' }}>
-                              {t.issue}
-                            </span>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span
+                                  className="text-[11px] font-bold px-1.5 py-0.5 rounded"
+                                  style={{ backgroundColor: 'var(--bg-surface)', color: b.color }}
+                                >
+                                  {b.label}
+                                </span>
+                                <span
+                                  className="text-xs sm:text-[13px] font-extrabold"
+                                  style={{ color: 'var(--text-primary)' }}
+                                >
+                                  {t.issue}
+                                </span>
+                              </div>
+                              <p
+                                className="text-xs leading-relaxed font-normal"
+                                style={{ color: 'var(--text-secondary)' }}
+                              >
+                                {t.deductionReason}
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {hasModelFix && (
+                        <div
+                          className="px-3.5 sm:px-4 py-3 border-t space-y-1"
+                          style={{
+                            backgroundColor: 'var(--bg-inset)',
+                            borderColor: 'var(--border-subtle)',
+                          }}
+                        >
+                          <div className="text-[11px] font-bold" style={{ color: 'var(--text-muted)' }}>
+                            الصياغة النموذجية للجزء الناقص
                           </div>
-                          <p className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
-                            {t.deductionReason}
+                          <p
+                            className="text-xs sm:text-[13px] font-semibold leading-relaxed whitespace-pre-line"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {q.modelFix}
                           </p>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {q.trapsAndDeductions.length > 0 &&
-                  q.modelFix?.trim() &&
-                  !/لا\s*تحتاج\s*(لأي\s*)?تعديل/.test(q.modelFix) && (
-                  <div
-                    className="p-3 rounded-xl border text-xs space-y-1"
-                    style={{
-                      backgroundColor: 'var(--bg-inset)',
-                      borderColor: 'var(--border-subtle)',
-                    }}
-                  >
-                    <div className="font-bold text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                      الصياغة النموذجية للجزء الناقص:
+                      )}
                     </div>
-                    <p className="font-semibold leading-relaxed whitespace-pre-line" style={{ color: 'var(--text-primary)' }}>
-                      {q.modelFix}
-                    </p>
-                  </div>
-                )}
-              </section>
-            ))}
+                  )}
 
+                  {/* 2. Non-deduction Tips (TIP) */}
+                  {tips.length > 0 && (
+                    <div
+                      className="rounded-l-xl rounded-r-sm border-r-2 overflow-hidden"
+                      style={{
+                        backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                        borderRightColor: '#3B82F6',
+                      }}
+                    >
+                      <div className="p-3.5 sm:p-4 space-y-2.5">
+                        {tips.map((t, i) => {
+                          const b = severityBadge(t.severity);
+                          return (
+                            <div
+                              key={i}
+                              className={i > 0 ? 'pt-2.5 border-t space-y-1' : 'space-y-1'}
+                              style={i > 0 ? { borderColor: 'var(--border-subtle)' } : undefined}
+                            >
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span
+                                  className="text-[11px] font-bold px-1.5 py-0.5 rounded"
+                                  style={{ backgroundColor: 'var(--bg-surface)', color: b.color }}
+                                >
+                                  {b.label}
+                                </span>
+                                <span
+                                  className="text-xs sm:text-[13px] font-bold"
+                                  style={{ color: 'var(--text-primary)' }}
+                                >
+                                  {t.issue}
+                                </span>
+                              </div>
+                              <p
+                                className="text-xs leading-relaxed font-normal"
+                                style={{ color: 'var(--text-secondary)' }}
+                              >
+                                {t.deductionReason}
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {deductions.length === 0 && hasModelFix && (
+                        <div
+                          className="px-3.5 sm:px-4 py-3 border-t space-y-1"
+                          style={{
+                            backgroundColor: 'var(--bg-inset)',
+                            borderColor: 'var(--border-subtle)',
+                          }}
+                        >
+                          <div className="text-[11px] font-bold" style={{ color: 'var(--text-muted)' }}>
+                            الصياغة النموذجية للجزء الناقص
+                          </div>
+                          <p
+                            className="text-xs sm:text-[13px] font-semibold leading-relaxed whitespace-pre-line"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {q.modelFix}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* 3. Strengths */}
+                  {q.strengths.length > 0 && (
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
+                        ما أحسنت فيه
+                      </h4>
+                      <ul
+                        className="space-y-1.5 text-xs sm:text-[13px] leading-relaxed font-normal"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {q.strengths.map((s, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-1 text-emerald-500/75" />
+                            <span>{s}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* 4. Collapsible OCR Readout (closed by default) */}
+                  {hasOcr && (
+                    <details
+                      className="group pt-3 border-t"
+                      style={{ borderColor: 'var(--border-subtle)' }}
+                    >
+                      <summary
+                        className="flex items-center justify-between gap-2 text-xs font-semibold cursor-pointer list-none select-none py-1 [&::-webkit-details-marker]:hidden"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        <span>عرض ما قرأه المصحح من ورقتك</span>
+                        <ChevronDown className="w-4 h-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+                      </summary>
+                      <div
+                        className="mt-2.5 p-3.5 rounded-xl text-xs space-y-2.5"
+                        style={{ backgroundColor: 'var(--bg-inset)' }}
+                      >
+                        {q.transcribedSummary && (
+                          <p
+                            className="font-normal leading-relaxed"
+                            style={{ color: 'var(--text-secondary)' }}
+                          >
+                            {q.transcribedSummary}
+                          </p>
+                        )}
+                        {q.verbatimKeyValues && q.verbatimKeyValues.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {q.verbatimKeyValues.map((val, vIdx) => (
+                              <span
+                                key={vIdx}
+                                className="text-[11px] font-medium px-2 py-0.5 rounded-md"
+                                style={{
+                                  backgroundColor: 'var(--bg-surface)',
+                                  color: 'var(--text-secondary)',
+                                }}
+                              >
+                                {val}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </details>
+                  )}
+                </section>
+              );
+            })}
+
+            {/* Calm Readable Exam Advice */}
             {result.topAdviceBeforeExam.length > 0 && (
               <section
-                className="rounded-2xl border p-4 space-y-2"
+                className="rounded-2xl border p-5 sm:p-6 space-y-3"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -1175,10 +1308,13 @@ export default function ExamGraderPage() {
                 <h3 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
                   أهم نصايح قبل دخول اللجنة
                 </h3>
-                <ul className="space-y-1.5 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                <ul className="space-y-2.5 text-xs sm:text-[13px] font-normal leading-relaxed text-[var(--text-primary)]/90">
                   {result.topAdviceBeforeExam.map((tip, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="font-extrabold tabular-nums shrink-0" style={{ color: 'var(--text-muted)' }}>
+                    <li key={i} className="flex items-start gap-2.5">
+                      <span
+                        className="font-bold tabular-nums shrink-0 mt-0.5 text-xs"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
                         {i + 1}.
                       </span>
                       <span>{tip}</span>
@@ -1188,7 +1324,7 @@ export default function ExamGraderPage() {
               </section>
             )}
 
-            <div className="pt-1 text-center">
+            <div className="pt-2 space-y-1.5 text-center">
               <Link
                 href="/subject?id=3"
                 className="inline-flex items-center gap-1.5 text-xs font-bold"
@@ -1197,6 +1333,11 @@ export default function ExamGraderPage() {
                 <ArrowRight className="w-3.5 h-3.5" />
                 <span>العودة لمادة تدريس مصغر</span>
               </Link>
+              {meta && (
+                <div className="text-[11px] font-normal tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                  تم التصحيح خلال {(meta.latencyMs / 1000).toFixed(1)}s
+                </div>
+              )}
             </div>
           </div>
         )}
