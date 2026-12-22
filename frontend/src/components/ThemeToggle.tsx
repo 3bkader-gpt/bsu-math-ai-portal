@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, Zap, Heart } from 'lucide-react';
 
 export type PersonaType = 'boys' | 'girls';
 export type ModeType = 'light' | 'dark';
@@ -235,6 +235,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
           type="button"
           onClick={() => handlePersonaChange('boys')}
           title="النسخة الشبابية: طابع أكاديمي دافئ"
+          aria-label="النسخة الشبابية"
           className={`min-h-[44px] min-w-[44px] px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${!isGirls
               ? 'shadow-sm'
               : 'opacity-75 hover:opacity-100'
@@ -245,7 +246,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
             border: !isGirls && isDark ? '1px solid rgba(226, 163, 54, 0.30)' : '1px solid transparent',
           }}
         >
-          <span>⚡</span>
+          <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="hidden md:inline">شبابي</span>
         </button>
 
@@ -253,6 +254,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
           type="button"
           onClick={() => handlePersonaChange('girls')}
           title="نسخة البنات: درجات برقوقي دافئ وروز هادئ"
+          aria-label="نسخة البنات"
           className={`min-h-[44px] min-w-[44px] px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${isGirls
               ? 'shadow-sm'
               : 'opacity-75 hover:opacity-100'
@@ -263,7 +265,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
             border: isGirls && isDark ? '1px solid rgba(229, 115, 138, 0.32)' : '1px solid transparent',
           }}
         >
-          <span>🎀</span>
+          <Heart className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="hidden md:inline">بناتي</span>
         </button>
       </div>
