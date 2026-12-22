@@ -15,6 +15,7 @@
 
 :root,
 html[data-persona="boys"][data-mode="light"] {
+  color-scheme: light;
   /* Boys Light — Warm Archival Parchment & Deep Teal */
   --bg-canvas: #F6F2E9;
   --bg-surface: #FFFFFF;
@@ -59,6 +60,7 @@ html[data-persona="boys"][data-mode="light"] {
 
 .dark,
 html[data-persona="boys"][data-mode="dark"] {
+  color-scheme: dark;
   /* Boys Dark — Warm Editorial Ink & Academic Brass */
   --bg-canvas: #11100E;
   --bg-surface: #181613;
@@ -103,6 +105,7 @@ html[data-persona="boys"][data-mode="dark"] {
 }
 
 html[data-persona="girls"][data-mode="light"] {
+  color-scheme: light;
   /* Girls Light — Soft Blush-Ivory & Warm Rose */
   --bg-canvas: #FAF5F0;
   --bg-surface: #FFFFFF;
@@ -146,6 +149,7 @@ html[data-persona="girls"][data-mode="light"] {
 }
 
 html[data-persona="girls"][data-mode="dark"] {
+  color-scheme: dark;
   /* Girls Dark — Warm Editorial Plum-Ink & Muted Rose */
   --bg-canvas: #110D12;
   --bg-surface: #19131B;

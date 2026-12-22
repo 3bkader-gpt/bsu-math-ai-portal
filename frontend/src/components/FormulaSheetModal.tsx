@@ -277,13 +277,11 @@ export default function FormulaSheetModal({
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategoryFilter(cat)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold shrink-0 border transition-all cursor-pointer ${
-                      selectedCategoryFilter === cat ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm' : 'opacity-70 hover:opacity-100'
-                    }`}
+                    className="px-3 py-1 rounded-lg text-xs font-bold shrink-0 border transition-colors cursor-pointer"
                     style={{
-                      borderColor: selectedCategoryFilter === cat ? '#10B981' : 'var(--border-subtle)',
-                      backgroundColor: selectedCategoryFilter === cat ? '#10B981' : (isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)'),
-                      color: selectedCategoryFilter === cat ? '#ffffff' : 'var(--text-secondary)'
+                      borderColor: selectedCategoryFilter === cat ? 'var(--accent)' : 'var(--border-subtle)',
+                      backgroundColor: selectedCategoryFilter === cat ? 'var(--accent)' : 'var(--bg-inset)',
+                      color: selectedCategoryFilter === cat ? 'var(--accent-fg)' : 'var(--text-secondary)',
                     }}
                   >
                     {cat === 'all' ? 'جميع التصنيفات' : cat}
@@ -296,16 +294,26 @@ export default function FormulaSheetModal({
                 <select
                   value={selectedLectureFilter}
                   onChange={e => setSelectedLectureFilter(e.target.value)}
-                  className="px-3 py-1 rounded-lg text-xs font-bold border focus:outline-none cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold border focus:outline-none cursor-pointer"
                   style={{
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#FFFFFF',
+                    backgroundColor: 'var(--bg-inset)',
                     borderColor: 'var(--border-subtle)',
                     color: 'var(--text-primary)',
+                    colorScheme: isDark ? 'dark' : 'light',
                   }}
                 >
-                  <option value="all">جميع المحاضرات</option>
+                  <option
+                    value="all"
+                    style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}
+                  >
+                    جميع المحاضرات
+                  </option>
                   {subjectLectures.map(l => (
-                    <option key={l.id} value={l.id.toString()}>
+                    <option
+                      key={l.id}
+                      value={l.id.toString()}
+                      style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}
+                    >
                       المحاضرة {l.lecture_num}
                     </option>
                   ))}
@@ -423,11 +431,13 @@ export default function FormulaSheetModal({
                         </div>
                       ) : (
                         <div
+                          dir={hasArabicText ? 'rtl' : 'ltr'}
                           className="p-3 rounded-xl border text-center font-bold text-base sm:text-lg overflow-x-auto py-3.5"
                           style={{
                             backgroundColor: 'var(--bg-inset)',
                             borderColor: 'var(--border-subtle)',
                             color: 'var(--text-primary)',
+                            unicodeBidi: hasArabicText ? 'plaintext' : undefined,
                           }}
                         >
                           <MathRenderer text={rawFormula.startsWith('$$') ? rawFormula : `$$${rawFormula}$$`} />
