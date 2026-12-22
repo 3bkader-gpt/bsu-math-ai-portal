@@ -25,7 +25,7 @@ function readSubjectIdFromUrl(): number | null {
 }
 
 export default function SubjectDetailPage() {
-  const [urlSubjectId, setUrlSubjectId] = useState<number | null>(() => readSubjectIdFromUrl());
+  const [urlSubjectId, setUrlSubjectId] = useState<number | null>(null);
   const [currentPersona, setCurrentPersona] = useState<'boys' | 'girls'>('boys');
   const [currentMode, setCurrentMode] = useState<'light' | 'dark'>('light');
   const activePillRef = useRef<HTMLButtonElement | null>(null);

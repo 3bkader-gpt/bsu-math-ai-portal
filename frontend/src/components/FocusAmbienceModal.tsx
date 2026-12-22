@@ -354,8 +354,8 @@ export default function FocusAmbienceModal({
           {/* SECTION 2: Zero-Bandwidth Procedural Ambient Sounds */}
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <label className="text-xs font-black flex items-center gap-1.5" style={{ color: isDark ? '#E2E8F0' : '#1E293B' }}>
-                <Radio className="w-4 h-4 text-purple-400" />
+              <label className="text-xs font-black flex items-center gap-1.5" style={{ color: 'var(--text-primary)' }}>
+                <Radio className="w-4 h-4" style={{ color: 'var(--accent)' }} />
                 <span>أصوات عزل الضوضاء التوليدية (بدون استهلاك إنترنت):</span>
               </label>
 

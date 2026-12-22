@@ -235,7 +235,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
           type="button"
           onClick={() => handlePersonaChange('boys')}
           title="النسخة الشبابية: طابع أكاديمي دافئ"
-          className={`min-h-[40px] min-w-[40px] px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${!isGirls
+          className={`min-h-[44px] min-w-[44px] px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${!isGirls
               ? 'shadow-sm'
               : 'opacity-75 hover:opacity-100'
             }`}
@@ -253,7 +253,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
           type="button"
           onClick={() => handlePersonaChange('girls')}
           title="نسخة البنات: درجات برقوقي دافئ وروز هادئ"
-          className={`min-h-[40px] min-w-[40px] px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${isGirls
+          className={`min-h-[44px] min-w-[44px] px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${isGirls
               ? 'shadow-sm'
               : 'opacity-75 hover:opacity-100'
             }`}
@@ -279,7 +279,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
         type="button"
         onClick={handleModeToggle}
         title={isDark ? 'التبديل إلى الوضع النهاري (Light Mode)' : 'التبديل إلى الوضع الليلي (Dark Mode)'}
-        className="min-h-[40px] min-w-[40px] p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer border shadow-xs shrink-0"
+        className="min-h-[44px] min-w-[44px] p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer border shadow-xs shrink-0"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-subtle)',
