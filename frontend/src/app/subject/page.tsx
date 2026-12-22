@@ -151,9 +151,7 @@ export default function SubjectDetailPage() {
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <NotificationBell isGirls={isGirls} isDark={isDark} />
-            <div className="hidden min-[540px]:inline-flex">
-              <ThemeToggle />
-            </div>
+            <ThemeToggle />
             <button
               type="button"
               onClick={() => setIsMobileNavOpen(true)}

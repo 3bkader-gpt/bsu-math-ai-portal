@@ -111,27 +111,59 @@ function LectureLoadingSkeleton() {
   return (
     <div
       style={{
-        backgroundColor: 'var(--bg-page)',
+        backgroundColor: 'var(--bg-canvas)',
         color: 'var(--text-primary)',
       }}
-      className="min-h-screen flex flex-col items-center justify-center p-6 space-y-4"
+      className="min-h-screen flex flex-col"
+      dir="rtl"
     >
-      <div className="w-16 h-16 rounded-2xl flex items-center justify-center border animate-pulse shadow-sm"
+      {/* Skeleton Header */}
+      <div
+        className="h-14 sm:h-16 border-b px-3.5 sm:px-6 flex items-center justify-between"
         style={{
-          backgroundColor: 'var(--bg-surface-elevated)',
+          backgroundColor: 'var(--bg-surface-translucent)',
           borderColor: 'var(--border-subtle)',
-          color: 'var(--accent-primary)',
         }}
       >
-        <Loader2 className="w-8 h-8 animate-spin" />
+        <div className="h-11 w-20 rounded-[8px] animate-pulse" style={{ backgroundColor: 'var(--bg-inset)' }} />
+        <div className="flex items-center gap-2">
+          <div className="h-11 w-11 rounded-[8px] animate-pulse" style={{ backgroundColor: 'var(--bg-inset)' }} />
+          <div className="h-11 w-11 rounded-[8px] animate-pulse" style={{ backgroundColor: 'var(--bg-inset)' }} />
+        </div>
       </div>
-      <div className="text-center space-y-1">
-        <h3 className="text-lg font-black" style={{ color: 'var(--text-primary)' }}>
-          جاري فتح المحاضرة بروقان...
-        </h3>
-        <p className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-          بنجهزلك كل مصادر الشرح والكويز والزتونة
-        </p>
+
+      {/* Skeleton Body matching Lecture layout */}
+      <div className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+        <div
+          className="rounded-[14px] border p-4 sm:p-5 space-y-3 animate-pulse"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+        >
+          <div className="h-3.5 w-40 rounded-[8px]" style={{ backgroundColor: 'var(--bg-inset)' }} />
+          <div className="h-6 w-3/4 rounded-[8px]" style={{ backgroundColor: 'var(--bg-inset)' }} />
+        </div>
+
+        <div
+          className="rounded-[14px] border p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3 animate-pulse"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+        >
+          <div className="h-20 rounded-[14px]" style={{ backgroundColor: 'var(--bg-inset)' }} />
+          <div className="h-20 rounded-[14px]" style={{ backgroundColor: 'var(--bg-inset)' }} />
+        </div>
+
+        <div className="flex gap-4 border-b pb-3 animate-pulse" style={{ borderColor: 'var(--border-subtle)' }}>
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-6 w-24 rounded-[8px]" style={{ backgroundColor: 'var(--bg-inset)' }} />
+          ))}
+        </div>
+
+        <div
+          className="rounded-[14px] border p-8 sm:p-12 space-y-4 animate-pulse max-w-3xl mx-auto"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+        >
+          <div className="h-4 w-32 mx-auto rounded-full" style={{ backgroundColor: 'var(--bg-inset)' }} />
+          <div className="h-7 w-2/3 mx-auto rounded-[8px]" style={{ backgroundColor: 'var(--bg-inset)' }} />
+          <div className="h-24 w-full rounded-[14px]" style={{ backgroundColor: 'var(--bg-inset)' }} />
+        </div>
       </div>
     </div>
   );
@@ -788,9 +820,7 @@ function LectureContent() {
           {/* Clean Header Controls (XP, Mistake Notebook & tools live inside ☰ Drawer) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <NotificationBell isGirls={currentPersona === 'girls'} isDark={currentMode === 'dark'} />
-            <div className="hidden md:inline-flex">
-              <ThemeToggle />
-            </div>
+            <ThemeToggle />
             <button
               type="button"
               onClick={() => setIsMobileNavOpen(true)}
@@ -798,7 +828,7 @@ function LectureContent() {
                 backgroundColor: 'var(--bg-inset)',
                 color: 'var(--text-primary)',
               }}
-              className="w-9 h-9 rounded-xl flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
               title="القائمة والإعدادات"
               aria-label="القائمة والإعدادات"
             >
@@ -1098,7 +1128,7 @@ function LectureContent() {
                   <div
                     aria-hidden="true"
                     dir="ltr"
-                    className="absolute inset-0 flex items-center justify-between px-6 sm:px-10 opacity-[0.06] pointer-events-none select-none font-num font-bold text-[80px] sm:text-[96px] leading-none"
+                    className="absolute inset-x-0 top-4 flex items-center justify-between px-4 sm:px-8 opacity-[0.045] pointer-events-none select-none font-num font-bold text-[44px] sm:text-[84px] leading-none"
                     style={{ color: 'var(--text-primary)' }}
                   >
                     <span>π</span>
@@ -1159,7 +1189,7 @@ function LectureContent() {
                       className="px-3.5 py-1 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 shadow-xs"
                     >
                       <Headphones className="w-3.5 h-3.5 shrink-0" />
-                      <span>{isGirls ? '🌸 ريكورد الشرح والروقان • شرح رايق بالبلدي' : '🎙️ شرح رايق بالبلدي • تسجيل المحاضرة'}</span>
+                      <span>{isGirls ? 'ريكورد الشرح والروقان · شرح رايق بالبلدي' : 'شرح رايق بالبلدي · تسجيل المحاضرة'}</span>
                     </span>
 
                     <h3 className="text-xl sm:text-2xl font-black leading-snug max-w-xl mx-auto" style={{ color: 'var(--text-primary)' }}>

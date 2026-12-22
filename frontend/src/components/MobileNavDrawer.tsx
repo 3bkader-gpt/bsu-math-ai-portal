@@ -520,7 +520,7 @@ export function MobileNavDrawer({
                 <button
                   type="button"
                   onClick={() => handlePersonaSelect('boys')}
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`min-h-[44px] px-3 rounded-[8px] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     !isGirls ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
@@ -534,7 +534,7 @@ export function MobileNavDrawer({
                 <button
                   type="button"
                   onClick={() => handlePersonaSelect('girls')}
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`min-h-[44px] px-3 rounded-[8px] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     isGirls ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
@@ -564,7 +564,7 @@ export function MobileNavDrawer({
                 <button
                   type="button"
                   onClick={() => handleModeSelect('light')}
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`min-h-[44px] px-3 rounded-[8px] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     !isDark ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
@@ -579,7 +579,7 @@ export function MobileNavDrawer({
                 <button
                   type="button"
                   onClick={() => handleModeSelect('dark')}
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`min-h-[44px] px-3 rounded-[8px] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     isDark ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
@@ -610,7 +610,7 @@ export function MobileNavDrawer({
                 <button
                   type="button"
                   onClick={() => handleSoundSelect(false)}
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`min-h-[44px] px-3 rounded-[8px] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     !isMuted ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
@@ -625,7 +625,7 @@ export function MobileNavDrawer({
                 <button
                   type="button"
                   onClick={() => handleSoundSelect(true)}
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`min-h-[44px] px-3 rounded-[8px] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     isMuted ? '' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{

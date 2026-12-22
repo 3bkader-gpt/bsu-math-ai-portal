@@ -3,6 +3,14 @@
 
 @theme {
   --breakpoint-xs: 475px;
+  /* Lock Tailwind radii to 3 explicit px values regardless of root font-size (16–20.5px) */
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 14px;
+  --radius-2xl: 14px;
+  --radius-3xl: 14px;
+  --radius-full: 9999px;
 }
 
 @font-face {
