@@ -28,6 +28,8 @@ const StudentBinderModal = dynamic(() => import('@/components/StudentBinderModal
 interface PortalModalsHostProps {
   activeSubject?: AcademicSubject;
   displayedLectures: PortalLectureItem[];
+  subjects?: AcademicSubject[];
+  onSelectSubject?: (subjectId: number) => void;
   isDark: boolean;
   isGirls: boolean;
   isMicroSessionOpen: boolean;
@@ -55,6 +57,8 @@ interface PortalModalsHostProps {
 export default function PortalModalsHost({
   activeSubject,
   displayedLectures,
+  subjects,
+  onSelectSubject,
   isDark,
   isGirls,
   isMicroSessionOpen,
@@ -121,6 +125,8 @@ export default function PortalModalsHost({
           onClose={() => setIsFormulaSheetOpen(false)}
           activeSubject={activeSubject}
           subjectLectures={displayedLectures}
+          subjects={subjects}
+          onSelectSubject={onSelectSubject}
           isDark={isDark}
           isGirls={isGirls}
         />

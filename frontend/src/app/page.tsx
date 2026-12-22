@@ -359,6 +359,8 @@ export default function Home() {
       <PortalModalsHost
         activeSubject={activeSubject}
         displayedLectures={displayedLectures}
+        subjects={subjects}
+        onSelectSubject={handleSelectSubject}
         isDark={isDark}
         isGirls={isGirls}
         isMicroSessionOpen={isMicroSessionOpen}

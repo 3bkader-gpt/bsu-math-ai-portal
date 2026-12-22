@@ -29,6 +29,8 @@ interface FormulaSheetModalProps {
   onClose: () => void;
   activeSubject?: AcademicSubject | null;
   subjectLectures?: Array<{ id: number; lecture_num: number; title: string }>;
+  subjects?: AcademicSubject[];
+  onSelectSubject?: (subjectId: number) => void;
   isDark?: boolean;
   isGirls?: boolean;
 }
@@ -38,6 +40,8 @@ export default function FormulaSheetModal({
   onClose,
   activeSubject,
   subjectLectures = [],
+  subjects = [],
+  onSelectSubject,
   isDark = true,
   isGirls = false,
 }: FormulaSheetModalProps) {
@@ -288,6 +292,39 @@ export default function FormulaSheetModal({
                   </button>
                 ))}
               </div>
+
+              {/* Subject Selector (allows switching subjects directly from modal) */}
+              {subjects.length > 0 && onSelectSubject && (
+                <select
+                  aria-label="اختيار المادة"
+                  value={activeSubject?.id ? String(activeSubject.id) : ''}
+                  onChange={e => {
+                    const nextId = Number(e.target.value);
+                    if (Number.isFinite(nextId) && nextId > 0) {
+                      setSelectedLectureFilter('all');
+                      setSelectedCategoryFilter('all');
+                      onSelectSubject(nextId);
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold border focus:outline-none cursor-pointer max-w-[200px]"
+                  style={{
+                    backgroundColor: 'var(--bg-inset)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-primary)',
+                    colorScheme: isDark ? 'dark' : 'light',
+                  }}
+                >
+                  {subjects.map(sub => (
+                    <option
+                      key={sub.id}
+                      value={String(sub.id)}
+                      style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}
+                    >
+                      {sub.name}
+                    </option>
+                  ))}
+                </select>
+              )}
 
               {/* Lecture Selector */}
               {subjectLectures.length > 0 && (
