@@ -70,7 +70,11 @@ export function extractFormulasFromMarkdown(
       // Look forward up to 8 lines for associated formula and notes
       while (j < lines.length && j <= i + 8) {
         const nextLine = lines[j].trim();
-        if (nextLine.startsWith('#') || /^(?:###|##|\*\*|[-*])?\s*(قانون|نظرية|تعريف)/.test(nextLine)) {
+        if (
+          nextLine.startsWith('#') ||
+          /^(?:###|##|\*\*|[-*])?\s*(قانون|نظرية|تعريف|تمهيدية|نتيجة|مثال|إجابة السؤال)/.test(nextLine) ||
+          /^\d+\.\s+(?:\*\*|إجابة|تمهيدية|نظرية|تعريف)/.test(nextLine)
+        ) {
           break; // Next block encountered
         }
 
@@ -98,11 +102,14 @@ export function extractFormulasFromMarkdown(
           }
         }
 
-        // Explanation text
-        if (nextLine && !nextLine.startsWith('$$') && !nextLine.startsWith('```')) {
+        // Explanation text (concise, avoid swallowing unrelated sections)
+        if (nextLine && !nextLine.startsWith('$$') && !nextLine.startsWith('```') && explanation.length < 220) {
           const cleanExpl = nextLine.replace(/^[-*•]\s*/, '').replace(/\*\*|__/g, '').trim();
           if (cleanExpl && !cleanExpl.includes('$$')) {
-            explanation = explanation ? `${explanation} — ${cleanExpl}` : cleanExpl;
+            const candidate = explanation ? `${explanation} — ${cleanExpl}` : cleanExpl;
+            if (candidate.length <= 240) {
+              explanation = candidate;
+            }
           }
         }
 

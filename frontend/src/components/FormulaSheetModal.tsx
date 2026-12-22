@@ -579,9 +579,9 @@ export default function FormulaSheetModal({
 
                       {/* Explanation */}
                       {item.explanation && (
-                        <p className="text-xs leading-relaxed opacity-85" style={{ color: 'var(--text-muted)' }}>
-                          💡 {item.explanation}
-                        </p>
+                        <div className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                          <MathRenderer text={item.explanation} />
+                        </div>
                       )}
                     </div>
                   );
