@@ -200,11 +200,9 @@ export default function FocusAmbienceModal({
       <div 
         className="w-full max-w-lg rounded-3xl border shadow-2xl flex flex-col overflow-hidden transition-all"
         style={{
-          backgroundColor: isDark ? '#0B1120' : '#FFFFFF',
-          borderColor: isDark ? 'rgba(59, 130, 246, 0.3)' : 'rgba(219, 234, 254, 0.9)',
-          boxShadow: isDark 
-            ? '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(59, 130, 246, 0.15)' 
-            : '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-strong)',
+          boxShadow: 'var(--card-shadow-hover)',
         }}
         dir="rtl"
       >
@@ -212,26 +210,26 @@ export default function FocusAmbienceModal({
         <div 
           className="p-4 sm:p-5 border-b flex items-center justify-between shrink-0"
           style={{
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.6)' : 'rgba(248, 250, 252, 0.8)',
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-inset)',
           }}
         >
           <div className="flex items-center gap-3">
             <div 
               className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border"
               style={{
-                backgroundColor: isGirls ? 'rgba(244, 63, 94, 0.15)' : 'rgba(168, 85, 247, 0.15)',
-                borderColor: isGirls ? 'rgba(244, 63, 94, 0.3)' : 'rgba(168, 85, 247, 0.3)',
-                color: isGirls ? '#FB7185' : '#C084FC',
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--accent)',
               }}
             >
               <Headphones className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black" style={{ color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                ركن التركيز التوليدي ومؤقت بومودورو 🧘
+              <h2 className="text-base sm:text-lg font-black" style={{ color: 'var(--text-primary)' }}>
+                ركن التركيز التوليدي ومؤقت بومودورو
               </h2>
-              <p className="text-xs font-semibold opacity-75" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+              <p className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
                 أصوات مهدئة تُخلق لحظياً بدون إنترنت + مؤقت فترات التركيز
               </p>
             </div>
@@ -240,11 +238,12 @@ export default function FocusAmbienceModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl border transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            aria-label="إغلاق"
+            className="w-11 h-11 rounded-xl border transition-all hover:opacity-80 cursor-pointer flex items-center justify-center"
             style={{
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
-              color: isDark ? '#94A3B8' : '#64748B',
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-secondary)',
             }}
           >
             <X className="w-4 h-4" />
@@ -275,8 +274,8 @@ export default function FocusAmbienceModal({
           <div 
             className="p-5 rounded-3xl border flex flex-col items-center justify-center text-center relative overflow-hidden"
             style={{
-              backgroundColor: isDark ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.9)',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+              backgroundColor: 'var(--bg-inset)',
+              borderColor: 'var(--border-subtle)',
             }}
           >
             {/* Phase Badge */}
@@ -284,41 +283,33 @@ export default function FocusAmbienceModal({
               <span 
                 className="text-xs font-black px-3 py-1 rounded-full border flex items-center gap-1.5"
                 style={{
-                  backgroundColor: phase === 'focus'
-                    ? (isGirls ? 'rgba(244, 63, 94, 0.15)' : 'rgba(59, 130, 246, 0.15)')
-                    : 'rgba(16, 185, 129, 0.15)',
-                  borderColor: phase === 'focus'
-                    ? (isGirls ? '#F43F5E' : '#3B82F6')
-                    : '#10B981',
-                  color: phase === 'focus'
-                    ? (isGirls ? '#FB7185' : '#60A5FA')
-                    : '#34D399',
+                  backgroundColor: phase === 'focus' ? 'var(--accent-soft)' : 'var(--status-done-bg)',
+                  borderColor: phase === 'focus' ? 'var(--accent)' : 'var(--status-done)',
+                  color: phase === 'focus' ? 'var(--accent)' : 'var(--status-done)',
                 }}
               >
-                {phase === 'focus' ? '🎯 فترة تركيز ومذاكرة (25 دقيقة)' : '☕ استراحة وتمدد (5 دقائق)'}
+                {phase === 'focus' ? 'فترة تركيز ومذاكرة (25 دقيقة)' : 'استراحة وتمدد (5 دقائق)'}
               </span>
             </div>
 
             {/* Huge Timer Digits */}
             <div 
               className="text-5xl sm:text-6xl font-black font-mono tracking-wider mb-3 select-none"
-              style={{ color: isDark ? '#F8FAFC' : '#0F172A' }}
+              style={{ color: 'var(--text-primary)' }}
             >
               {timeFormatted}
             </div>
 
-            {/* Circular Progress Bar Line */}
+            {/* Progress Bar Line */}
             <div 
               className="w-full max-w-xs h-2 rounded-full overflow-hidden mb-5"
-              style={{ backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)' }}
+              style={{ backgroundColor: 'var(--border-subtle)' }}
             >
               <div 
                 className="h-full rounded-full transition-all duration-300"
                 style={{
                   width: `${progressPct}%`,
-                  background: phase === 'focus'
-                    ? (isGirls ? 'linear-gradient(90deg, #F43F5E, #FB7185)' : 'linear-gradient(90deg, #3B82F6, #60A5FA)')
-                    : 'linear-gradient(90deg, #10B981, #34D399)',
+                  backgroundColor: phase === 'focus' ? 'var(--accent)' : 'var(--status-done)',
                 }}
               />
             </div>
@@ -328,13 +319,10 @@ export default function FocusAmbienceModal({
               <button
                 type="button"
                 onClick={toggleTimer}
-                className="px-6 py-2.5 rounded-2xl font-black text-sm text-white shadow-lg transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
+                className="min-h-[44px] px-6 py-2.5 rounded-2xl font-black text-sm shadow-sm transition-opacity hover:opacity-90 cursor-pointer flex items-center gap-2"
                 style={{
-                  background: isActive
-                    ? 'linear-gradient(135deg, #EF4444, #DC2626)'
-                    : (isGirls
-                        ? 'linear-gradient(135deg, #F43F5E, #E11D48)'
-                        : 'linear-gradient(135deg, #2563EB, #1D4ED8)'),
+                  backgroundColor: isActive ? 'var(--status-urgent)' : 'var(--accent)',
+                  color: isActive ? '#FFFFFF' : 'var(--accent-fg)',
                 }}
               >
                 {isActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -344,11 +332,12 @@ export default function FocusAmbienceModal({
               <button
                 type="button"
                 onClick={resetTimer}
-                className="p-2.5 rounded-2xl border transition-all hover:scale-105 active:scale-95 cursor-pointer opacity-70 hover:opacity-100"
+                aria-label="إعادة ضبط المؤقت"
+                className="w-11 h-11 rounded-2xl border transition-opacity hover:opacity-100 opacity-85 cursor-pointer flex items-center justify-center"
                 style={{
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
-                  color: isDark ? '#CBD5E1' : '#475569',
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-secondary)',
                 }}
                 title="إعادة ضبط المؤقت"
               >
@@ -357,7 +346,7 @@ export default function FocusAmbienceModal({
             </div>
 
             {/* Sessions count badge */}
-            <div className="text-[11px] font-bold opacity-75 mt-4" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+            <div className="text-xs font-bold mt-4" style={{ color: 'var(--text-muted)' }}>
               جلسات التركيز المكتملة اليوم: <span className="font-black text-amber-400">{sessionsCompleted} جلسة</span> (+{sessionsCompleted * 15} XP)
             </div>
           </div>

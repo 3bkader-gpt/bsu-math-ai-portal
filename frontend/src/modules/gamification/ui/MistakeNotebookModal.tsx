@@ -55,6 +55,14 @@ export function MistakeNotebookModal({
 
   const currentItem = dueItems[currentIndex];
   const hasItems = dueItems.length > 0;
+  const totalInBoxes = [1, 2, 3, 4, 5].reduce(
+    (acc, box) => acc + (summary.boxCounts[box] || 0),
+    0
+  );
+  const scheduledUnmastered = Math.max(
+    0,
+    totalInBoxes - (summary.boxCounts[5] || 0)
+  );
 
   const handleReveal = () => {
     setIsRevealed(true);
@@ -211,12 +219,12 @@ export function MistakeNotebookModal({
               <p className="text-sm font-semibold text-gray-500">جاري فتح كراسة الأخطاء...</p>
             </div>
           ) : !hasItems ? (
-            /* Clean Empty State */
+            /* Clean Empty State (accurate against box counts) */
             <div className="py-2 sm:py-4 my-auto text-center space-y-3 animate-fade-in max-w-sm mx-auto">
               <div
                 style={{
-                  backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                  color: 'var(--accent-emerald)',
+                  backgroundColor: 'var(--status-done-bg)',
+                  color: 'var(--status-done)',
                 }}
                 className="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-3xl flex items-center justify-center shadow-lg"
               >
@@ -224,14 +232,24 @@ export function MistakeNotebookModal({
               </div>
               <div className="space-y-1">
                 <h4 className="text-lg sm:text-xl font-black" style={{ color: 'var(--text-primary)' }}>
-                  كراسة أخطائك نظيفة لليوم! 🎉
+                  {scheduledUnmastered > 0
+                    ? `مفيش أخطاء مستحقة النهاردة (${scheduledUnmastered} في الانتظار)`
+                    : 'كراسة أخطائك نظيفة تماماً!'}
                 </h4>
                 <p className="text-xs sm:text-sm font-medium leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  كل الأسئلة تم تثبيتها في مستويات متباعدة. استرح اليوم، وسنذكرك بالأسئلة التالية في موعدها المحدد علمياً.
+                  {scheduledUnmastered > 0
+                    ? `عندك ${scheduledUnmastered} ${scheduledUnmastered === 1 ? 'سؤال مسجل' : 'أسئلة مسجلة'} في صناديق المراجعة المتباعدة (1–4) وهتظهرلك للمراجعة في موعدها المحدد.`
+                    : 'كل الأسئلة تم تثبيتها في مستويات متباعدة. استرح اليوم، وسنذكرك بالأسئلة الجديدة فور تسجيلها.'}
                 </p>
               </div>
               {summary.masteredCount > 0 && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
+                <div
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs"
+                  style={{
+                    backgroundColor: 'var(--status-done-bg)',
+                    color: 'var(--status-done)',
+                  }}
+                >
                   <Award className="w-4 h-4" />
                   <span>أتقنت {summary.masteredCount} سؤال رياضي بشكل نهائي!</span>
                 </div>

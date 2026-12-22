@@ -700,15 +700,10 @@ export default function LectureQuizEngine({
               )}
             </div>
 
-            {/* Compact Horizontal Number Strip (Test Mode only) with soft left scroll fade */}
+            {/* Wrapped Number Strip (Test Mode only) — every question number always visible */}
             {quizMode === 'test' && (
               <div
-                className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 pl-6"
-                style={{
-                  scrollbarWidth: 'none',
-                  maskImage: 'linear-gradient(to left, black 88%, transparent 100%)',
-                  WebkitMaskImage: 'linear-gradient(to left, black 88%, transparent 100%)',
-                }}
+                className="flex flex-wrap items-center gap-1.5 pb-1 pt-0.5"
                 aria-label="أرقام الأسئلة"
               >
                 {quizQuestions.map((qItem, idx) => {

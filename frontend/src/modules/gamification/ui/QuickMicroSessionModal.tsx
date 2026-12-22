@@ -7,6 +7,7 @@ import { parseFlashcardsMarkdown, parseQuizMarkdown, Flashcard, QuizQuestion } f
 import { getDirectSupabaseBundle } from '@/lib/supabase';
 import { getApiBaseUrl } from '@/lib/api';
 import { emitTelemetryEvent } from '@/modules/telemetry';
+import MathRenderer from '@/components/MathRenderer';
 
 interface QuickMicroSessionModalProps {
   isOpen: boolean;
@@ -215,10 +216,10 @@ export function QuickMicroSessionModal({ isOpen, onClose }: QuickMicroSessionMod
                   {isFlipped ? '💡 الإجابة والشرح' : '❓ انقر لإظهار الإجابة'}
                 </div>
 
-                <div className="my-auto py-4">
-                  <p className="text-base sm:text-lg font-black leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-                    {isFlipped ? currentCard.answer : currentCard.question}
-                  </p>
+                <div className="my-auto py-4 w-full">
+                  <div className="text-base sm:text-lg font-black leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                    <MathRenderer text={isFlipped ? currentCard.answer : currentCard.question} />
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--accent-primary)' }}>
@@ -272,7 +273,7 @@ export function QuickMicroSessionModal({ isOpen, onClose }: QuickMicroSessionMod
                   سؤال تثبيت فوري
                 </span>
                 <h4 className="text-base font-black leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-                  {question.question}
+                  <MathRenderer text={question.question} />
                 </h4>
               </div>
 
@@ -306,7 +307,9 @@ export function QuickMicroSessionModal({ isOpen, onClose }: QuickMicroSessionMod
                       }}
                       className="w-full p-4 rounded-xl border text-right font-bold text-sm transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center justify-between cursor-pointer"
                     >
-                      <span>{opt}</span>
+                      <span className="flex-1">
+                        <MathRenderer text={opt} />
+                      </span>
                       {isSubmitted && idx === question.correctIndex && (
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                       )}
@@ -316,8 +319,8 @@ export function QuickMicroSessionModal({ isOpen, onClose }: QuickMicroSessionMod
               </div>
 
               {isSubmitted && question.hint && (
-                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium leading-relaxed animate-fade-in">
-                  💡 {question.hint}
+                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-medium leading-relaxed animate-fade-in">
+                  💡 <MathRenderer text={question.hint} />
                 </div>
               )}
             </div>

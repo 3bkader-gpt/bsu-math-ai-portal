@@ -35,7 +35,7 @@ export default function FinalsHeader({
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <Link
             href={backHref}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[36px] rounded-xl border text-xs font-bold shrink-0 transition-colors hover:border-[var(--border-strong)]"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] rounded-xl border text-xs font-bold shrink-0 transition-colors hover:border-[var(--border-strong)]"
             style={{
               borderColor: 'var(--border-subtle)',
               backgroundColor: 'var(--bg-surface)',

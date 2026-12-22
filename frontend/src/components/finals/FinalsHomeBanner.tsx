@@ -14,7 +14,10 @@ import { formatArabicDateFull } from '@/lib/finalsFormatters';
 import { trackFinalsActivity } from '@/lib/finalsTelemetry';
 
 export default function FinalsHomeBanner() {
-  const todayISO = useMemo(() => getCairoDateISO(), []);
+  const [todayISO, setTodayISO] = React.useState<string>(() => getCairoDateISO());
+  React.useEffect(() => {
+    setTodayISO(getCairoDateISO());
+  }, []);
   const todayBlock = useMemo(() => getTodayScheduleBlock(todayISO), [todayISO]);
   const todaySubject = useMemo(
     () => getFinalsSubjectById(todayBlock.subjectId),
@@ -41,11 +44,11 @@ export default function FinalsHomeBanner() {
           className="group block space-y-2 min-w-0 flex-1"
         >
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-bold" style={{ color: 'var(--accent)' }}>
+            <span className="font-bold" style={{ color: 'var(--accent)' }} suppressHydrationWarning>
               وضع الفاينال · {todayBlock.phaseLabel.replace(' — ', ' · ')}
             </span>
             <span className="opacity-40">·</span>
-            <span className="font-medium" style={{ color: 'var(--text-muted)' }}>
+            <span className="font-medium" style={{ color: 'var(--text-muted)' }} suppressHydrationWarning>
               {formatArabicDateFull(todayISO)}
             </span>
           </div>
@@ -80,6 +83,7 @@ export default function FinalsHomeBanner() {
                   <span className="opacity-45">·</span>
                   <span
                     className="font-bold tabular-nums"
+                    suppressHydrationWarning
                     style={{
                       color: daysLeft <= 3 ? 'var(--status-urgent)' : 'var(--text-secondary)',
                     }}

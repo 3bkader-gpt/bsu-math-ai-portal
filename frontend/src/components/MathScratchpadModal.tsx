@@ -254,11 +254,9 @@ export default function MathScratchpadModal({
       <div 
         className="w-full max-w-4xl h-[94vh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden transition-all relative"
         style={{
-          backgroundColor: isDark ? '#0B1120' : '#FFFFFF',
-          borderColor: isDark ? 'rgba(59, 130, 246, 0.3)' : 'rgba(219, 234, 254, 0.9)',
-          boxShadow: isDark 
-            ? '0 25px 50px -12px rgba(0, 0, 0, 0.9), 0 0 50px rgba(59, 130, 246, 0.2)' 
-            : '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-strong)',
+          boxShadow: 'var(--card-shadow-hover)',
         }}
         dir="rtl"
       >
@@ -266,8 +264,8 @@ export default function MathScratchpadModal({
         <div 
           className="p-3 sm:p-4 border-b flex items-center justify-between shrink-0 gap-2 flex-wrap"
           style={{
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(248, 250, 252, 0.9)',
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-inset)',
           }}
         >
           {/* Title & Info */}
@@ -275,18 +273,18 @@ export default function MathScratchpadModal({
             <div 
               className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
               style={{
-                backgroundColor: isGirls ? 'rgba(244, 63, 94, 0.15)' : 'rgba(59, 130, 246, 0.15)',
-                borderColor: isGirls ? 'rgba(244, 63, 94, 0.3)' : 'rgba(59, 130, 246, 0.3)',
-                color: isGirls ? '#FB7185' : '#60A5FA',
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--accent)',
               }}
             >
               <Edit3 className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-black truncate" style={{ color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                المسودة الرياضية التفاعلية ✏️
+              <h2 className="text-sm sm:text-base font-black truncate" style={{ color: 'var(--text-primary)' }}>
+                المسودة الرياضية التفاعلية
               </h2>
-              <span className="text-[10px] font-semibold opacity-70 block" style={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+              <span className="text-xs font-semibold block" style={{ color: 'var(--text-muted)' }}>
                 حل المسائل بيدك بالقلم أو اللمس دون مغادرة المنصة
               </span>
             </div>
@@ -298,15 +296,11 @@ export default function MathScratchpadModal({
             <button
               type="button"
               onClick={() => setTool('pen')}
-              className="px-2.5 py-1.5 rounded-xl border text-xs font-black transition-all cursor-pointer flex items-center gap-1"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-black transition-colors cursor-pointer flex items-center gap-1"
               style={{
-                backgroundColor: tool === 'pen'
-                  ? (isGirls ? 'rgba(244, 63, 94, 0.2)' : 'rgba(59, 130, 246, 0.2)')
-                  : (isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)'),
-                borderColor: tool === 'pen'
-                  ? (isGirls ? '#F43F5E' : '#3B82F6')
-                  : (isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)'),
-                color: tool === 'pen' ? (isGirls ? '#FB7185' : '#60A5FA') : (isDark ? '#CBD5E1' : '#475569'),
+                backgroundColor: tool === 'pen' ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                borderColor: tool === 'pen' ? 'var(--accent)' : 'var(--border-subtle)',
+                color: tool === 'pen' ? 'var(--accent)' : 'var(--text-secondary)',
               }}
             >
               <Edit3 className="w-3.5 h-3.5" />
@@ -493,10 +487,10 @@ export default function MathScratchpadModal({
                     className="p-1.5 rounded-lg border text-center transition-all hover:scale-105 active:scale-95 cursor-pointer font-black"
                     style={{
                       backgroundColor: k === '=' 
-                        ? (isGirls ? '#F43F5E' : '#3B82F6')
-                        : (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.9)'),
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)',
-                      color: k === '=' ? '#FFFFFF' : (isDark ? '#F8FAFC' : '#0F172A'),
+                        ? 'var(--accent)'
+                        : 'var(--bg-inset)',
+                      borderColor: 'var(--border-subtle)',
+                      color: k === '=' ? 'var(--accent-fg)' : 'var(--text-primary)',
                     }}
                   >
                     {k}

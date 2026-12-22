@@ -342,10 +342,11 @@ export default function StudentBinderModal({
                     <button
                       type="button"
                       onClick={() => handleDeleteNote(note.id)}
-                      className="p-1 rounded-lg transition-colors hover:text-rose-400 opacity-60 hover:opacity-100 cursor-pointer"
+                      className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg transition-colors hover:text-rose-500 opacity-75 hover:opacity-100 cursor-pointer"
                       title="حذف الملاحظة"
+                      aria-label="حذف الملاحظة"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 

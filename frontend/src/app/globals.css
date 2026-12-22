@@ -66,8 +66,8 @@ html[data-persona="boys"][data-mode="dark"] {
   --bg-surface-translucent: rgba(17, 16, 14, 0.90);
 
   --text-primary: #F2EDE4;
-  --text-secondary: #B2AAA0;
-  --text-muted: #7C756B;
+  --text-secondary: #C6BEB3;
+  --text-muted: #A8A095;
   --border-subtle: rgba(242, 237, 228, 0.08);
   --border-strong: rgba(242, 237, 228, 0.16);
   --surface-highlight: rgba(242, 237, 228, 0.03);
@@ -152,8 +152,8 @@ html[data-persona="girls"][data-mode="dark"] {
   --bg-inset: #231B26;
   --bg-surface-translucent: rgba(17, 13, 18, 0.90);
   --text-primary: #F7EEF3;
-  --text-secondary: #C8B4C0;
-  --text-muted: #8E7886;
+  --text-secondary: #D4C1CC;
+  --text-muted: #B59FAB;
   --border-subtle: rgba(247, 238, 243, 0.08);
   --border-strong: rgba(247, 238, 243, 0.16);
   --surface-highlight: rgba(247, 238, 243, 0.03);

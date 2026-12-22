@@ -509,7 +509,7 @@ export default function ExamGraderPage() {
       dir="rtl"
     >
       <FinalsHeader
-        title="مصحح امتحان تدريس مصغر (١)"
+        title="مصحح الامتحان"
         backHref="/subject?id=3"
         backLabel="تدريس مصغر"
         readinessLabel={remaining !== undefined ? `باقي لك ${remaining}/${dailyLimit} اليوم` : undefined}
@@ -881,7 +881,7 @@ export default function ExamGraderPage() {
                   type="button"
                   disabled={isGrading || isCompressing || images.length === 0 || (status !== null && !status.enabled)}
                   onClick={handleGrade}
-                  className="w-full min-h-[46px] rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:opacity-45"
+                  className="w-full min-h-[46px] rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   style={{
                     backgroundColor: 'var(--accent)',
                     color: 'var(--accent-fg)',
@@ -899,6 +899,14 @@ export default function ExamGraderPage() {
                     </>
                   )}
                 </button>
+                {images.length === 0 && !isGrading && !(status !== null && !status.enabled) && (
+                  <p
+                    className="text-xs font-medium text-center"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    ارفع صورة واحدة على الأقل عشان نبدأ التصحيح
+                  </p>
+                )}
               </div>
             </section>
           </div>

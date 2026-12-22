@@ -144,10 +144,8 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
     }
   };
 
-  const primaryAccent = isGirls ? '#F43F5E' : '#0D9488';
-  const glowShadow = isGirls
-    ? '0 0 15px rgba(244, 63, 94, 0.4)'
-    : '0 0 15px rgba(13, 148, 136, 0.4)';
+  const primaryAccent = 'var(--accent)';
+  const glowShadow = 'none';
 
   return (
     <div className="relative inline-block" ref={dropdownRef}>
@@ -155,7 +153,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
+        className="relative flex items-center justify-center w-11 h-11 rounded-xl border transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
         style={{
           backgroundColor: isOpen ? 'var(--bg-surface-elevated)' : 'var(--bg-surface)',
           borderColor: isOpen ? primaryAccent : 'var(--border-subtle)',
@@ -170,12 +168,12 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
           }`}
         />
 
-        {/* Unread Counter Badge */}
+        {/* Unread Counter Badge — WCAG AA >= 5:1 contrast */}
         {unreadCount > 0 && (
           <span
-            className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black text-white rounded-full transition-transform duration-300 scale-100 animate-pulse shadow-md"
+            className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-[20px] px-1 text-[11px] font-black text-white rounded-full transition-transform duration-300 scale-100 shadow-sm tabular-nums"
             style={{
-              backgroundColor: isGirls ? '#F43F5E' : '#F59E0B',
+              backgroundColor: isGirls ? '#BE123C' : '#B45309',
               boxShadow: glowShadow,
             }}
           >
@@ -189,8 +187,8 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
         <div
           className="fixed inset-x-2 top-16 sm:absolute sm:inset-x-auto sm:left-0 sm:top-12 z-50 w-auto sm:w-[380px] max-w-[96vw] rounded-2xl border shadow-2xl backdrop-blur-xl overflow-hidden transition-all duration-300 animate-in fade-in zoom-in-95"
           style={{
-            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.97)',
-            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-strong)',
             color: 'var(--text-primary)',
           }}
         >
