@@ -234,20 +234,20 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-5 flex flex-col md:flex-row md:items-end justify-between gap-3.5">
           <div className="text-right space-y-1 min-w-0">
             <h2
-              className="font-display text-[26px] sm:text-[32px] font-bold tracking-tight leading-[1.15]"
+              className="font-display text-[26px] sm:text-[32px] font-bold tracking-tight leading-[1.2]"
               style={{ color: 'var(--text-primary)' }}
             >
-              تدور على إيه النهارده؟
+              {subjects.filter((s) => (s.semester ?? 1) === 1).length} مادة — محاضرات وملخصات وامتحانات
             </h2>
             <p
               className="text-[13px] font-medium font-num flex flex-wrap items-center gap-x-2 gap-y-0.5"
               style={{ color: 'var(--text-muted)' }}
               suppressHydrationWarning
             >
-              <span>{subjects.filter((s) => (s.semester ?? 1) === 1).length} مادة</span>
-              <span className="opacity-45">·</span>
               <span>
-                {hydrated ? `Lv.${level} · ${totalXp} نقطة · ${currentStreak} يوم متواصل` : 'Lv.1 · 0 نقطة · 0 يوم متواصل'}
+                {hydrated
+                  ? `مستواك ${level} · ${totalXp} نقطة · ${currentStreak} يوم متواصل`
+                  : 'مستواك 1 · 0 نقطة · 0 يوم متواصل'}
               </span>
             </p>
           </div>

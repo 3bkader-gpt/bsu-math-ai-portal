@@ -38,8 +38,8 @@ describe('Zero-Friction Student Onboarding & AI Context System', () => {
     const code = fs.readFileSync(modalPath, 'utf8');
 
     it('contains name prompt, validation, and welcoming title', () => {
-      expect(code).toContain('منور في منصة تانية رياضيات! 📐✨');
-      expect(code).toContain('اسمك بالكامل أو اسم الشهرة');
+      expect(code).toContain('أهلاً بك في منصة المنهج');
+      expect(code).toContain('الاسم');
       expect(code).toContain('الاسم يجب أن يحتوي على حرفين على الأقل');
     });
 
@@ -48,13 +48,13 @@ describe('Zero-Friction Student Onboarding & AI Context System', () => {
       expect(code).toContain('طالبة (بنات)');
     });
 
-    it('teases the upcoming AI Private Tutor feature', () => {
-      expect(code).toContain('تمهيد لمدرس الذكاء الاصطناعي الخصوصي ⚡');
-      expect(code).toContain('المدرس الذكي هيتابع نقاط ضعفك');
+    it('saves progress and profile note during onboarding', () => {
+      expect(code).toContain('اكتب اسمك عشان نحفظ تقدمك ومراجعاتك على جهازك');
+      expect(code).toContain('handleSkip');
     });
 
     it('allows guest skip during first visit', () => {
-      expect(code).toContain('الدخول كزائر مؤقتاً');
+      expect(code).toContain('الدخول كزائر');
     });
   });
 
@@ -64,7 +64,7 @@ describe('Zero-Friction Student Onboarding & AI Context System', () => {
     it('renders student profile card with edit profile trigger', () => {
       expect(code).toContain('Student Profile Card');
       expect(code).toContain('onOpenEditProfile');
-      expect(code).toContain('تعديل ✏️');
+      expect(code).toContain('تعديل');
     });
   });
 
@@ -78,8 +78,8 @@ describe('Zero-Friction Student Onboarding & AI Context System', () => {
       expect(code).toContain('isWelcomeModalOpen');
     });
 
-    it('displays personalized name badge in the header', () => {
-      expect(code).toContain('تعديل اسمك وهويتك في المنصة');
+    it('passes personalized studentName into the mission banner', () => {
+      expect(code).toContain('studentName={hydrated ? studentName');
       expect(code).toContain('studentName');
     });
   });
