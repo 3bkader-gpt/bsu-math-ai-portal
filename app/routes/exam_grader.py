@@ -48,8 +48,8 @@ ORIENTATION_SCHEMA = {
     "type": "OBJECT",
     "properties": {
         "rotation_needed_cw": {
-            "type": "INTEGER",
-            "enum": [0, 90, 180, 270],
+            "type": "STRING",
+            "enum": ["0", "90", "180", "270"],
         }
     },
     "required": ["rotation_needed_cw"],
