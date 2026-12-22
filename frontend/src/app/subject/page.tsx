@@ -127,7 +127,7 @@ export default function SubjectDetailPage() {
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] rounded-xl border text-xs sm:text-sm font-bold transition-colors hover:border-[var(--border-strong)] group shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold transition-colors hover:border-[var(--border-strong)] group shrink-0"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
@@ -151,7 +151,7 @@ export default function SubjectDetailPage() {
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <NotificationBell isGirls={isGirls} isDark={isDark} />
-            <div className="hidden md:inline-flex">
+            <div className="hidden min-[540px]:inline-flex">
               <ThemeToggle />
             </div>
             <button
@@ -162,7 +162,7 @@ export default function SubjectDetailPage() {
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--accent)',
               }}
-              className="w-9 h-9 rounded-xl border flex items-center justify-center transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
+              className="w-11 h-11 rounded-xl border flex items-center justify-center transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
               title="القائمة وأدوات المذاكرة"
               aria-label="القائمة وأدوات المذاكرة"
             >

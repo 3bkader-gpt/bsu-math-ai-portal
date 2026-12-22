@@ -199,7 +199,7 @@ export default function Home() {
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <NotificationBell isGirls={isGirls} isDark={isDark} />
-            <div className="hidden sm:inline-flex">
+            <div className="hidden min-[540px]:inline-flex">
               <ThemeToggle />
             </div>
             <button

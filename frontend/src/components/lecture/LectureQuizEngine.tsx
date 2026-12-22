@@ -783,7 +783,7 @@ export default function LectureQuizEngine({
                         setCurrentQuestionIdx(idx);
                         questionStartTimesRef.current[idx] = Date.now();
                       }}
-                      className="shrink-0 w-9 h-9 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer flex items-center justify-center"
+                      className="shrink-0 w-11 h-11 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer flex items-center justify-center"
                       style={{ backgroundColor: bg, color: fg }}
                       aria-label={`سؤال ${idx + 1}`}
                       aria-current={isCurr ? 'step' : undefined}
