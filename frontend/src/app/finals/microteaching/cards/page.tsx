@@ -270,7 +270,7 @@ export default function MicroteachingCardsPage() {
                           المهارات الفرعية
                         </th>
                         <th
-                          colSpan={4}
+                          colSpan={3}
                           className="border-b px-2 py-2 text-center"
                           style={{ borderColor: 'var(--text-primary)' }}
                         >
@@ -278,21 +278,31 @@ export default function MicroteachingCardsPage() {
                         </th>
                       </tr>
                       <tr
-                        className="text-[13px] font-bold"
+                        className="text-[12px] sm:text-[13px] font-bold"
                         style={{
                           backgroundColor: 'var(--bg-inset)',
                           color: 'var(--text-primary)',
                         }}
                       >
-                        {['٣', '٢', '١', 'صفر'].map((col, idx) => (
+                        {[
+                          { score: '٣', label: 'جيد' },
+                          { score: '٢', label: 'متوسط' },
+                          { score: '١', label: 'ضعيف' },
+                        ].map((col, idx) => (
                           <th
-                            key={col}
+                            key={col.score}
                             className={`border-b ${
-                              idx < 3 ? 'border-l' : ''
-                            } px-1.5 sm:px-2.5 py-1.5 text-center w-9 sm:w-12 whitespace-nowrap`}
+                              idx < 2 ? 'border-l' : ''
+                            } px-1.5 sm:px-2.5 py-1.5 text-center w-12 sm:w-16 whitespace-nowrap leading-tight`}
                             style={{ borderColor: 'var(--text-primary)' }}
                           >
-                            {col}
+                            <span className="block">{col.score}</span>
+                            <span
+                              className="block text-[12px] font-medium"
+                              style={{ color: 'var(--text-muted)' }}
+                            >
+                              {col.label}
+                            </span>
                           </th>
                         ))}
                       </tr>
@@ -311,7 +321,7 @@ export default function MicroteachingCardsPage() {
                                 }}
                               >
                                 <td
-                                  colSpan={6}
+                                  colSpan={5}
                                   className="border-b px-3 py-2 text-[12px] sm:text-[13px] font-bold"
                                   style={{ borderColor: 'var(--text-primary)' }}
                                 >
@@ -348,12 +358,12 @@ export default function MicroteachingCardsPage() {
                                   {item.text}
                                 </span>
                               </td>
-                              {['٣', '٢', '١', 'صفر'].map((col, idx) => (
+                              {['٣', '٢', '١'].map((col, idx) => (
                                 <td
                                   key={col}
                                   className={`border-b ${
-                                    idx < 3 ? 'border-l' : ''
-                                  } px-1 py-3 w-9 sm:w-12`}
+                                    idx < 2 ? 'border-l' : ''
+                                  } px-1 py-3 w-12 sm:w-16`}
                                   style={{ borderColor: 'var(--text-primary)' }}
                                   aria-label={`خانة ${col}`}
                                 />

@@ -535,7 +535,7 @@ export default function ActiveSubjectLecturesSection({
                     بطاقات الملاحظة المقررة + الاسطمبة الذهبية
                   </div>
                   <div className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>
-                    الـ 5 بطاقات بمقياس (3–2–1–صفر) + تحضير متباينة المثلث + وضع التسميع
+                    الـ 5 بطاقات بمقياس (٣ جيد – ٢ متوسط – ١ ضعيف) + تحضير متباينة المثلث + وضع التسميع
                   </div>
                 </div>
                 <ChevronLeft
