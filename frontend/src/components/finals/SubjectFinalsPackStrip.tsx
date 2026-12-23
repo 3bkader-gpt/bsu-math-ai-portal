@@ -77,6 +77,20 @@ export default function SubjectFinalsPackStrip({ subjectId }: SubjectFinalsPackS
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">
+          {finalsSubject.subjectId === 3 && (
+            <Link
+              href="/finals/microteaching/cards"
+              className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-[8px] border text-xs font-bold transition-colors hover:border-[var(--border-strong)]"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--accent)',
+                color: 'var(--accent)',
+              }}
+            >
+              <span>بطاقات الملاحظة + الاسطمبة الذهبية</span>
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            </Link>
+          )}
           {finalsSubject.files.slice(0, 4).map((fl) => (
             <a
               key={fl.key}

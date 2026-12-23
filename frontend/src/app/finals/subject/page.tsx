@@ -427,18 +427,32 @@ export default function FinalsSubjectPage() {
                 </a>
               )}
               {subject.subjectId === 3 && (
-                <Link
-                  href="/finals/grader"
-                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl border text-xs font-extrabold transition-opacity hover:opacity-90"
-                  style={{
-                    borderColor: 'var(--status-done)',
-                    backgroundColor: 'var(--status-done-bg)',
-                    color: 'var(--status-done)',
-                  }}
-                >
-                  <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span>الامتحان التجريبي (AI)</span>
-                </Link>
+                <>
+                  <Link
+                    href="/finals/microteaching/cards"
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-[8px] border text-xs font-bold transition-colors hover:border-[var(--border-strong)]"
+                    style={{
+                      borderColor: 'var(--accent)',
+                      backgroundColor: 'var(--bg-surface)',
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    <FileText className="w-3.5 h-3.5 shrink-0" />
+                    <span>بطاقات الملاحظة والاسطمبة</span>
+                  </Link>
+                  <Link
+                    href="/finals/grader"
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-[8px] border text-xs font-extrabold transition-opacity hover:opacity-90"
+                    style={{
+                      borderColor: 'var(--status-done)',
+                      backgroundColor: 'var(--status-done-bg)',
+                      color: 'var(--status-done)',
+                    }}
+                  >
+                    <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span>الامتحان التجريبي (AI)</span>
+                  </Link>
+                </>
               )}
               {hasFoundation && (
                 <Link
@@ -535,17 +549,31 @@ export default function FinalsSubjectPage() {
                 حل الورقة (أو سؤال واحد زي تحضير الدرس 15 درجة أو بطاقة الملاحظة)، صوّر خط إيدك، وخُد التصحيح وفحص الفخاخ الـ 6 فوراً.
               </p>
             </div>
-            <Link
-              href="/finals/grader"
-              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold transition-opacity hover:opacity-90"
-              style={{
-                backgroundColor: 'var(--accent)',
-                color: 'var(--accent-fg)',
-              }}
-            >
-              <ClipboardCheck className="w-4 h-4 shrink-0" />
-              <span>ابدأ الامتحان والمصحح</span>
-            </Link>
+            <div className="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <Link
+                href="/finals/microteaching/cards"
+                className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[42px] rounded-[8px] border text-xs sm:text-sm font-bold transition-colors hover:border-[var(--border-strong)]"
+                style={{
+                  backgroundColor: 'var(--bg-inset)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <FileText className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                <span>البطاقات والاسطمبة</span>
+              </Link>
+              <Link
+                href="/finals/grader"
+                className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[42px] rounded-[8px] text-xs sm:text-sm font-extrabold transition-opacity hover:opacity-90"
+                style={{
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--accent-fg)',
+                }}
+              >
+                <ClipboardCheck className="w-4 h-4 shrink-0" />
+                <span>ابدأ الامتحان والمصحح</span>
+              </Link>
+            </div>
           </section>
         )}
 
