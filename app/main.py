@@ -1,4 +1,5 @@
 import logging
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
@@ -24,11 +25,16 @@ async def lifespan(app: FastAPI):
         logger.warning(f"Startup DB init warning (handled gracefully): {e}")
     yield
 
+_enable_docs = os.environ.get("ENABLE_API_DOCS", "0").strip() == "1"
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description="Automated Academic Content Pipeline & Media Delivery Server",
-    lifespan=lifespan
+    lifespan=lifespan,
+    docs_url="/docs" if _enable_docs else None,
+    redoc_url="/redoc" if _enable_docs else None,
+    openapi_url="/openapi.json" if _enable_docs else None,
 )
 
 

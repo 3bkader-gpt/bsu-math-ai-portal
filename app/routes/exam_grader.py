@@ -321,12 +321,15 @@ def _next_key_order(keys: List[str]) -> List[str]:
 
 
 def _get_client_ip(request: Request) -> str:
-    cf_ip = request.headers.get("cf-connecting-ip")
-    if cf_ip:
-        return cf_ip.strip()
-    xff = request.headers.get("x-forwarded-for")
-    if xff:
-        return xff.split(",")[0].strip()
+    """
+    Returns the real client IP without trusting spoofable headers.
+    Only trusts CF-Connecting-IP when TRUST_CLOUDFLARE_HEADERS=1 is explicitly set
+    (i.e. when api.bsumath.bond is strictly behind Cloudflare proxy).
+    """
+    if os.environ.get("TRUST_CLOUDFLARE_HEADERS", "").strip() == "1":
+        cf_ip = request.headers.get("cf-connecting-ip")
+        if cf_ip:
+            return cf_ip.strip()
     if request.client and request.client.host:
         return request.client.host
     return "unknown"

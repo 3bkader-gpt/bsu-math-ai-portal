@@ -71,11 +71,17 @@ class ClientLogPayload(BaseModel):
 
 
 @router.get("")
-async def get_system_diagnostics(db: Session = Depends(get_db)):
+async def get_system_diagnostics(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """
-    Returns comprehensive real-time diagnostics of all 21 lectures,
+    Returns comprehensive real-time diagnostics of all lectures,
     database health, Telegram MTProto storage, and modality coverage.
+    Restricted strictly to authenticated administrative users.
     """
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="غير مصرح لك بالوصول إلى بيانات التشخيص")
     t0 = time.time()
     
     # 1. Database Check

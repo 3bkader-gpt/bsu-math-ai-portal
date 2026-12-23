@@ -62,16 +62,51 @@ class AnonymousSessionResponse(BaseModel):
     password: str
     user_id: str
 
+# Sliding-window per-IP rate limiter for admin login (failed attempts)
+_LOGIN_RATE_LIMIT_MAX_FAILS = 10
+_LOGIN_RATE_LIMIT_WINDOW_SECONDS = 900.0  # 15 minutes
+_login_fail_tracker: dict[str, list[float]] = defaultdict(list)
+_login_rate_limit_lock = threading.Lock()
+
+def _is_login_blocked(client_ip: str) -> bool:
+    now = time.time()
+    cutoff = now - _LOGIN_RATE_LIMIT_WINDOW_SECONDS
+    with _login_rate_limit_lock:
+        valid = [t for t in _login_fail_tracker[client_ip] if t > cutoff]
+        _login_fail_tracker[client_ip] = valid
+        return len(valid) >= _LOGIN_RATE_LIMIT_MAX_FAILS
+
+def _record_login_failure(client_ip: str) -> None:
+    now = time.time()
+    cutoff = now - _LOGIN_RATE_LIMIT_WINDOW_SECONDS
+    with _login_rate_limit_lock:
+        valid = [t for t in _login_fail_tracker[client_ip] if t > cutoff]
+        valid.append(now)
+        _login_fail_tracker[client_ip] = valid
+
+def _clear_login_failures(client_ip: str) -> None:
+    with _login_rate_limit_lock:
+        _login_fail_tracker.pop(client_ip, None)
+
 @router.post("/login", response_model=LoginResponse)
-def login(req: LoginRequest, db: Session = Depends(get_db)):
+def login(req: LoginRequest, request: Request, db: Session = Depends(get_db)):
     """Logs in admin/uploader and issues a JWT Bearer Token."""
+    client_ip = request.client.host if request.client else "unknown"
+    if _is_login_blocked(client_ip):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="تم تجاوز عدد محاولات الدخول المسموح بها. حاول مرة أخرى بعد 15 دقيقة."
+        )
+
     user = db.query(User).filter(User.username == req.username).first()
     if not user or not verify_password(req.password, user.password_hash):
+        _record_login_failure(client_ip)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="اسم المستخدم أو كلمة المرور غير صحيحة"
         )
 
+    _clear_login_failures(client_ip)
     token = create_access_token({"sub": user.username, "role": user.role})
     return LoginResponse(
         ok=True,
