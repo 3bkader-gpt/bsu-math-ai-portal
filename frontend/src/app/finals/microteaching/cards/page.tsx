@@ -64,7 +64,7 @@ export default function MicroteachingCardsPage() {
       }}
     >
       <FinalsHeader
-        backHref="/finals/subject?id=3"
+        backHref="/subject?id=3"
         backLabel="العودة لمادة تدريس مصغر"
         title="بطاقات الملاحظة والاسطمبة"
       />

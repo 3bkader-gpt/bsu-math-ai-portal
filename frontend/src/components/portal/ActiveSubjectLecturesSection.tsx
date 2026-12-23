@@ -393,7 +393,7 @@ export default function ActiveSubjectLecturesSection({
             <Flame className="w-3.5 h-3.5 shrink-0" style={{ color: visibleSection === 'exam-night' ? 'var(--accent)' : undefined }} />
             <span>ليالي الامتحانات</span>
             <span className="text-[12px] opacity-70 tabular-nums">
-              {examNightLectures.length + (activeSubject.id === 3 ? 1 : 0)}
+              {examNightLectures.length + (activeSubject.id === 3 ? 2 : 0)}
             </span>
           </button>
           <button
@@ -473,40 +473,77 @@ export default function ActiveSubjectLecturesSection({
       ) : visibleSection === 'exam-night' ? (
         <div className="space-y-3">
           {activeSubject.id === 3 && (
-            <Link
-              href="/finals/grader"
-              className="group relative flex items-center gap-3 px-3.5 min-h-[70px] py-2.5 rounded-xl border border-r-2 transition-colors hover:border-[var(--accent)]"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                borderColor: 'var(--border-subtle)',
-                borderRightColor: 'var(--accent)',
-              }}
-            >
-              <div
-                className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+            <div className="space-y-2.5">
+              <Link
+                href="/finals/grader"
+                className="group relative flex items-center gap-3 px-3.5 min-h-[70px] py-2.5 rounded-xl border border-r-2 transition-colors hover:border-[var(--accent)]"
                 style={{
-                  backgroundColor: 'var(--accent)',
-                  color: 'var(--accent-fg)',
+                  backgroundColor: 'var(--accent-soft)',
+                  borderColor: 'var(--border-subtle)',
+                  borderRightColor: 'var(--accent)',
                 }}
               >
-                <ClipboardCheck className="w-4.5 h-4.5" />
-              </div>
-              <div className="min-w-0 flex-1 space-y-0.5 text-right">
                 <div
-                  className="text-sm font-extrabold leading-snug line-clamp-2"
-                  style={{ color: 'var(--text-primary)' }}
+                  className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--accent-fg)',
+                  }}
                 >
-                  الامتحان التجريبي المحاكي (نموذج أ) — مصحح AI بالصور
+                  <ClipboardCheck className="w-4.5 h-4.5" />
                 </div>
-                <div className="text-[12px] font-bold" style={{ color: 'var(--accent)' }}>
-                  45 درجة · صوّر خط إيدك وخُد التصحيح فوراً
+                <div className="min-w-0 flex-1 space-y-0.5 text-right">
+                  <div
+                    className="text-sm font-extrabold leading-snug line-clamp-2"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    الامتحان التجريبي المحاكي (نموذج أ) — مصحح AI بالصور
+                  </div>
+                  <div className="text-[12px] font-bold" style={{ color: 'var(--accent)' }}>
+                    45 درجة · صوّر خط إيدك وخُد التصحيح فوراً
+                  </div>
                 </div>
-              </div>
-              <ChevronLeft
-                className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
-                style={{ color: 'var(--accent)' }}
-              />
-            </Link>
+                <ChevronLeft
+                  className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                  style={{ color: 'var(--accent)' }}
+                />
+              </Link>
+
+              <Link
+                href="/finals/microteaching/cards"
+                className="group relative flex items-center gap-3 px-3.5 min-h-[70px] py-2.5 rounded-xl border border-r-2 transition-colors hover:border-[var(--accent)]"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                  borderRightColor: 'var(--accent)',
+                }}
+              >
+                <div
+                  className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: 'var(--bg-inset)',
+                    color: 'var(--accent)',
+                  }}
+                >
+                  <FileText className="w-4.5 h-4.5" />
+                </div>
+                <div className="min-w-0 flex-1 space-y-0.5 text-right">
+                  <div
+                    className="text-sm font-extrabold leading-snug line-clamp-2"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    بطاقات الملاحظة المقررة + الاسطمبة الذهبية
+                  </div>
+                  <div className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    الـ 5 بطاقات بمقياس (3–2–1–صفر) + تحضير متباينة المثلث + وضع التسميع
+                  </div>
+                </div>
+                <ChevronLeft
+                  className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                  style={{ color: 'var(--text-muted)' }}
+                />
+              </Link>
+            </div>
           )}
           <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {examNightLectures.map((lec, i) => renderLectureRow(lec, i + 1, 'exam-night'))}
