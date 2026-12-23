@@ -8,7 +8,6 @@ import {
   ClipboardCheck,
   Eye,
   EyeOff,
-  FileText,
   Ruler,
 } from 'lucide-react';
 import FinalsHeader from '@/components/finals/FinalsHeader';
@@ -182,233 +181,266 @@ export default function MicroteachingCardsPage() {
           </div>
         </nav>
 
-        {/* Active Observation Card View (Exam Paper Sheet) */}
+        {/* Active Observation Card View (Exact Book Page Sheet) */}
         {activeCard && (
           <div className="space-y-4">
             <article
-              className="rounded-[14px] border overflow-hidden"
+              className="rounded-[14px] border overflow-hidden px-4 sm:px-8 py-6 sm:py-8 space-y-5"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
                 boxShadow: 'var(--card-shadow)',
               }}
             >
-              {/* 1. Full Exam Paper Header */}
-              <header
-                className="px-4 sm:px-6 py-4 sm:py-5 border-b space-y-3"
-                style={{
-                  borderColor: 'var(--border-strong)',
-                  backgroundColor: 'var(--bg-inset)',
-                }}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className="inline-flex items-center gap-1.5 text-[12px] font-semibold"
-                    style={{ color: 'var(--accent)' }}
-                  >
-                    <FileText className="w-3.5 h-3.5 shrink-0" />
-                    <span>نموذج ورقة الامتحان</span>
-                  </span>
-                  <span
-                    className="text-[12px] font-semibold"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    {activeCard.itemCount} بنود · العظمى {activeCard.maxScore}
-                  </span>
-                </div>
-
+              {/* 1. Centered Book Header + 4 Stacked Dotted Lines */}
+              <header className="space-y-4">
                 <h3
-                  className="font-display text-[20px] sm:text-[24px] font-bold leading-snug text-center"
+                  className="font-display text-[20px] sm:text-[24px] font-bold leading-snug text-center underline underline-offset-8 decoration-1"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   {activeCard.headerTitle}
                 </h3>
 
                 <div
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 pt-2 border-t text-[13px] font-semibold"
-                  style={{
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-secondary)',
-                  }}
+                  className="space-y-2.5 pt-2 text-[14px] sm:text-[15px] font-semibold"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <div>اسم القائم بالتدريس: ......................</div>
-                  <div>اسم الملاحظ: ......................</div>
-                  <div>التاريخ: .. / .. / ٢٠٢٦ م</div>
-                  <div>موضوع الدرس: متباينة المثلث</div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="shrink-0">أسم القائم بالتدريس :</span>
+                    <span
+                      className="flex-1 border-b border-dashed"
+                      style={{ borderColor: 'var(--border-strong)' }}
+                    />
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="shrink-0">اسم الملاحظ :</span>
+                    <span
+                      className="flex-1 border-b border-dashed"
+                      style={{ borderColor: 'var(--border-strong)' }}
+                    />
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="shrink-0">التاريخ :</span>
+                    <span className="tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                      -- / -- / --------
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="shrink-0">موضوع الدرس :</span>
+                    <span
+                      className="flex-1 border-b border-dashed px-2 text-[13px] font-medium"
+                      style={{
+                        borderColor: 'var(--border-strong)',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      متباينة المثلث
+                    </span>
+                  </div>
                 </div>
               </header>
 
-              {/* 2. Ruled Observation Table */}
-              <div className="overflow-x-auto">
-                <table
-                  className="w-full border-collapse text-right"
-                  style={{ borderColor: 'var(--border-strong)' }}
-                >
-                  <thead>
-                    <tr
-                      className="text-[12px] sm:text-[13px] font-bold"
-                      style={{
-                        backgroundColor: 'var(--bg-inset)',
-                        color: 'var(--text-primary)',
-                      }}
-                    >
-                      <th
-                        className="border px-2 py-2.5 text-center w-9 sm:w-11 shrink-0"
-                        style={{ borderColor: 'var(--border-strong)' }}
-                      >
-                        م
-                      </th>
-                      <th
-                        className="border px-3 py-2.5"
-                        style={{ borderColor: 'var(--border-strong)' }}
-                      >
-                        المهارات الفرعية
-                      </th>
-                      {['٣', '٢', '١', 'صفر'].map((col) => (
-                        <th
-                          key={col}
-                          className="border px-1.5 sm:px-2.5 py-2.5 text-center w-9 sm:w-12 whitespace-nowrap"
-                          style={{ borderColor: 'var(--border-strong)' }}
-                        >
-                          {col}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {activeCard.items.map((item) => {
-                      const rowKey = `${activeCard.id}-item-${item.num}`;
-                      const hidden = isBlurred(rowKey);
-                      return (
-                        <React.Fragment key={item.num}>
-                          {item.section && (
-                            <tr
-                              style={{
-                                backgroundColor: 'var(--bg-inset)',
-                                color: 'var(--accent)',
-                              }}
-                            >
-                              <td
-                                colSpan={6}
-                                className="border px-3 py-2 text-[12px] sm:text-[13px] font-bold"
-                                style={{ borderColor: 'var(--border-strong)' }}
-                              >
-                                {item.section}
-                              </td>
-                            </tr>
-                          )}
-                          <tr
-                            onClick={() => toggleReveal(rowKey)}
-                            className={reciteMode ? 'cursor-pointer' : ''}
-                            title={reciteMode ? 'اضغط لإظهار أو إخفاء البند' : undefined}
-                          >
-                            <td
-                              className="border px-2 py-3 text-center text-[13px] font-bold align-top"
-                              style={{
-                                borderColor: 'var(--border-strong)',
-                                color: 'var(--text-secondary)',
-                              }}
-                            >
-                              {item.num}
-                            </td>
-                            <td
-                              className="border px-3 py-3 text-[14px] sm:text-[15px] leading-[1.7] align-top"
-                              style={{
-                                borderColor: 'var(--border-strong)',
-                                color: 'var(--text-primary)',
-                              }}
-                            >
-                              <span
-                                className={`block transition-all duration-200 ${
-                                  hidden ? 'blur-sm select-none opacity-65' : ''
-                                }`}
-                              >
-                                {item.text}
-                              </span>
-                            </td>
-                            {['٣', '٢', '١', 'صفر'].map((col) => (
-                              <td
-                                key={col}
-                                className="border px-1 py-3 w-9 sm:w-12"
-                                style={{ borderColor: 'var(--border-strong)' }}
-                                aria-label={`خانة ${col}`}
-                              />
-                            ))}
-                          </tr>
-                        </React.Fragment>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* 3. Calculations & Final Result Box */}
-              <footer
-                className="px-4 sm:px-6 py-4 sm:py-5 border-t space-y-2.5 text-[14px] sm:text-[15px]"
-                style={{
-                  borderColor: 'var(--border-strong)',
-                  backgroundColor: 'var(--bg-inset)',
-                  color: 'var(--text-primary)',
-                }}
+              {/* 2. Exact Book Box: 2-Row Merged Header Table + Footer Inside Same Frame */}
+              <div
+                className="border overflow-hidden"
+                style={{ borderColor: 'var(--text-primary)' }}
               >
-                <div
-                  onClick={() => toggleReveal(`${activeCard.id}-calc-max`)}
-                  className={`flex flex-wrap items-center gap-2 ${
-                    reciteMode ? 'cursor-pointer' : ''
-                  }`}
-                >
-                  <span className="font-bold">الدرجة العظمى للبطاقة =</span>
-                  <span
-                    className={`font-semibold transition-all duration-200 ${
-                      isBlurred(`${activeCard.id}-calc-max`)
-                        ? 'blur-sm select-none opacity-65'
-                        : ''
-                    }`}
-                  >
-                    {activeCard.maxFormula}
-                  </span>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-right">
+                    <thead>
+                      <tr
+                        className="text-[13px] sm:text-[14px] font-bold"
+                        style={{
+                          backgroundColor: 'var(--bg-inset)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        <th
+                          rowSpan={2}
+                          className="border-b border-l px-2 py-2.5 text-center w-9 sm:w-11 align-middle"
+                          style={{ borderColor: 'var(--text-primary)' }}
+                        >
+                          م
+                        </th>
+                        <th
+                          rowSpan={2}
+                          className="border-b border-l px-3 py-2.5 text-center align-middle"
+                          style={{ borderColor: 'var(--text-primary)' }}
+                        >
+                          المهارات الفرعية
+                        </th>
+                        <th
+                          colSpan={4}
+                          className="border-b px-2 py-2 text-center"
+                          style={{ borderColor: 'var(--text-primary)' }}
+                        >
+                          مستوي الأداء
+                        </th>
+                      </tr>
+                      <tr
+                        className="text-[13px] font-bold"
+                        style={{
+                          backgroundColor: 'var(--bg-inset)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        {['٣', '٢', '١', 'صفر'].map((col, idx) => (
+                          <th
+                            key={col}
+                            className={`border-b ${
+                              idx < 3 ? 'border-l' : ''
+                            } px-1.5 sm:px-2.5 py-1.5 text-center w-9 sm:w-12 whitespace-nowrap`}
+                            style={{ borderColor: 'var(--text-primary)' }}
+                          >
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeCard.items.map((item) => {
+                        const rowKey = `${activeCard.id}-item-${item.num}`;
+                        const hidden = isBlurred(rowKey);
+                        return (
+                          <React.Fragment key={item.num}>
+                            {item.section && (
+                              <tr
+                                style={{
+                                  backgroundColor: 'var(--bg-inset)',
+                                  color: 'var(--accent)',
+                                }}
+                              >
+                                <td
+                                  colSpan={6}
+                                  className="border-b px-3 py-2 text-[12px] sm:text-[13px] font-bold"
+                                  style={{ borderColor: 'var(--text-primary)' }}
+                                >
+                                  {item.section}
+                                </td>
+                              </tr>
+                            )}
+                            <tr
+                              onClick={() => toggleReveal(rowKey)}
+                              className={reciteMode ? 'cursor-pointer' : ''}
+                              title={reciteMode ? 'اضغط لإظهار أو إخفاء البند' : undefined}
+                            >
+                              <td
+                                className="border-b border-l px-2 py-3 text-center text-[13px] font-bold align-top"
+                                style={{
+                                  borderColor: 'var(--text-primary)',
+                                  color: 'var(--text-primary)',
+                                }}
+                              >
+                                {item.num}
+                              </td>
+                              <td
+                                className="border-b border-l px-3 py-3 text-[14px] sm:text-[15px] leading-[1.7] align-top"
+                                style={{
+                                  borderColor: 'var(--text-primary)',
+                                  color: 'var(--text-primary)',
+                                }}
+                              >
+                                <span
+                                  className={`block transition-all duration-200 ${
+                                    hidden ? 'blur-sm select-none opacity-65' : ''
+                                  }`}
+                                >
+                                  {item.text}
+                                </span>
+                              </td>
+                              {['٣', '٢', '١', 'صفر'].map((col, idx) => (
+                                <td
+                                  key={col}
+                                  className={`border-b ${
+                                    idx < 3 ? 'border-l' : ''
+                                  } px-1 py-3 w-9 sm:w-12`}
+                                  style={{ borderColor: 'var(--text-primary)' }}
+                                  aria-label={`خانة ${col}`}
+                                />
+                              ))}
+                            </tr>
+                          </React.Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
 
-                <div
-                  onClick={() => toggleReveal(`${activeCard.id}-calc-mastery`)}
-                  className={`flex flex-wrap items-center gap-2 ${
-                    reciteMode ? 'cursor-pointer' : ''
-                  }`}
+                {/* Book-style Footer inside the same border box */}
+                <footer
+                  className="px-4 sm:px-6 py-4 sm:py-5 space-y-4 text-[14px] sm:text-[15px]"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <span className="font-bold">درجة التمكن (٨٠٪) =</span>
-                  <span
-                    className={`font-semibold transition-all duration-200 ${
-                      isBlurred(`${activeCard.id}-calc-mastery`)
-                        ? 'blur-sm select-none opacity-65'
-                        : ''
-                    }`}
-                  >
-                    {activeCard.masteryFormula}
-                  </span>
-                </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    {/* Right: Total Score Fraction */}
+                    <div
+                      onClick={() => toggleReveal(`${activeCard.id}-calc-max`)}
+                      className={`flex items-center gap-4 ${
+                        reciteMode ? 'cursor-pointer' : ''
+                      }`}
+                    >
+                      <span className="font-bold">مجموع الدرجات الكلي :</span>
+                      <span
+                        className={`inline-flex flex-col items-center leading-tight min-w-[56px] transition-all duration-200 ${
+                          isBlurred(`${activeCard.id}-calc-max`)
+                            ? 'blur-sm select-none opacity-65'
+                            : ''
+                        }`}
+                      >
+                        <span className="w-full h-4 border-b" style={{ borderColor: 'var(--text-primary)' }} />
+                        <span className="font-bold text-[15px] pt-0.5">{activeCard.maxScore}</span>
+                      </span>
+                    </div>
 
-                <div
-                  className="pt-2.5 border-t flex flex-wrap items-center gap-x-4 gap-y-2 font-bold text-[14px]"
-                  style={{ borderColor: 'var(--border-subtle)' }}
-                >
-                  <span>النتيجة النهائية:</span>
-                  <span className="inline-flex items-center gap-1.5">
+                    {/* Left: Final Result Checkboxes */}
+                    <div className="flex items-start gap-6">
+                      <span className="font-bold pt-0.5">النتيجة النهائية</span>
+                      <div className="space-y-1.5 font-semibold text-[14px]">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="w-4 h-4 border inline-block"
+                            style={{ borderColor: 'var(--text-primary)' }}
+                          />
+                          <span>متمكن</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="w-4 h-4 border inline-block"
+                            style={{ borderColor: 'var(--text-primary)' }}
+                          />
+                          <span>غير متمكن</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Lecture calculation line (80% mastery) */}
+                  <div
+                    onClick={() => toggleReveal(`${activeCard.id}-calc-mastery`)}
+                    className={`pt-3 border-t border-dashed text-[13px] sm:text-[14px] flex flex-wrap items-center gap-x-4 gap-y-1 ${
+                      reciteMode ? 'cursor-pointer' : ''
+                    }`}
+                    style={{
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
                     <span
-                      className="w-4 h-4 rounded-[3px] border inline-block"
-                      style={{ borderColor: 'var(--border-strong)' }}
-                    />
-                    <span>متمكن</span>
-                  </span>
-                  <span className="opacity-45">—</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className="w-4 h-4 rounded-[3px] border inline-block"
-                      style={{ borderColor: 'var(--border-strong)' }}
-                    />
-                    <span>غير متمكن</span>
-                  </span>
-                </div>
-              </footer>
+                      className={`transition-all duration-200 ${
+                        isBlurred(`${activeCard.id}-calc-mastery`)
+                          ? 'blur-sm select-none opacity-65'
+                          : ''
+                      }`}
+                    >
+                      <strong style={{ color: 'var(--text-primary)' }}>الدرجة العظمى:</strong>{' '}
+                      {activeCard.maxFormula}
+                      {'  ·  '}
+                      <strong style={{ color: 'var(--text-primary)' }}>درجة التمكن (٨٠٪):</strong>{' '}
+                      {activeCard.masteryFormula}
+                    </span>
+                  </div>
+                </footer>
+              </div>
             </article>
 
             {/* 4. Calm Trap Warning Strip + Ruler Reminder */}
