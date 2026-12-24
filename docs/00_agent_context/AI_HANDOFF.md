@@ -12,7 +12,7 @@
 | **University** | Faculty of Science, Beni-Suef University, Egypt |
 | **Purpose** | Convert dense academic PDFs into multi-modal learning assets (podcast, video, quiz, flashcards, study guide, compiled Arabic+Math PDFs) and serve them via a gamified student web portal |
 | **Live Frontend URLs** | https://bsumath.bond (Cloudflare Pages: https://bsu-math-ai-portal.pages.dev) |
-| **Backend API** | https://api.bsumath.bond (AWS Lightsail behind Caddy HTTPS) |
+| **Backend API** | https://api.bsumath.bond (AWS Lightsail `13.63.217.38` behind Caddy HTTPS) |
 | **Supabase Project** | `cjmlnpdtfclzcvehebsv` (Frankfurt, `eu-central-1`, PostgreSQL 17.11) |
 | **GitHub Repo** | https://github.com/3bkader-gpt/bsu-math-ai-portal |
 
@@ -30,7 +30,7 @@
 - **Hosting:** Cloudflare Pages (`bsumath.bond` / `bsu-math-ai-portal.pages.dev`)
 
 ### Backend & Infrastructure (AWS Lightsail Single-Node Production)
-- **Host:** AWS Lightsail `bsu-math-backend` (`eu-north-1`, `small_3_0`: `2 vCPU`, `2 GB RAM` + `2 GB Swap`, `60 GB NVMe SSD` — ~50 GB free), Ubuntu 24.04 LTS (kernel `7.0.0-1017-aws`), static IP (`ssh aws`).
+- **Host:** AWS Lightsail `bsu-math-backend` (`eu-north-1`, `small_3_0`: `2 vCPU`, `2 GB RAM` + `2 GB Swap`, `60 GB NVMe SSD` — ~50 GB free), Ubuntu 24.04 LTS (kernel `7.0.0-1017-aws`), static IP `13.63.217.38` (`ssh aws`).
 - **Reverse Proxy:** Caddy (`api.bsumath.bond` -> `127.0.0.1:8000`, `flush_interval -1`).
 - **Runtime:** Python 3.12 + FastAPI (`bsu-math-api.service`, Uvicorn 1 worker).
 - **AI Pipeline:** `notebooklm-py` + headless Google Chrome (`lecture-worker.service` running `home_worker.py` with `LOCAL_DATA_PLANE=1`). Legacy Render (`render.yaml`), GitHub Actions `media_transfer.yml`, and home server `192.168.1.5` worker hosting were retired and cleaned up.
@@ -45,7 +45,7 @@
   - Security & Availability: `ufw` (`22`, `80`, `443`), `fail2ban`, key-only SSH, Lightsail daily `AutoSnapshot` (`03:00 UTC`), UptimeRobot monitor (`804349204`).
 
 ### Production Pipeline — Unified Plane on Lightsail (`v1.5.0`)
-- **`lecture-worker.service` (`home_worker.py` with `LOCAL_DATA_PLANE=1`):** Polls `lectures WHERE status='queued'`, manages dynamic multi-account NotebookLM pool, generates text assets, downloads generated audio/video locally on Lightsail, uploads directly to Telegram MTProto, registers `media_assets`, and cleans temporary directories.
+- **`lecture-worker.service` (`home_worker.py` with `LOCAL_DATA_PLANE=1`):** Polls `lectures WHERE status='queued'`, manages dynamic 5-account NotebookLM pool (`default`, `acc_mo`, `acc_p1`, `acc_p2`, `acc_passplay` — `acc_p4` retired), generates text assets, downloads generated audio/video locally on Lightsail, uploads directly to Telegram MTProto, registers `media_assets`, and cleans temporary directories.
 - **Session Refresh (`notebooklm-refresh.timer`):** Runs `scripts/refresh_notebooklm_auth.py` every 4 hours against Chrome profile `/home/ubuntu/.notebooklm-profile` using dynamic `authuser` discovery, `/trynow` guard, atomic writes, and sibling SID cookie sync (`_sync_sibling_sid_cookies`).
 - **Admin Upload Flow:** Dashboard PDF upload -> Supabase Storage or portable `/api/upload` -> `POST /api/lectures/register` (JWT-protected).
 
