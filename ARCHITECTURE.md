@@ -10,14 +10,14 @@
 - **PDF Export ("الزتونة"):** Typst compiler in `app/routes/study_guides.py` (`study_guide_md` -> PDF).
 - **Prompts:** 11 BSU-tailored Egyptian Arabic subject prompts in `prompts/*.txt` (mirrored to `d:\الكليه\subjects\*\prompt.txt`), resolved by `app/services/prompt_service.py`.
 
-## 2. Production Topology (`ssh aws` — Lightsail `13.63.217.38`)
+## 2. Production Topology (`ssh aws` — AWS Lightsail `eu-north-1`)
 - Repo path on server: `/home/ubuntu/bsu-math-ai-portal` (venv: `.venv/bin/python`).
 - **Systemd services:**
   - `bsu-math-api.service`: FastAPI on `127.0.0.1:8000` (`MEDIA_CACHE_DIR=/var/cache/bsu-media`, `PDF_CACHE_DIR=/var/cache/bsu-pdf`).
   - `lecture-worker.service`: runs `home_worker.py` with `LOCAL_DATA_PLANE=1`, `NOTEBOOKLM_HEADLESS_REAUTH=1`, `NOTEBOOKLM_HL=ar_eg`.
   - `notebooklm-refresh.timer`: periodic headless Chrome cookie refresh for the 4 active accounts.
 - **Active NotebookLM Account Pool (4 authenticated profiles with `storage_state.json`):**
-  `default`, `acc_p1`, `acc_ali`, `acc_passplay` (`acc_mo` and `acc_p2` are retired/unauthenticated and auto-filtered by `_active_pool_accounts()`).
+  Configured via local profile pool (unauthenticated profiles are auto-filtered by `_active_pool_accounts()`).
 - **Language Config:** `~/.notebooklm/config.json` (`{"language": "ar_eg"}`) + `NOTEBOOKLM_HL=ar_eg` in `.env` and `notebooklm_client.py`.
 
 ## 3. Critical Invariants & Gotchas

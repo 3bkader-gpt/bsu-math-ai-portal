@@ -1,6 +1,6 @@
 # 🚀 Deployment & Changelog Log
 
-> Current Production: **v1.5.0** — Frontend `https://bsumath.bond` (`bsu-math-ai-portal.pages.dev`) | Backend `https://api.bsumath.bond` (AWS Lightsail `13.63.217.38`)
+> Current Production: **v1.5.0** — Frontend `https://bsumath.bond` (`bsu-math-ai-portal.pages.dev`) | Backend `https://api.bsumath.bond` (AWS Lightsail)
 
 ---
 
@@ -12,7 +12,7 @@
   - Enabled OS hardening: `ufw` (`22`, `80`, `443`), `fail2ban`, `PasswordAuthentication no`, daily AWS Lightsail `AutoSnapshot` (`03:00 UTC`), and cgroup limits on `lecture-worker.service` (`MemoryHigh=700M`, `MemoryMax=900M`, `CPUQuota=60%`, `Nice=15`, `OOMScoreAdjust=500`).
 * **Pipeline & Typst Reliability (`cbddb0f`):**
   - Fixed Pandoc 3.9 / Typst normalization in `app/services/typst_service.py` (`sect` -> `inter`, empty `sqrt("")`, `#strong[...](` spacing, `("DejaVu Sans Mono", "Courier New")` font stack) — verified `72/72` study guides OK on Lightsail.
-  - Updated NotebookLM 5-account pool (`default`, `acc_mo`, `acc_p1`, `acc_p2`, `acc_passplay`; removed `acc_p4`), added `_sync_sibling_sid_cookies`, dynamic Chrome `authuser` discovery + `/trynow` guard in `scripts/refresh_notebooklm_auth.py` (`notebooklm-refresh.timer`, 4h), and portable `/api/upload` & `prompts/` path resolution.
+  - Updated NotebookLM dynamic multi-account pool, added `_sync_sibling_sid_cookies`, dynamic Chrome `authuser` discovery + `/trynow` guard in `scripts/refresh_notebooklm_auth.py` (`notebooklm-refresh.timer`, 4h), and portable `/api/upload` & `prompts/` path resolution.
 * **NVMe Caching, HTTP Caching & DB Backups (`e8e7a0f`):**
   - Added `app/services/media_cache.py` (`DiskLRUCache`): `/var/cache/bsu-media` (`15 GB` max LRU) with single-flight background fill preventing Telegram `FloodWait` + `Range 206` support (`X-Media-Cache: HIT|MISS`) and offline cache fallback.
   - Added `/var/cache/bsu-pdf` (`1 GB` max LRU) + `Cache-Control: public, max-age=86400`, `ETag`, and `304 Not Modified` in `app/routes/study_guides.py` (`X-PDF-Cache: HIT|MISS`).

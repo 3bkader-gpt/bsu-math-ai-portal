@@ -2,7 +2,7 @@
 
 > Current Phase: **Production Hardened (`v1.5.0`)**  
 > Live Frontend: https://bsumath.bond (Cloudflare Pages: https://bsu-math-ai-portal.pages.dev)  
-> Backend API: https://api.bsumath.bond (AWS Lightsail `13.63.217.38` + Caddy HTTPS)  
+> Backend API: https://api.bsumath.bond (AWS Lightsail + Caddy HTTPS)  
 > Version: `v1.5.0` (Last Updated: 2026-11-12)
 
 ---

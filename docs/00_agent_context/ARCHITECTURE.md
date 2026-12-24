@@ -147,7 +147,7 @@ GitHub main branch push
     │   Next.js static export → CDN global edge
     │   Domains: bsumath.bond / bsu-math-ai-portal.pages.dev
     │
-    └─→ AWS Lightsail: bsu-math-backend (13.63.217.38, eu-north-1)
+    └─→ AWS Lightsail: bsu-math-backend (eu-north-1)
         Ubuntu 24.04 (2 vCPU, 2 GB RAM + 2 GB Swap, 60 GB NVMe SSD)
         ├── Caddy reverse proxy (api.bsumath.bond HTTPS → 127.0.0.1:8000)
         ├── bsu-math-api.service (Uvicorn FastAPI + /var/cache/bsu-media + /var/cache/bsu-pdf)
