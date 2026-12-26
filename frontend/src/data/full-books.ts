@@ -143,10 +143,10 @@ export const FULL_TEXTBOOKS: FullTextbook[] = [
     'book-ent',
     4,
     'pedagogy',
-    'كتاب التربية على ريادة الأعمال',
+    'كتاب التربية على ريادة الأعمال (نسخة 2027)',
     'د. مروة',
     'finals/books/ent_book.pdf',
-    '3.5 ميجا'
+    '2.7 ميجا'
   ),
   b(
     'book-km',
