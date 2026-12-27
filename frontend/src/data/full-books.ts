@@ -30,7 +30,8 @@ const b = (
   key: string,
   sizeLabel: string,
   note?: string,
-  shortLabel?: string
+  shortLabel?: string,
+  version?: string
 ): FullTextbook => ({
   id,
   subjectId,
@@ -39,7 +40,9 @@ const b = (
   shortLabel,
   doctor,
   key,
-  url: `${FINALS_STORAGE_BASE}/${key}`,
+  url: version
+    ? `${FINALS_STORAGE_BASE}/${key}?v=${version}`
+    : `${FINALS_STORAGE_BASE}/${key}`,
   sizeLabel,
   note,
 });
@@ -152,10 +155,13 @@ export const FULL_TEXTBOOKS: FullTextbook[] = [
     'book-km',
     1,
     'pedagogy',
-    'كتاب إدارة المعرفة',
+    'كتاب إدارة المعرفة (نسخة 2026)',
     'د. عزام',
     'finals/books/km_book.pdf',
-    '0.8 ميجا'
+    '1.4 ميجا',
+    undefined,
+    undefined,
+    '2026'
   ),
 ];
 
