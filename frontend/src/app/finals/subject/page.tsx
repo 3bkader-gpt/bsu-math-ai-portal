@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   BookOpen,
+  Box,
   Calendar,
   Check,
   CheckCircle2,
@@ -453,6 +454,22 @@ export default function FinalsSubjectPage() {
                     <span>الامتحان التجريبي (AI)</span>
                   </Link>
                 </>
+              )}
+              {(subject.subjectId === 11 || subject.subjectId === 2) && (
+                <Link
+                  href={subject.subjectId === 11 ? '/labs?lab=frenet' : '/labs?lab=torque'}
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-[8px] border text-xs font-extrabold transition-opacity hover:opacity-90"
+                  style={{
+                    borderColor: 'var(--accent)',
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent)',
+                  }}
+                >
+                  <Box className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {subject.subjectId === 11 ? 'مختبر 3D: إطار فرينيه' : 'مختبر 3D: عزم القوة'}
+                  </span>
+                </Link>
               )}
               {hasFoundation && (
                 <Link
