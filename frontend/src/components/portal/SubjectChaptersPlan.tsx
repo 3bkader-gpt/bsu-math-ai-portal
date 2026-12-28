@@ -16,7 +16,7 @@ interface SubjectChaptersPlanProps {
 
 /**
  * Minimal Linear-style chapter & video progress tracker for Specialty subjects.
- * Flat rows, 1-tap chapter check circles, zero bloated cards or step buttons.
+ * Unmistakable circular checkboxes, clean subtle dividers, and bidi-safe metadata.
  */
 export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProps) {
   const [doneChapters, setDoneChapters] = useState<Record<string, boolean>>({});
@@ -39,8 +39,8 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
   }, [subject.subjectId]);
 
   const toggleChapterDone = (chapter: FinalsChapter) => {
+    const nextVal = !doneChapters[chapter.id];
     setDoneChapters((prev) => {
-      const nextVal = !prev[chapter.id];
       const next = { ...prev, [chapter.id]: nextVal };
       try {
         localStorage.setItem(CHAPTERS_STORAGE_KEY, JSON.stringify(next));
@@ -48,6 +48,17 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
       if (nextVal) {
         trackFinalsActivity('finals_chapter_done', { subjectId: subject.subjectId, chapterId: chapter.id });
       }
+      return next;
+    });
+    // Sync all videos in this chapter with the chapter toggle so progress bar stays accurate
+    setDoneVideos((prev) => {
+      const next = { ...prev };
+      for (const v of chapter.videos) {
+        next[v.id] = nextVal;
+      }
+      try {
+        localStorage.setItem(VIDEOS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
       return next;
     });
   };
@@ -60,18 +71,16 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
         localStorage.setItem(VIDEOS_STORAGE_KEY, JSON.stringify(next));
       } catch {}
 
-      // Auto-complete chapter when all its videos are checked
-      if (nextVal && chapter && chapter.videos.length > 0) {
+      if (chapter && chapter.videos.length > 0) {
         const allWatched = chapter.videos.every((v) => Boolean(next[v.id]));
-        if (allWatched && !doneChapters[chapter.id]) {
-          setDoneChapters((prevCh) => {
-            const nextCh = { ...prevCh, [chapter.id]: true };
-            try {
-              localStorage.setItem(CHAPTERS_STORAGE_KEY, JSON.stringify(nextCh));
-            } catch {}
-            return nextCh;
-          });
-        }
+        setDoneChapters((prevCh) => {
+          if (Boolean(prevCh[chapter.id]) === allWatched) return prevCh;
+          const nextCh = { ...prevCh, [chapter.id]: allWatched };
+          try {
+            localStorage.setItem(CHAPTERS_STORAGE_KEY, JSON.stringify(nextCh));
+          } catch {}
+          return nextCh;
+        });
       }
       return next;
     });
@@ -81,12 +90,7 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
   const allVideos = chaptersWithVideos.flatMap((c) => c.videos);
   const doneChaptersCount = chaptersWithVideos.filter((c) => Boolean(doneChapters[c.id])).length;
   const watchedCount = allVideos.filter((v) => Boolean(doneVideos[v.id])).length;
-  const pct =
-    allVideos.length > 0
-      ? Math.round((watchedCount / allVideos.length) * 100)
-      : chaptersWithVideos.length > 0
-      ? Math.round((doneChaptersCount / chaptersWithVideos.length) * 100)
-      : 0;
+  const pct = allVideos.length > 0 ? Math.round((watchedCount / allVideos.length) * 100) : 0;
   const unitLabel = formatChapterUnit(chaptersWithVideos.length, subject.chapterUnit);
 
   if (chaptersWithVideos.length === 0) return null;
@@ -94,13 +98,13 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
   return (
     <div className="space-y-4">
       {/* Ultra-slim progress header */}
-      <div className="flex items-center gap-2.5 text-xs">
+      <div className="flex items-center gap-2.5 text-xs px-0.5">
         <span className="font-bold shrink-0 tabular-nums" style={{ color: 'var(--text-secondary)' }}>
           {doneChaptersCount}/{chaptersWithVideos.length} {unitLabel}
-          <span className="opacity-40 mx-1.5">·</span>
+          <span className="opacity-35 mx-1.5">·</span>
           {watchedCount}/{allVideos.length} فيديو
         </span>
-        <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-inset)' }}>
+        <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-inset)' }}>
           <div
             className="h-full rounded-full transition-all duration-300"
             style={{
@@ -117,15 +121,16 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
         </span>
       </div>
 
-      {/* Grouped flat video rows with minimal 1-tap chapter check */}
-      <div className="space-y-4">
+      {/* Grouped minimal chapters */}
+      <div className="space-y-5">
         {chaptersWithVideos.map((chapter) => {
           const isChDone = Boolean(doneChapters[chapter.id]);
           const chWatched = chapter.videos.filter((v) => Boolean(doneVideos[v.id])).length;
 
           return (
-            <div key={chapter.id} className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2 px-1">
+            <div key={chapter.id} className="space-y-2">
+              {/* Quiet Chapter Header with 1-tap complete circle */}
+              <div className="flex items-center justify-between gap-2 px-0.5">
                 <button
                   type="button"
                   onClick={() => toggleChapterDone(chapter)}
@@ -133,26 +138,29 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
                   aria-label={isChDone ? `إلغاء إنهاء ${chapter.title}` : `تحديد ${chapter.title} كمكتمل`}
                 >
                   <span
-                    className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-colors"
+                    className="w-4.5 h-4.5 rounded-full flex items-center justify-center shrink-0 border transition-colors"
                     style={{
                       backgroundColor: isChDone ? 'var(--status-done)' : 'transparent',
                       borderColor: isChDone ? 'var(--status-done)' : 'var(--border-strong)',
                       color: '#FFFFFF',
                     }}
                   >
-                    {isChDone && <Check className="w-3 h-3 stroke-[2.5]" />}
+                    {isChDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                   </span>
                   <h4
-                    className={`text-[13px] font-extrabold truncate transition-opacity ${
-                      isChDone ? 'opacity-55 line-through' : 'group-hover:opacity-80'
+                    className={`text-[12.5px] sm:text-[13px] font-bold leading-snug transition-opacity ${
+                      isChDone ? 'opacity-50 line-through' : 'group-hover:opacity-80'
                     }`}
-                    style={{ color: 'var(--text-primary)' }}
+                    style={{ color: 'var(--text-secondary)' }}
                   >
                     {chapter.title}
                   </h4>
                 </button>
 
-                <span className="text-[11px] font-medium tabular-nums shrink-0" style={{ color: 'var(--text-muted)' }}>
+                <span
+                  className="text-[11px] font-semibold tabular-nums shrink-0"
+                  style={{ color: isChDone ? 'var(--status-done)' : 'var(--text-muted)' }}
+                >
                   {chapter.pages ? `${chapter.pages} · ` : ''}
                   {chWatched}/{chapter.videos.length}
                 </span>
@@ -171,26 +179,29 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
                 </div>
               )}
 
-              <div className="divide-y border-y" style={{ borderColor: 'var(--border-subtle)' }}>
-                {chapter.videos.map((vid, vIdx) => {
+              {/* Subtle flat video list with hairline dividers */}
+              <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+                {chapter.videos.map((vid) => {
                   const vidDone = Boolean(doneVideos[vid.id]);
                   return (
                     <div
                       key={vid.id}
-                      className="flex items-center justify-between gap-2.5 py-2.5 px-1.5 transition-colors hover:bg-[var(--bg-surface)]/60"
+                      className="flex items-center justify-between gap-2.5 py-2.5 px-1 transition-colors hover:bg-[var(--bg-surface)]/50"
                     >
+                      {/* Unmistakable circular checkbox */}
                       <button
                         type="button"
                         onClick={() => toggleVideoDone(vid.id, chapter)}
                         aria-label={vidDone ? 'إلغاء تحديد الفيديو' : 'تحديد الفيديو كمُشاهد'}
-                        className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-extrabold shrink-0 tabular-nums cursor-pointer border transition-colors"
+                        title={vidDone ? 'تمت المشاهدة' : 'علّم كمُشاهد'}
+                        className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 cursor-pointer border-[1.5px] transition-colors"
                         style={{
                           backgroundColor: vidDone ? 'var(--status-done)' : 'transparent',
                           borderColor: vidDone ? 'var(--status-done)' : 'var(--border-strong)',
-                          color: vidDone ? '#FFFFFF' : 'var(--text-muted)',
+                          color: vidDone ? '#FFFFFF' : 'transparent',
                         }}
                       >
-                        {vidDone ? <Check className="w-3 h-3" /> : vIdx + 1}
+                        <Check className="w-3 h-3 stroke-[2.75]" />
                       </button>
 
                       <button
@@ -211,11 +222,14 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
                             isMultiVideoChapter: chapter.videos.length > 1,
                           });
                         }}
-                        className="flex-1 min-w-0 flex items-center justify-between gap-2 text-right cursor-pointer"
+                        className="flex-1 min-w-0 flex items-center justify-between gap-2.5 text-right cursor-pointer"
                       >
-                        <div className="min-w-0">
+                        <div className="min-w-0 space-y-0.5">
                           <div
-                            className={`text-[13px] font-bold truncate ${vidDone ? 'opacity-55 line-through' : ''}`}
+                            dir="auto"
+                            className={`text-[13px] font-bold leading-snug truncate ${
+                              vidDone ? 'opacity-50 line-through' : ''
+                            }`}
                             style={{ color: 'var(--text-primary)' }}
                           >
                             {vid.title}
@@ -223,16 +237,21 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
                               <span className="mr-1 text-[11px] font-normal opacity-75">(اختياري)</span>
                             )}
                           </div>
-                          <div className="text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
-                            {vid.channel} · {vid.duration}
+                          <div
+                            className="flex items-center gap-1.5 text-[11.5px] tabular-nums"
+                            style={{ color: 'var(--text-muted)' }}
+                          >
+                            <span dir="auto" className="truncate">{vid.channel}</span>
+                            <span className="opacity-40">·</span>
+                            <span dir="rtl" className="shrink-0">{vid.duration}</span>
                           </div>
                         </div>
 
                         <span
-                          className="w-7 h-7 rounded-md flex items-center justify-center shrink-0"
+                          className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-opacity hover:opacity-85"
                           style={{
-                            backgroundColor: 'var(--accent-soft)',
-                            color: 'var(--accent)',
+                            backgroundColor: vidDone ? 'var(--bg-inset)' : 'var(--accent-soft)',
+                            color: vidDone ? 'var(--text-muted)' : 'var(--accent)',
                           }}
                         >
                           <Play className="w-3 h-3 fill-current" />
