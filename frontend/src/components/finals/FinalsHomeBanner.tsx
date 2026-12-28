@@ -30,92 +30,75 @@ export default function FinalsHomeBanner({ studentName }: { studentName?: string
   return (
     <section
       dir="rtl"
-      className="relative h-full overflow-hidden rounded-[14px] border border-r-2 p-3 sm:p-5 transition-colors"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)',
-        borderRightColor: 'var(--accent)',
-        boxShadow: 'var(--card-shadow)',
-      }}
+      className="pb-3 sm:pb-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4"
+      style={{ borderColor: 'var(--border-subtle)' }}
     >
-      <div className="relative h-full flex flex-col justify-between gap-2.5 sm:gap-4">
-        <Link
-          href={`/finals/subject?id=${todayBlock.subjectId}&mode=${todayBlock.modeHint}`}
-          className="group block space-y-1 sm:space-y-1.5 min-w-0 flex-1"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2
-              className="font-display text-[18px] sm:text-[24px] font-bold leading-snug truncate group-hover:underline"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {toLatin(todayBlock.title)}
-            </h2>
-
-            {daysLeft !== null && (
-              <span
-                className="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[11.5px] sm:text-[12px] font-semibold font-num shrink-0"
-                suppressHydrationWarning
-                style={{
-                  backgroundColor: daysLeft <= 2 ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
-                  color: daysLeft <= 2 ? 'var(--status-urgent)' : 'var(--text-secondary)',
-                }}
-              >
-                {daysLeft === 0 ? 'اليوم' : `باقي ${daysLeft} يوم`}
-              </span>
-            )}
-          </div>
-
-          <p
-            className="text-[11.5px] sm:text-[13px] font-medium truncate"
+      <Link
+        href={`/finals/subject?id=${todayBlock.subjectId}&mode=${todayBlock.modeHint}`}
+        className="group flex items-center justify-between sm:justify-start gap-2.5 min-w-0"
+      >
+        <div className="min-w-0 flex items-baseline gap-2 flex-wrap">
+          <h2
+            className="text-[15px] sm:text-[17px] font-extrabold leading-snug group-hover:underline truncate"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {toLatin(todayBlock.title)}
+          </h2>
+          <span
+            className="text-[11.5px] sm:text-[12.5px] font-medium truncate"
             style={{ color: 'var(--text-muted)' }}
             suppressHydrationWarning
           >
-            {studentName ? `${studentName} · ` : 'مهمة اليوم · '}
+            {todaySubject ? `${todaySubject.doctor} · ` : ''}
             {formatArabicDateFull(todayISO)}
-            {todaySubject ? ` · ${todaySubject.doctor}` : ''}
-          </p>
+          </span>
+        </div>
 
-          <p
-            className="text-[12.5px] sm:text-[14px] leading-snug sm:leading-relaxed line-clamp-1 sm:line-clamp-2"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            {toLatin(todayBlock.subtitle)}
-          </p>
-        </Link>
-
-        <div className="grid grid-cols-[1.35fr_1fr] sm:flex items-center gap-2 shrink-0">
-          <Link
-            href="/finals"
-            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 min-h-[38px] sm:min-h-[42px] rounded-[8px] text-[12px] sm:text-[13px] font-bold whitespace-nowrap transition-opacity hover:opacity-90"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-          >
-            <span>افتح وضع الفاينال</span>
-            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-          </Link>
-
-          <a
-            href={EXAM_SCHEDULE_PDF_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() =>
-              trackFinalsActivity('finals_pdf_open', {
-                source: 'home_banner',
-                fileKey: 'finals/schedule/exam_schedule_jan_2027.pdf',
-                category: 'schedule',
-              })
-            }
-            className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 min-h-[38px] sm:min-h-[42px] rounded-[8px] border text-[12px] sm:text-[13px] font-bold whitespace-nowrap transition-colors hover:border-[var(--border-strong)]"
+        {daysLeft !== null && (
+          <span
+            className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] sm:text-[12px] font-bold font-num shrink-0"
+            suppressHydrationWarning
             style={{
-              backgroundColor: 'var(--bg-inset)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
+              backgroundColor: daysLeft <= 2 ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
+              color: daysLeft <= 2 ? 'var(--status-urgent)' : 'var(--text-secondary)',
             }}
           >
-            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style={{ color: 'var(--accent)' }} />
-            <span className="sm:hidden">الجدول PDF</span>
-            <span className="hidden sm:inline">جدول الامتحانات PDF</span>
-          </a>
-        </div>
+            {daysLeft === 0 ? 'اليوم' : `باقي ${daysLeft} يوم`}
+          </span>
+        )}
+      </Link>
+
+      <div className="flex items-center gap-2 shrink-0">
+        <Link
+          href="/finals"
+          className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 min-h-[34px] sm:min-h-[38px] rounded-[8px] text-[12px] sm:text-[13px] font-bold whitespace-nowrap transition-opacity hover:opacity-90"
+          style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+        >
+          <span>وضع الفاينال</span>
+          <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+        </Link>
+
+        <a
+          href={EXAM_SCHEDULE_PDF_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() =>
+            trackFinalsActivity('finals_pdf_open', {
+              source: 'home_banner',
+              fileKey: 'finals/schedule/exam_schedule_jan_2027.pdf',
+              category: 'schedule',
+            })
+          }
+          className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[34px] sm:min-h-[38px] rounded-[8px] border text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-[var(--border-strong)]"
+          style={{
+            backgroundColor: 'transparent',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-secondary)',
+          }}
+        >
+          <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+          <span>الجدول PDF</span>
+        </a>
       </div>
     </section>
   );

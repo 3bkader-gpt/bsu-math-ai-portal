@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ClipboardCheck,
   Clock,
-  Download,
   FileText,
   Flame,
   GraduationCap,
@@ -239,25 +238,22 @@ export default function ActiveSubjectLecturesSection({
 
   return (
     <section id="active-subject-lectures" className="scroll-mt-16 space-y-4">
-      {/* Compact Exam Meta + Quick PDF Bar */}
+      {/* Flat Exam Meta + Side-by-Side Quick PDF Bar (no outer card wrapper) */}
       {(finalsSub || hasQuickFiles) && (
         <div
-          className="rounded-2xl border p-3 sm:p-4 space-y-2.5"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
-          }}
+          className="pb-3 border-b space-y-2"
+          style={{ borderColor: 'var(--border-subtle)' }}
         >
           {finalsSub && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 min-w-0" style={{ color: 'var(--text-secondary)' }}>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-1.5 min-w-0" style={{ color: 'var(--text-secondary)' }}>
                 <span className="font-bold truncate">{finalsSub.doctor}</span>
                 <span className="opacity-40">·</span>
                 <span className="shrink-0">{formatArabicDateFull(finalsSub.examDate)}</span>
               </div>
               {examDays !== null && (
                 <span
-                  className="px-2.5 py-0.5 rounded-lg font-extrabold text-[12px] tabular-nums shrink-0"
+                  className="px-2 py-0.5 rounded-full font-extrabold text-[11px] sm:text-[12px] tabular-nums shrink-0"
                   style={{
                     backgroundColor: isUrgent ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
                     color: isUrgent ? 'var(--status-urgent)' : 'var(--text-secondary)',
@@ -270,97 +266,55 @@ export default function ActiveSubjectLecturesSection({
           )}
 
           {hasQuickFiles && (
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
               {finalsSub?.files.slice(0, 2).map((file) => {
                 const label = getShortFileLabel(file.category, file.title);
                 const isZatouna = file.category === 'zatouna';
                 return (
-                  <div
+                  <a
                     key={file.key}
-                    className="inline-flex items-stretch rounded-xl border overflow-hidden shrink-0"
+                    href={file.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackFinalsActivity('finals_pdf_open', {
+                        subjectId: finalsSub.subjectId,
+                        fileKey: file.key,
+                        category: file.category,
+                        source: 'subject_page_compact',
+                      })
+                    }
+                    className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 min-h-[36px] rounded-[8px] border text-[11.5px] sm:text-xs font-bold transition-opacity hover:opacity-85 min-w-0"
                     style={{
                       backgroundColor: isZatouna ? 'var(--accent-soft)' : 'var(--bg-inset)',
-                      borderColor: isZatouna ? 'var(--accent)' : 'var(--border-subtle)',
+                      borderColor: isZatouna ? 'var(--accent)' : 'var(--border-strong)',
+                      color: isZatouna ? 'var(--accent)' : 'var(--text-primary)',
                     }}
                   >
-                    <a
-                      href={file.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() =>
-                        trackFinalsActivity('finals_pdf_open', {
-                          subjectId: finalsSub.subjectId,
-                          fileKey: file.key,
-                          category: file.category,
-                          source: 'subject_page_compact',
-                        })
-                      }
-                      className="inline-flex items-center gap-1.5 px-3 min-h-[40px] text-xs font-bold transition-opacity hover:opacity-85"
-                      style={{ color: isZatouna ? 'var(--accent)' : 'var(--text-primary)' }}
-                    >
-                      <FileText className="w-3.5 h-3.5 shrink-0" />
-                      <span>{label}</span>
-                    </a>
-                    <a
-                      href={file.url}
-                      download
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`تحميل ${label}`}
-                      title={`تحميل ${label}`}
-                      className="w-10 min-h-[40px] inline-flex items-center justify-center border-r transition-opacity hover:opacity-80"
-                      style={{
-                        borderColor: isZatouna
-                          ? isGirls
-                            ? 'rgba(229, 115, 138, 0.28)'
-                            : 'rgba(226, 163, 54, 0.28)'
-                          : 'var(--border-subtle)',
-                        color: isZatouna ? 'var(--accent)' : 'var(--text-secondary)',
-                      }}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
+                    <FileText className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </a>
                 );
               })}
 
               {subjectBooks.map((book) => {
                 const bookLabel = subjectBooks.length > 1 ? book.shortLabel || 'كتاب' : 'الكتاب PDF';
                 return (
-                  <div
+                  <a
                     key={book.id}
-                    className="inline-flex items-stretch rounded-xl border overflow-hidden shrink-0"
+                    href={book.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 min-h-[36px] rounded-[8px] border text-[11.5px] sm:text-xs font-semibold transition-colors hover:border-[var(--border-strong)] min-w-0"
                     style={{
-                      backgroundColor: 'var(--bg-inset)',
+                      backgroundColor: 'transparent',
                       borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-secondary)',
                     }}
                   >
-                    <a
-                      href={book.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 min-h-[40px] text-xs font-bold transition-opacity hover:opacity-85"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                      <span>{bookLabel}</span>
-                    </a>
-                    <a
-                      href={book.url}
-                      download
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`تحميل ${bookLabel}`}
-                      title={`تحميل ${bookLabel}`}
-                      className="w-10 min-h-[40px] inline-flex items-center justify-center border-r transition-opacity hover:opacity-80"
-                      style={{
-                        borderColor: 'var(--border-subtle)',
-                        color: 'var(--text-muted)',
-                      }}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{bookLabel}</span>
+                  </a>
                 );
               })}
             </div>
