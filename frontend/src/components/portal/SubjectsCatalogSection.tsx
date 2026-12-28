@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
+import { ChevronLeft } from 'lucide-react';
 import content from '@/data/content.json';
 import { AcademicSubject } from '@/types/academic';
 import { SUBJECT_THEME_STYLES } from '@/lib/subjectMeta';
@@ -33,65 +34,83 @@ export default function SubjectsCatalogSection({
   isGirls,
   isDark,
 }: SubjectsCatalogSectionProps) {
+  const todayISO = useMemo(() => getCairoDateISO(), []);
+  const term2Count = useMemo(
+    () => subjects.filter((s) => (s.semester ?? 1) === 2).length,
+    [subjects]
+  );
+
+  // Sort subjects by nearest upcoming exam date (upcoming -> no-exam -> finished)
+  const orderedSubjects = useMemo(() => {
+    const rank = (sub: AcademicSubject): [number, number] => {
+      const meta = getFinalsSubjectById(Number(sub.id));
+      if (!meta) return [1, 0];
+      const d = daysUntil(meta.examDate, todayISO);
+      if (d >= 0) return [0, d];
+      return [2, Math.abs(d)];
+    };
+    return [...filteredSubjects].sort((a, b) => {
+      const [ga, da] = rank(a);
+      const [gb, db] = rank(b);
+      if (ga !== gb) return ga - gb;
+      return da - db;
+    });
+  }, [filteredSubjects, todayISO]);
+
   return (
     <section>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
-        <div>
-          <h3 className="text-lg sm:text-xl font-extrabold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-            <span>{selectedSemester === 1 ? 'مواد الترم الأول' : 'مواد الترم الثاني'}</span>
-            <span
-              className="text-xs font-semibold tabular-nums"
-              style={{ color: 'var(--text-muted)' }}
+      <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-4">
+        <h3 className="text-base sm:text-xl font-extrabold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+          <span>{selectedSemester === 1 ? 'مواد الترم الأول' : 'مواد الترم الثاني'}</span>
+          <span
+            className="text-xs font-semibold tabular-nums"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            ({orderedSubjects.length})
+          </span>
+        </h3>
+
+        {/* Quiet Semester Switcher Tabs (auto-hidden while Semester 2 is empty) */}
+        {term2Count > 0 && (
+          <div
+            style={{
+              backgroundColor: 'var(--bg-inset)',
+            }}
+            className="inline-flex items-center p-1 rounded-[8px] shrink-0"
+          >
+            <button
+              type="button"
+              onClick={() => onSemesterChange(1)}
+              style={{
+                backgroundColor: selectedSemester === 1 ? 'var(--bg-surface)' : 'transparent',
+                color: selectedSemester === 1 ? 'var(--text-primary)' : 'var(--text-muted)',
+                boxShadow: selectedSemester === 1 ? 'var(--card-shadow)' : 'none',
+              }}
+              className="shrink-0 whitespace-nowrap px-3 min-h-[32px] rounded-[8px] text-[12px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              ({filteredSubjects.length})
-            </span>
-          </h3>
-          <p className="text-[13px] font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
-            {selectedSemester === 1
-              ? `${toLatin(filteredSubjects.length)} مادة، من هندسة تفاضلية لفلسفة الرياضيات`
-              : 'مواد الفصل الدراسي الثاني'}
-          </p>
-        </div>
+              <span className="shrink-0">الترم الأول</span>
+              <span className="text-[12px] opacity-70 font-num">
+                {subjects.filter((s) => (s.semester ?? 1) === 1).length}
+              </span>
+            </button>
 
-        {/* Quiet Semester Switcher Tabs */}
-        <div
-          style={{
-            backgroundColor: 'var(--bg-inset)',
-          }}
-          className="inline-flex items-center p-1 rounded-[8px] self-start sm:self-auto"
-        >
-          <button
-            type="button"
-            onClick={() => onSemesterChange(1)}
-            style={{
-              backgroundColor: selectedSemester === 1 ? 'var(--bg-surface)' : 'transparent',
-              color: selectedSemester === 1 ? 'var(--text-primary)' : 'var(--text-muted)',
-              boxShadow: selectedSemester === 1 ? 'var(--card-shadow)' : 'none',
-            }}
-            className="shrink-0 whitespace-nowrap px-3.5 min-h-[34px] rounded-[8px] text-[12px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            <span className="shrink-0">الترم الأول</span>
-            <span className="text-[12px] opacity-70 font-num">
-              {subjects.filter((s) => (s.semester ?? 1) === 1).length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSemesterChange(2)}
-            style={{
-              backgroundColor: selectedSemester === 2 ? 'var(--bg-surface)' : 'transparent',
-              color: selectedSemester === 2 ? 'var(--text-primary)' : 'var(--text-muted)',
-              boxShadow: selectedSemester === 2 ? 'var(--card-shadow)' : 'none',
-            }}
-            className="shrink-0 whitespace-nowrap px-3.5 min-h-[34px] rounded-[8px] text-[12px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            <span className="shrink-0">الترم الثاني</span>
-            <span className="text-[12px] opacity-70 font-num">
-              {subjects.filter((s) => (s.semester ?? 1) === 2).length}
-            </span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => onSemesterChange(2)}
+              style={{
+                backgroundColor: selectedSemester === 2 ? 'var(--bg-surface)' : 'transparent',
+                color: selectedSemester === 2 ? 'var(--text-primary)' : 'var(--text-muted)',
+                boxShadow: selectedSemester === 2 ? 'var(--card-shadow)' : 'none',
+              }}
+              className="shrink-0 whitespace-nowrap px-3 min-h-[32px] rounded-[8px] text-[12px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <span className="shrink-0">الترم الثاني</span>
+              <span className="text-[12px] opacity-70 font-num">
+                {term2Count}
+              </span>
+            </button>
+          </div>
+        )}
       </div>
 
       {isLoadingSubjects && filteredSubjects.length === 0 ? (
@@ -148,7 +167,7 @@ export default function SubjectsCatalogSection({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-0">
-          {filteredSubjects.map((sub, idx) => {
+          {orderedSubjects.map((sub, idx) => {
             const baseStyleConfig = SUBJECT_THEME_STYLES[sub.name] || {
               charm: '',
               badgeTag: 'مقرر دراسي',
@@ -170,9 +189,10 @@ export default function SubjectsCatalogSection({
             const activeBadgeTag = styleConfig.boysBadgeTag;
             const indexLabel = String(idx + 1).padStart(2, '0');
             const finalsMeta = getFinalsSubjectById(Number(sub.id));
-            const examDaysLeft = finalsMeta ? daysUntil(finalsMeta.examDate, getCairoDateISO()) : null;
+            const examDaysLeft = finalsMeta ? daysUntil(finalsMeta.examDate, todayISO) : null;
             const showExamBadge = examDaysLeft !== null && examDaysLeft >= 0;
-            const isUrgentExam = examDaysLeft !== null && examDaysLeft >= 0 && examDaysLeft <= 2;
+            const isCriticalExam = examDaysLeft !== null && examDaysLeft >= 0 && examDaysLeft <= 2;
+            const isSoonExam = examDaysLeft !== null && examDaysLeft === 3;
             // Keep vars referenced quietly without lint complaints
             void activeSubjectId;
             void isDark;
@@ -211,18 +231,32 @@ export default function SubjectsCatalogSection({
                   </div>
                 </div>
 
-                {showExamBadge && (
-                  <span
-                    className="px-2 py-0.5 rounded-full text-[11px] font-bold font-num shrink-0"
-                    suppressHydrationWarning
-                    style={{
-                      backgroundColor: isUrgentExam ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
-                      color: isUrgentExam ? 'var(--status-urgent)' : 'var(--text-muted)',
-                    }}
-                  >
-                    {examDaysLeft === 0 ? 'اليوم' : `باقي ${examDaysLeft} ي`}
-                  </span>
-                )}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {showExamBadge && (
+                    <span
+                      className="px-2 py-0.5 rounded-full text-[11px] font-bold font-num shrink-0"
+                      suppressHydrationWarning
+                      style={{
+                        backgroundColor: isCriticalExam
+                          ? 'var(--status-urgent-bg)'
+                          : isSoonExam
+                          ? 'var(--status-warn-bg)'
+                          : 'var(--bg-inset)',
+                        color: isCriticalExam
+                          ? 'var(--status-urgent)'
+                          : isSoonExam
+                          ? 'var(--status-warn)'
+                          : 'var(--text-muted)',
+                      }}
+                    >
+                      {examDaysLeft === 0 ? 'اليوم' : `باقي ${examDaysLeft} ي`}
+                    </span>
+                  )}
+                  <ChevronLeft
+                    className="w-3.5 h-3.5 shrink-0 opacity-35 group-hover:opacity-80 group-hover:-translate-x-0.5 transition-all"
+                    style={{ color: 'var(--text-muted)' }}
+                  />
+                </div>
               </Link>
             );
           })}
