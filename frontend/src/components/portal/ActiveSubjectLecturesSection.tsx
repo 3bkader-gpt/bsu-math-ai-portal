@@ -10,7 +10,7 @@ import {
   FileText,
   Flame,
   GraduationCap,
-  ListChecks,
+  PlayCircle,
 } from 'lucide-react';
 import SubjectChaptersPlan from './SubjectChaptersPlan';
 import content from '@/data/content.json';
@@ -89,11 +89,19 @@ export default function ActiveSubjectLecturesSection({
   const { termLectures: filteredTermLectures } = splitLecturesBySection(displayedLectures);
   const finalsSub = getFinalsSubjectById(Number(activeSubject?.id));
   const hasExamNight = examNightLectures.length > 0 || activeSubject.id === 3;
-  const hasChapters = Boolean(finalsSub && finalsSub.chapters.length > 0);
+  const hasSpecialtyVideos = Boolean(
+    finalsSub &&
+      finalsSub.category === 'specialty' &&
+      finalsSub.chapters.some((c) => c.videos.length > 0)
+  );
+  const specialtyVideoCount =
+    hasSpecialtyVideos && finalsSub
+      ? finalsSub.chapters.reduce((sum, c) => sum + c.videos.length, 0)
+      : 0;
   const hasTerm = allTermLectures.length > 0;
   const availableTabs: Array<'exam-night' | 'chapters' | 'term'> = [
     ...(hasExamNight ? (['exam-night'] as const) : []),
-    ...(hasChapters ? (['chapters'] as const) : []),
+    ...(hasSpecialtyVideos ? (['chapters'] as const) : []),
     ...(hasTerm ? (['term'] as const) : []),
   ];
   const visibleSection: 'exam-night' | 'chapters' | 'term' = availableTabs.includes(activeSection)
@@ -109,7 +117,7 @@ export default function ActiveSubjectLecturesSection({
         const params = new URLSearchParams(window.location.search);
         const tabParam = params.get('tab');
         const modeParam = params.get('mode');
-        if ((tabParam === 'chapters' || modeParam === 'full') && hasChapters) {
+        if ((tabParam === 'chapters' || tabParam === 'videos' || modeParam === 'full') && hasSpecialtyVideos) {
           setActiveSection('chapters');
           autoSwitchedForRef.current = subKey;
           return;
@@ -129,7 +137,7 @@ export default function ActiveSubjectLecturesSection({
       if (hasExamNight) {
         setActiveSection('exam-night');
         autoSwitchedForRef.current = subKey;
-      } else if (hasChapters) {
+      } else if (hasSpecialtyVideos) {
         setActiveSection('chapters');
         autoSwitchedForRef.current = subKey;
       } else if (!isLoadingLectures && allNonFailedLectures.length > 0) {
@@ -137,7 +145,7 @@ export default function ActiveSubjectLecturesSection({
         autoSwitchedForRef.current = subKey;
       }
     }
-  }, [activeSubject?.id, hasExamNight, hasChapters, hasTerm, allNonFailedLectures.length, isLoadingLectures]);
+  }, [activeSubject?.id, hasExamNight, hasSpecialtyVideos, hasTerm, allNonFailedLectures.length, isLoadingLectures]);
 
   const todayISO = getCairoDateISO();
   const examDays = finalsSub ? daysUntil(finalsSub.examDate, todayISO) : null;
@@ -385,7 +393,7 @@ export default function ActiveSubjectLecturesSection({
               </span>
             </button>
           )}
-          {hasChapters && finalsSub && (
+          {hasSpecialtyVideos && finalsSub && (
             <button
               type="button"
               role="tab"
@@ -398,10 +406,10 @@ export default function ActiveSubjectLecturesSection({
                 boxShadow: visibleSection === 'chapters' ? 'var(--card-shadow)' : 'none',
               }}
             >
-              <ListChecks className="w-3.5 h-3.5 shrink-0" style={{ color: visibleSection === 'chapters' ? 'var(--accent)' : undefined }} />
-              <span>خطة الأبواب</span>
+              <PlayCircle className="w-3.5 h-3.5 shrink-0" style={{ color: visibleSection === 'chapters' ? 'var(--accent)' : undefined }} />
+              <span>شروحات يوتيوب</span>
               <span className="text-[11px] opacity-70 tabular-nums">
-                {finalsSub.chapters.length}
+                {specialtyVideoCount}
               </span>
             </button>
           )}
