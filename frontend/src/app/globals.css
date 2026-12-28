@@ -212,8 +212,8 @@ html[data-persona="girls"][data-mode="dark"] {
 }
 
 html {
-  /* Mobile Default (< 640px): Standard 16px base font size for crisp Arabic text */
-  font-size: 16px;
+  /* Mobile Default (< 640px): Calibrated 14.5px base so Cairo Arabic & cards stay crisp and uncrowded on 360px phones */
+  font-size: 14.5px;
   overflow-x: clip;
   max-width: 100vw;
   scroll-behavior: smooth;
@@ -945,6 +945,6 @@ button:not(:disabled):active,
 
   [role="tab"],
   a[role="button"] {
-    min-height: 44px;
+    min-height: 36px;
   }
 }

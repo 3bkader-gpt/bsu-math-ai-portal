@@ -30,7 +30,7 @@ export default function FinalsHomeBanner({ studentName }: { studentName?: string
   return (
     <section
       dir="rtl"
-      className="relative h-full overflow-hidden rounded-[14px] border border-r-2 p-4 sm:p-5 transition-colors"
+      className="relative h-full overflow-hidden rounded-[14px] border border-r-2 p-3 sm:p-5 transition-colors"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-subtle)',
@@ -38,30 +38,22 @@ export default function FinalsHomeBanner({ studentName }: { studentName?: string
         boxShadow: 'var(--card-shadow)',
       }}
     >
-      <div className="relative h-full flex flex-col justify-between gap-4">
+      <div className="relative h-full flex flex-col justify-between gap-2.5 sm:gap-4">
         <Link
           href={`/finals/subject?id=${todayBlock.subjectId}&mode=${todayBlock.modeHint}`}
-          className="group block space-y-2 min-w-0 flex-1"
+          className="group block space-y-1 sm:space-y-1.5 min-w-0 flex-1"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {studentName ? (
-              <span className="text-[13px] font-semibold" style={{ color: 'var(--text-secondary)' }} suppressHydrationWarning>
-                يا {studentName}
-                {daysLeft !== null
-                  ? daysLeft === 0
-                    ? `، امتحان ${toLatin(todaySubject?.name ?? todayBlock.title)} النهارده`
-                    : `، باقي ${daysLeft} يوم على ${toLatin(todaySubject?.name ?? todayBlock.title)}`
-                  : ''}
-              </span>
-            ) : (
-              <span className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }} suppressHydrationWarning>
-                مهمتك النهارده
-              </span>
-            )}
+          <div className="flex items-center justify-between gap-2">
+            <h2
+              className="font-display text-[18px] sm:text-[24px] font-bold leading-snug truncate group-hover:underline"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {toLatin(todayBlock.title)}
+            </h2>
 
             {daysLeft !== null && (
               <span
-                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-semibold font-num shrink-0"
+                className="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[11.5px] sm:text-[12px] font-semibold font-num shrink-0"
                 suppressHydrationWarning
                 style={{
                   backgroundColor: daysLeft <= 2 ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
@@ -73,38 +65,32 @@ export default function FinalsHomeBanner({ studentName }: { studentName?: string
             )}
           </div>
 
-          <div className="space-y-1">
-            <h2
-              className="font-display text-[24px] sm:text-[26px] font-bold leading-snug group-hover:underline"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {toLatin(todayBlock.title)}
-            </h2>
-            <p
-              className="text-[13px] font-medium"
-              style={{ color: 'var(--text-muted)' }}
-              suppressHydrationWarning
-            >
-              {toLatin(todayBlock.phaseLabel.replace(' — ', ' · '))} · {formatArabicDateFull(todayISO)}
-              {todaySubject ? ` · ${todaySubject.doctor}` : ''}
-            </p>
-            <p
-              className="text-[14px] sm:text-[15px] leading-relaxed pt-0.5"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {toLatin(todayBlock.subtitle)}
-            </p>
-          </div>
+          <p
+            className="text-[11.5px] sm:text-[13px] font-medium truncate"
+            style={{ color: 'var(--text-muted)' }}
+            suppressHydrationWarning
+          >
+            {studentName ? `${studentName} · ` : 'مهمة اليوم · '}
+            {formatArabicDateFull(todayISO)}
+            {todaySubject ? ` · ${todaySubject.doctor}` : ''}
+          </p>
+
+          <p
+            className="text-[12.5px] sm:text-[14px] leading-snug sm:leading-relaxed line-clamp-1 sm:line-clamp-2"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {toLatin(todayBlock.subtitle)}
+          </p>
         </Link>
 
-        <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-2.5 shrink-0">
+        <div className="grid grid-cols-[1.35fr_1fr] sm:flex items-center gap-2 shrink-0">
           <Link
             href="/finals"
-            className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-[8px] text-[13px] font-bold whitespace-nowrap transition-opacity hover:opacity-90"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 min-h-[38px] sm:min-h-[42px] rounded-[8px] text-[12px] sm:text-[13px] font-bold whitespace-nowrap transition-opacity hover:opacity-90"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <span>افتح وضع الفاينال</span>
-            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
           </Link>
 
           <a
@@ -118,15 +104,16 @@ export default function FinalsHomeBanner({ studentName }: { studentName?: string
                 category: 'schedule',
               })
             }
-            className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] rounded-[8px] border text-[13px] font-bold whitespace-nowrap transition-colors hover:border-[var(--border-strong)]"
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 min-h-[38px] sm:min-h-[42px] rounded-[8px] border text-[12px] sm:text-[13px] font-bold whitespace-nowrap transition-colors hover:border-[var(--border-strong)]"
             style={{
               backgroundColor: 'var(--bg-inset)',
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-primary)',
             }}
           >
-            <Calendar className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
-            <span>جدول الامتحانات PDF</span>
+            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style={{ color: 'var(--accent)' }} />
+            <span className="sm:hidden">الجدول PDF</span>
+            <span className="hidden sm:inline">جدول الامتحانات PDF</span>
           </a>
         </div>
       </div>

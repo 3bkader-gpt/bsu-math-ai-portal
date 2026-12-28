@@ -139,13 +139,13 @@ export default function FinalsHubPage() {
         readinessDone={readinessPercent === 100}
       />
 
-      <main className="max-w-6xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-7">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+      <main className="max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-7">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-6 items-start">
           {/* Sticky Right Sidebar (Desktop 4 cols) */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-2.5 sm:space-y-4">
             {/* 1. Hero Card: Today's Mission */}
             <section
-              className="relative overflow-hidden rounded-[14px] border p-5 space-y-4"
+              className="relative overflow-hidden rounded-[14px] border p-3.5 sm:p-5 space-y-2.5 sm:space-y-4"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
@@ -157,14 +157,17 @@ export default function FinalsHubPage() {
                 style={{ backgroundColor: 'var(--accent)' }}
               />
 
-              <div className="relative space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                  <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>
-                    {toLatin(todayBlock.phaseLabel.replace(' — ', ' · '))}
-                  </span>
+              <div className="relative space-y-1.5 sm:space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2
+                    className="font-display text-[18px] sm:text-[24px] font-bold leading-snug truncate"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {toLatin(todayBlock.title)}
+                  </h2>
                   {todayDaysLeft !== null && (
                     <span
-                      className="inline-flex items-center px-2.5 py-0.5 rounded-full font-semibold font-num shrink-0"
+                      className="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[11.5px] sm:text-[12px] font-semibold font-num shrink-0"
                       style={{
                         backgroundColor: todayDaysLeft <= 2 ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
                         color: todayDaysLeft <= 2 ? 'var(--status-urgent)' : 'var(--text-secondary)',
@@ -175,37 +178,29 @@ export default function FinalsHubPage() {
                   )}
                 </div>
 
-                <div className="space-y-1">
-                  <h2
-                    className="font-display text-[22px] sm:text-[24px] font-bold leading-snug"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    {toLatin(todayBlock.title)}
-                  </h2>
-                  <p className="text-[13px] font-medium" style={{ color: 'var(--text-muted)' }}>
-                    {formatArabicDateFull(todayISO)}
-                    {todaySubject ? ` · ${todaySubject.doctor}` : ''}
-                  </p>
-                  <p
-                    className="text-[14px] leading-relaxed pt-0.5"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    {toLatin(todayBlock.subtitle)}
-                  </p>
-                </div>
+                <p className="text-[11.5px] sm:text-[13px] font-medium truncate" style={{ color: 'var(--text-muted)' }}>
+                  {formatArabicDateFull(todayISO)}
+                  {todaySubject ? ` · ${todaySubject.doctor}` : ''}
+                </p>
+                <p
+                  className="text-[12.5px] sm:text-[14px] leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  {toLatin(todayBlock.subtitle)}
+                </p>
               </div>
 
-              <div className="relative flex flex-col xs:flex-row lg:flex-col gap-2.5 pt-1">
+              <div className="relative grid grid-cols-[1.35fr_1fr] lg:flex lg:flex-col gap-2 pt-0.5">
                 <Link
                   href={`/finals/subject?id=${todayBlock.subjectId}&mode=${todayBlock.modeHint}`}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-[8px] font-bold text-[13px] whitespace-nowrap transition-opacity hover:opacity-90"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 min-h-[38px] sm:min-h-[44px] rounded-[8px] font-bold text-[12px] sm:text-[13px] whitespace-nowrap transition-opacity hover:opacity-90"
                   style={{
                     backgroundColor: 'var(--accent)',
                     color: 'var(--accent-fg)',
                   }}
                 >
                   <span>ابدأ مهمة النهارده</span>
-                  <ArrowLeft className="w-4 h-4 shrink-0" />
+                  <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 </Link>
 
                 <a
@@ -219,23 +214,24 @@ export default function FinalsHubPage() {
                       category: 'schedule',
                     })
                   }
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] rounded-[8px] border text-[13px] font-bold whitespace-nowrap transition-colors hover:border-[var(--border-strong)]"
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[38px] sm:min-h-[44px] rounded-[8px] border text-[12px] sm:text-[13px] font-bold whitespace-nowrap transition-colors hover:border-[var(--border-strong)]"
                   style={{
                     borderColor: 'var(--border-subtle)',
                     backgroundColor: 'var(--bg-inset)',
                     color: 'var(--text-primary)',
                   }}
                 >
-                  <Calendar className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
-                  <span>جدول الامتحانات PDF</span>
+                  <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                  <span className="sm:hidden">الجدول PDF</span>
+                  <span className="hidden sm:inline">جدول الامتحانات PDF</span>
                 </a>
               </div>
             </section>
 
-            {/* 2. Overall Readiness Summary (hidden at 0% to avoid wall of zeros) */}
+            {/* 2. Overall Readiness Summary (compact hint at 0%) */}
             {completedCount > 0 ? (
               <section
-                className="rounded-[14px] border p-4 space-y-3"
+                className="rounded-[14px] border p-3.5 sm:p-4 space-y-2.5"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -244,15 +240,15 @@ export default function FinalsHubPage() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="space-y-0.5">
-                    <div className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    <div className="text-[11.5px] sm:text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>
                       تقدمك الإجمالي في المنهج
                     </div>
-                    <div className="text-[14px] font-bold font-num">
+                    <div className="text-[13px] sm:text-[14px] font-bold font-num">
                       {completedCount} من {totalChapters} باب مكتمل
                     </div>
                   </div>
                   <span
-                    className="text-[22px] font-bold font-num"
+                    className="text-[19px] sm:text-[22px] font-bold font-num"
                     style={{
                       color: readinessPercent === 100 ? 'var(--status-done)' : 'var(--accent)',
                     }}
@@ -262,7 +258,7 @@ export default function FinalsHubPage() {
                 </div>
 
                 <div
-                  className="w-full h-2 rounded-full overflow-hidden"
+                  className="w-full h-1.5 sm:h-2 rounded-full overflow-hidden"
                   style={{ backgroundColor: 'var(--bg-inset)' }}
                 >
                   <div
@@ -277,17 +273,15 @@ export default function FinalsHubPage() {
               </section>
             ) : (
               <section
-                className="rounded-[14px] border p-4 space-y-2"
+                className="rounded-[14px] border px-3.5 py-2.5 sm:p-4"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
                 }}
               >
-                <div className="text-[13px] font-bold" style={{ color: 'var(--text-primary)' }}>
-                  لسه مبدأتش؟ ابدأ من هنا
-                </div>
-                <p className="text-[13px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                  افتح أول مادة في الجدول وعلّم على كل باب تخلصه وهيتحسبلك التقدم تلقائياً.
+                <p className="text-[12px] sm:text-[13px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                  <strong style={{ color: 'var(--text-primary)' }}>ابدأ من هنا: </strong>
+                  افتح أول مادة وعلّم على كل باب تخلصه وهيتحسبلك التقدم تلقائياً.
                 </p>
               </section>
             )}
@@ -304,13 +298,13 @@ export default function FinalsHubPage() {
             >
               <Link
                 href="/finals/schedule"
-                className="group px-4 py-3 flex items-center justify-between gap-3 transition-colors hover:bg-[var(--bg-inset)]"
+                className="group px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 transition-colors hover:bg-[var(--bg-inset)]"
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <Calendar className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
                   <div className="min-w-0">
-                    <div className="font-bold text-[14px]">خطة الأيام الكاملة</div>
-                    <div className="text-[12px] truncate" style={{ color: 'var(--text-muted)' }}>
+                    <div className="font-bold text-[13px] sm:text-[14px]">خطة الأيام الكاملة</div>
+                    <div className="text-[11.5px] sm:text-[12px] truncate" style={{ color: 'var(--text-muted)' }}>
                       {formatArabicDateRange('2026-12-06', '2027-01-17')}
                     </div>
                   </div>
@@ -323,14 +317,14 @@ export default function FinalsHubPage() {
 
               <Link
                 href="/finals/foundation"
-                className="group px-4 py-3 flex items-center justify-between gap-3 transition-colors hover:bg-[var(--bg-inset)]"
+                className="group px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 transition-colors hover:bg-[var(--bg-inset)]"
                 style={{ borderColor: 'var(--border-subtle)' }}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <Layers className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
                   <div className="min-w-0">
-                    <div className="font-bold text-[14px]">خريطة التأسيس (اختياري)</div>
-                    <div className="text-[12px] truncate" style={{ color: 'var(--text-muted)' }}>
+                    <div className="font-bold text-[13px] sm:text-[14px]">خريطة التأسيس (اختياري)</div>
+                    <div className="text-[11.5px] sm:text-[12px] truncate" style={{ color: 'var(--text-muted)' }}>
                       قناة «أنا حر» + سد فجوات التخصص
                     </div>
                   </div>
@@ -343,14 +337,14 @@ export default function FinalsHubPage() {
 
               <Link
                 href="/books"
-                className="group px-4 py-3 flex items-center justify-between gap-3 transition-colors hover:bg-[var(--bg-inset)]"
+                className="group px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 transition-colors hover:bg-[var(--bg-inset)]"
                 style={{ borderColor: 'var(--border-subtle)' }}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <BookOpen className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
                   <div className="min-w-0">
-                    <div className="font-bold text-[14px]">كتب الدكاترة PDF (11 مادة)</div>
-                    <div className="text-[12px] truncate" style={{ color: 'var(--text-muted)' }}>
+                    <div className="font-bold text-[13px] sm:text-[14px]">كتب الدكاترة PDF (11 مادة)</div>
+                    <div className="text-[11.5px] sm:text-[12px] truncate" style={{ color: 'var(--text-muted)' }}>
                       فتح وتحميل مباشر للتخصص والتربوي
                     </div>
                   </div>
@@ -364,10 +358,10 @@ export default function FinalsHubPage() {
           </aside>
 
           {/* Main Left Area (Desktop 8 cols): Filter Bar + 11-Subject Directory */}
-          <section className="lg:col-span-8 space-y-4">
-            <div className="space-y-3">
+          <section className="lg:col-span-8 space-y-3 sm:space-y-4">
+            <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base sm:text-lg font-extrabold">
+                <h2 className="text-[15px] sm:text-lg font-extrabold">
                   المقررات حسب ترتيب الامتحانات
                 </h2>
                 <span
@@ -379,7 +373,7 @@ export default function FinalsHubPage() {
               </div>
 
               <div
-                className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 ps-1 pe-4"
+                className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-1 ps-1 pe-4"
                 style={{ scrollbarWidth: 'none' }}
                 role="tablist"
                 aria-label="تصفية المواد"
@@ -393,7 +387,7 @@ export default function FinalsHubPage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setFilter(opt.key)}
-                      className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl border text-xs font-bold transition-colors cursor-pointer"
+                      className="shrink-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[34px] sm:min-h-[38px] rounded-xl border text-xs font-bold transition-colors cursor-pointer"
                       style={{
                         backgroundColor: active ? 'var(--accent)' : 'var(--bg-surface)',
                         color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
