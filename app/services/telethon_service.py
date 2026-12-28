@@ -154,7 +154,7 @@ class TelethonStreamService:
                 "local_file_path": str(file_path),
                 "telegram_file_id": None,
                 "telegram_message_id": msg.id,
-                "file_size": file_path.stat().st_size,
+                "file_size": msg.file.size,
             }
         except Exception as e:
             logger.error(f"MTProto upload failed for {file_path.name}: {e}", exc_info=True)

@@ -1,3 +1,4 @@
+import uuid
 import asyncio
 import logging
 import os
@@ -35,7 +36,7 @@ class TelegramStorageService:
         if not self.is_configured:
             target_dir = settings.MEDIA_DIR / asset_type
             target_dir.mkdir(parents=True, exist_ok=True)
-            target_file = target_dir / file_path.name
+            target_file = target_dir / f"{uuid.uuid4().hex}{file_path.suffix}"
             shutil.copy2(file_path, target_file)
             return {
                 "storage_mode": "local",
@@ -99,20 +100,16 @@ class TelegramStorageService:
                         msg_id = result["message_id"]
 
                         # Extract file_id
-                        file_id = None
-                        if "audio" in result:
-                            file_id = result["audio"]["file_id"]
-                        elif "video" in result:
-                            file_id = result["video"]["file_id"]
-                        elif "document" in result:
-                            file_id = result["document"]["file_id"]
-
+                        attachment = result.get("audio") or result.get("video") or result.get("document") or {}
+                        file_id = attachment.get("file_id")
+                        if not file_id:
+                            raise ValueError("Telegram returned no attachment")
                         return {
                             "storage_mode": "telegram",
                             "local_file_path": str(file_path),
                             "telegram_file_id": file_id,
                             "telegram_message_id": msg_id,
-                            "file_size": file_size,
+                            "file_size": attachment.get("file_size", file_size),
                         }
             except Exception as e:
                 last_error = str(e)
@@ -121,7 +118,7 @@ class TelegramStorageService:
         # Fallback to local on API error or network exception
         target_dir = settings.MEDIA_DIR / asset_type
         target_dir.mkdir(parents=True, exist_ok=True)
-        target_file = target_dir / file_path.name
+        target_file = target_dir / f"{uuid.uuid4().hex}{file_path.suffix}"
         shutil.copy2(file_path, target_file)
         return {
             "storage_mode": "local_fallback",

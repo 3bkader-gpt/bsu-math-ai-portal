@@ -141,16 +141,19 @@ async def test_fetch_media_in_background_waits_for_both_assets():
         return 0, "ok"
 
     mock_db = MagicMock()
-    mock_db.query.return_value.filter.return_value.first.return_value = None
+    mock_db.query.return_value.filter_by.return_value.order_by.return_value.first.return_value = None
     mock_db.__enter__ = MagicMock(return_value=mock_db)
     mock_db.__exit__ = MagicMock(return_value=None)
     mock_db.close = MagicMock()
 
     with patch("app.services.notebooklm_service.run_cmd_async", side_effect=mock_run_cmd), \
+         patch("app.services.asset_publication.validate_media"), \
          patch("app.services.notebooklm_service.telegram_storage.upload_asset", new_callable=AsyncMock) as mock_upload, \
          patch("asyncio.sleep", new_callable=AsyncMock):
 
-        mock_upload.return_value = {"telegram_file_id": "tg_123", "telegram_message_id": 555, "file_size": 2500}
+        mock_upload.side_effect = lambda path, *_: {
+            "telegram_file_id": "tg_123", "telegram_message_id": 555, "file_size": path.stat().st_size
+        }
 
         await NotebookLMPipeline.fetch_media_in_background(
             lecture_id=777,
@@ -161,6 +164,7 @@ async def test_fetch_media_in_background_waits_for_both_assets():
         )
 
     # Audio completed on attempt 1, video completed on attempt 2
+    assert mock_db.commit.call_count == 2
     assert call_count["audio"] >= 1
     assert call_count["video"] >= 2
     # TEST-ENV-01: Temp directory must be automatically purged upon completion
@@ -190,19 +194,20 @@ async def test_fetch_media_preserves_audio_if_video_fails_or_times_out():
         return 0, ""
 
     mock_db = MagicMock()
-    mock_db.query.return_value.filter.return_value.first.return_value = None
+    mock_db.query.return_value.filter_by.return_value.order_by.return_value.first.return_value = None
     mock_db.__enter__ = MagicMock(return_value=mock_db)
     mock_db.__exit__ = MagicMock(return_value=None)
     mock_db.close = MagicMock()
 
     with patch("app.services.notebooklm_service.run_cmd_async", side_effect=mock_run_cmd), \
+         patch("app.services.asset_publication.validate_media"), \
          patch("app.services.notebooklm_service.telegram_storage.upload_asset", new_callable=AsyncMock) as mock_upload, \
          patch("asyncio.sleep", new_callable=AsyncMock):
 
         mock_upload.return_value = {"telegram_file_id": "tg_audio_only", "telegram_message_id": 777, "file_size": 2000}
 
         # Run with max 3 attempts to simulate timeout bounded loop
-        with patch("builtins.range", return_value=range(3)):
+        with patch("app.services.notebooklm_service.range", return_value=range(3), create=True):
             await NotebookLMPipeline.fetch_media_in_background(
                 lecture_id=888,
                 nb_id="test_nb_audio_only",
@@ -212,6 +217,7 @@ async def test_fetch_media_preserves_audio_if_video_fails_or_times_out():
             )
 
     # Audio was uploaded
+    mock_db.commit.assert_called_once()
     assert mock_upload.called
     # Video attempted
     assert attempts["count"] == 3

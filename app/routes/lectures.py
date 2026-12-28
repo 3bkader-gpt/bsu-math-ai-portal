@@ -3,7 +3,9 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, defer
 from app.db.database import get_db
-from app.db.models import Subject, Lecture, MediaAsset, User
+from sqlalchemy.orm import joinedload
+from app.services.asset_publication import begin_replacement
+from app.db.models import utc_now, Subject, Lecture, MediaAsset, User
 from app.services.auth_service import get_current_user
 
 router = APIRouter(prefix="/api", tags=["Lectures & Subjects"])
@@ -225,17 +227,19 @@ def register_cloud_lecture(
         Lecture.subject_id == subject.id, Lecture.lecture_num == body.lecture_num
     )
     query = query.filter(Lecture.doctor == clean_doctor) if clean_doctor else query.filter(Lecture.doctor.is_(None))
-    lecture = query.first()
+    db.query(Subject).filter_by(id=subject.id).with_for_update().one()
+    lecture = query.with_for_update().first()
 
-    if lecture:
-        lecture.title = clean_title or f"المحاضرة {body.lecture_num}"
+    replacing = lecture is not None
+    requested_title = clean_title or f"المحاضرة {body.lecture_num}"
+    if replacing:
         lecture.doctor = clean_doctor
         lecture.status = "queued"
         lecture.stage_info = "تم الرفع بنجاح، محرك المعالجة السحابي هيلتقطها خلال ثوانٍ 🚀"
         lecture.source_pdf_url = primary_url
         lecture.error_message = None
-        for old_asset in list(lecture.assets):
-            db.delete(old_asset)
+        lecture.notebook_id = None
+        lecture.updated_at = utc_now()
         db.flush()
     else:
         lecture = Lecture(
@@ -252,31 +256,32 @@ def register_cloud_lecture(
 
     # Register each uploaded PDF file as an original_pdf asset
     files_to_register = body.files if body.files else [{"url": primary_url, "title": f"المحاضرة {body.lecture_num}.pdf", "size": None}]
-    for f in files_to_register:
-        f_url = f.get("url")
-        if not f_url:
-            continue
-        f_title = f.get("title") or "ملف أصلي"
-        f_size = f.get("size")
-        db.add(MediaAsset(
-            lecture_id=lecture.id,
-            asset_type="original_pdf",
-            title=f_title,
-            local_file_path=f_url,
-            telegram_file_id="supabase_storage",
-            file_size_bytes=f_size,
-        ))
-
+    sources = {}
+    for item in files_to_register:
+        url = item.get("url")
+        if url:
+            sources[url] = dict(asset_type="original_pdf", title=item.get("title") or "ملف أصلي",
+                                local_file_path=url, telegram_file_id="supabase_storage",
+                                file_size_bytes=item.get("size"))
+    if not sources:
+        raise HTTPException(status_code=422, detail="يرجى توفير رابط ملف PDF واحد على الأقل")
+    if replacing:
+        begin_replacement(db, lecture, requested_title, list(sources.values()))
+    else:
+        for source in sources.values():
+            db.add(MediaAsset(lecture_id=lecture.id, **source))
     db.commit()
     db.refresh(lecture)
     return {"ok": True, "id": lecture.id, "lecture_num": lecture.lecture_num,
-            "title": lecture.title, "status": lecture.status, "files_count": len(files_to_register)}
+            "title": requested_title, "status": lecture.status, "files_count": len(files_to_register)}
 
 
 @router.get("/lectures/{lecture_id}")
 def get_lecture_bundle(lecture_id: int, db: Session = Depends(get_db)):
     """Returns full lecture details and its media assets for student view."""
-    lecture = db.query(Lecture).filter(Lecture.id == lecture_id).first()
+    # A single statement gives the same snapshot as the embedded PostgREST read.
+    lecture = (db.query(Lecture).options(joinedload(Lecture.assets), joinedload(Lecture.subject))
+               .filter(Lecture.id == lecture_id).first())
     if not lecture:
         raise HTTPException(status_code=404, detail="Lecture not found")
 

@@ -1,0 +1,19 @@
+# Backend runtime allowlist. Keep local credentials, DBs and build trees out.
+**
+!requirements.txt
+!app/
+!app/**/*.py
+!prompts/
+!prompts/*.txt
+!run.py
+!home_worker.py
+!media_transfer_worker.py
+**/.*/**
+**/__pycache__/**
+**/venv/**
+**/node_modules/**
+**/build/**
+**/dist/**
+**/.env*
+**/*secret*
+**/*credential*

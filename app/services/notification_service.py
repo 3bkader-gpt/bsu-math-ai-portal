@@ -202,6 +202,11 @@ def record_notification(db: Session, lecture: Lecture) -> Optional[Notification]
     db.add(notif)
     db.commit()
     db.refresh(notif)
+    try:
+        from app.routes.notifications import invalidate_notifications_cache
+        invalidate_notifications_cache()
+    except Exception:
+        pass
     logger.info("Created notification record #%s for lecture %s", notif.id, lecture.id)
     return notif
 

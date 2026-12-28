@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 import os
 import logging
 import re
@@ -6,11 +7,10 @@ from pathlib import Path
 
 logger = logging.getLogger("stream_router")
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse, FileResponse, RedirectResponse
-from sqlalchemy.orm import Session
 from app.config import settings
-from app.db.database import get_db
+from app.db.database import SessionLocal, get_db
 from app.db.models import MediaAsset
 from app.services.media_cache import media_disk_cache
 from app.services.telegram_storage import telegram_storage
@@ -140,13 +140,81 @@ def _serve_disk_file(
         headers=file_resp_headers,
     )
 
+@dataclass(frozen=True)
+class _MediaAssetSnapshot:
+    """Detached scalar copy of MediaAsset metadata so no ORM instance or DB session
+    can ever outlive the lookup or leak into streaming generators/callbacks."""
+    id: int
+    lecture_id: int | None
+    asset_type: str
+    title: str | None
+    content_text: str | None
+    local_file_path: str | None
+    telegram_message_id: int | None
+    telegram_file_id: str | None
+    file_size_bytes: int | None
+
+
+def _load_media_asset_snapshot(
+    asset_id: int,
+    by_message_id: bool,
+    request: Request,
+) -> _MediaAssetSnapshot | None:
+    """Fetches MediaAsset metadata in a short-lived DB session, ends the read
+    transaction, and releases the pooled connection before returning."""
+    db_override = request.app.dependency_overrides.get(get_db) if request.app else None
+    gen = None
+    if db_override is not None:
+        gen = db_override()
+        db = next(gen)
+    else:
+        db = SessionLocal()
+
+    try:
+        if by_message_id:
+            row = db.query(MediaAsset).filter(MediaAsset.telegram_message_id == asset_id).first()
+        else:
+            row = db.query(MediaAsset).filter(MediaAsset.id == asset_id).first()
+            if not row:
+                row = db.query(MediaAsset).filter(MediaAsset.telegram_message_id == asset_id).first()
+
+        if not row:
+            return None
+
+        return _MediaAssetSnapshot(
+            id=row.id,
+            lecture_id=row.lecture_id,
+            asset_type=row.asset_type,
+            title=row.title,
+            content_text=row.content_text,
+            local_file_path=row.local_file_path,
+            telegram_message_id=row.telegram_message_id,
+            telegram_file_id=row.telegram_file_id,
+            file_size_bytes=row.file_size_bytes,
+        )
+    finally:
+        # Explicitly end any implicit read transaction before returning connection to pool
+        try:
+            db.rollback()
+        except Exception:
+            pass
+        if gen is not None:
+            try:
+                next(gen)
+            except StopIteration:
+                pass
+            finally:
+                gen.close()
+        else:
+            db.close()
+
+
 @router.api_route("/stream/{asset_id}", methods=["GET", "HEAD"])
 async def stream_media_asset(
     asset_id: int,
     request: Request,
     by_message_id: bool = False,
     download: bool = False,
-    db: Session = Depends(get_db)
 ):
     """
     Streams media assets (Audio, Video, PDF, Markdown) with HTTP Range support (206)
@@ -159,14 +227,7 @@ async def stream_media_asset(
        to maintain backward compatibility with legacy scripts.
     Eliminates collision risks where an asset's primary key matches another asset's message ID.
     """
-    if by_message_id:
-        asset = db.query(MediaAsset).filter(MediaAsset.telegram_message_id == asset_id).first()
-    else:
-        # Primary lookup: Primary key ID (standard for frontend and API consumers)
-        asset = db.query(MediaAsset).filter(MediaAsset.id == asset_id).first()
-        # Fallback lookup: Only if primary key yields no match, check telegram_message_id
-        if not asset:
-            asset = db.query(MediaAsset).filter(MediaAsset.telegram_message_id == asset_id).first()
+    asset = _load_media_asset_snapshot(asset_id, by_message_id, request)
 
     if not asset:
         raise HTTPException(status_code=404, detail="Asset not found")

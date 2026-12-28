@@ -1,3 +1,5 @@
+import uuid
+from app.services.asset_publication import begin_replacement
 import os
 import re
 from pathlib import Path
@@ -5,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, B
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.db.database import get_db, SessionLocal
-from app.db.models import Subject, Lecture, User
+from app.db.models import utc_now, Subject, Lecture, User
 from app.services.notebooklm_service import NotebookLMPipeline
 from app.services.prompt_service import get_subject_prompt
 from app.services.auth_service import get_current_user
@@ -58,6 +60,7 @@ async def upload_lecture(
         lec_folder = base_folder / clean_doctor / f"lec{lecture_num}"
     else:
         lec_folder = base_folder / f"lec{lecture_num}"
+    lec_folder = lec_folder / uuid.uuid4().hex
     lec_folder.mkdir(parents=True, exist_ok=True)
 
     saved_pdf_paths: list[Path] = []
@@ -86,7 +89,8 @@ async def upload_lecture(
                 detail=f"الملف '{safe_name}' ليس ملف PDF حقيقي صالح"
             )
 
-        save_dest = lec_folder / safe_name
+        save_dest = lec_folder / str(len(saved_pdf_paths)) / safe_name
+        save_dest.parent.mkdir()
         with open(save_dest, "wb") as out_f:
             out_f.write(content)
         saved_pdf_paths.append(save_dest)
@@ -101,20 +105,21 @@ async def upload_lecture(
     else:
         query = query.filter(Lecture.doctor == None)
 
-    existing_lecture = query.first()
+    # Serialize even first registration when no lecture row exists yet.
+    db.query(Subject).filter_by(id=subject.id).with_for_update().one()
+    existing_lecture = query.with_for_update().first()
 
     if existing_lecture:
         lecture = existing_lecture
-        lecture.title = title.strip() if title and title.strip() else f"المحاضرة {lecture_num}"
+        begin_replacement(db, lecture, title.strip() if title and title.strip() else f"المحاضرة {lecture_num}")
         lecture.doctor = clean_doctor
-        lecture.status = "queued"
+        lecture.status = "processing"
         lecture.stage_info = "تم استلام المحاضرة المحدثة، جاري إعادة المعالجة"
         lecture.error_message = None
-        # Remove old assets so they are cleanly regenerated
-        for old_asset in lecture.assets:
-            db.delete(old_asset)
-        db.commit()
-        db.refresh(lecture)
+        lecture.notebook_id = None
+        lecture.source_pdf_url = None
+        lecture.updated_at = utc_now()
+        db.flush()
     else:
         # Register new lecture in DB
         lecture = Lecture(
@@ -122,14 +127,15 @@ async def upload_lecture(
             lecture_num=lecture_num,
             title=title.strip() if title and title.strip() else f"المحاضرة {lecture_num}",
             doctor=clean_doctor,
-            status="queued",
+            status="processing",
             stage_info="تم استلام المحاضرة، جاري الإدراج في طابور المعالجة"
         )
         db.add(lecture)
-        db.commit()
-        db.refresh(lecture)
+        db.flush()
 
     # Get subject master prompt (only trust stored prompt_path if it exists on this OS)
+    claimed_at = lecture.updated_at
+    db.commit()
     raw_prompt = (subject.prompt_path or "").strip()
     prompt_path = raw_prompt if raw_prompt and Path(raw_prompt).exists() else get_subject_prompt(subject.name)
 
@@ -142,14 +148,15 @@ async def upload_lecture(
         pdf_paths=saved_pdf_paths,
         prompt_path=prompt_path,
         db_factory=SessionLocal,
-        doctor=clean_doctor
+        doctor=clean_doctor,
+        claimed_at=claimed_at,
     )
 
     return {
         "ok": True,
         "message": "تم استلام المحاضرة وجاري معالجتها بالكامل في الخلفية 🚀",
         "lecture_id": lecture.id,
-        "status": lecture.status,
+        "status": "queued",
         "subject": subject.name,
         "doctor": clean_doctor,
         "lecture_num": lecture_num,

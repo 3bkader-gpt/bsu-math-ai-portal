@@ -141,9 +141,9 @@ def test_admin_can_access_and_clear_logs(setup_test_users):
     assert r2.json()["status"] == "cleared"
 
 
-def test_diagnostics_overview_masks_telegram_channel():
+def test_diagnostics_overview_masks_telegram_channel(diagnostics_headers):
     """Verify /api/diagnostics does not expose raw telegram channel ID."""
-    resp = client.get("/api/diagnostics")
+    resp = client.get("/api/diagnostics", headers=diagnostics_headers)
     assert resp.status_code == 200
     data = resp.json()
     assert "telegram_mtproto" in data

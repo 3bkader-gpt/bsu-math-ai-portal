@@ -37,7 +37,7 @@ import httpx
 from sqlalchemy import text
 
 from app.db.database import SessionLocal
-from app.db.models import Lecture, MediaAsset
+from app.services.asset_publication import Superseded, current_lecture, pending, publish
 from app.services.notebooklm_service import make_telegram_caption
 from app.services.telegram_storage import telegram_storage
 
@@ -192,33 +192,18 @@ async def transfer(handoff: dict):
                     f"(warning: {up.get('warning')}) — refusing to mark complete"
                 )
             with SessionLocal() as db:
-                existing = db.query(MediaAsset).filter(
-                    MediaAsset.lecture_id == lecture_id,
-                    MediaAsset.asset_type == asset_type,
-                ).first()
-                if existing:
-                    existing.telegram_file_id = up.get("telegram_file_id")
-                    existing.telegram_message_id = up.get("telegram_message_id")
-                    existing.local_file_path = up.get("local_file_path")
-                    existing.file_size_bytes = up.get("file_size")
-                else:
-                    db.add(MediaAsset(
-                        lecture_id=lecture_id, asset_type=asset_type, title=title,
-                        local_file_path=up.get("local_file_path"),
-                        telegram_file_id=up.get("telegram_file_id"),
-                        telegram_message_id=up.get("telegram_message_id"),
-                        file_size_bytes=up.get("file_size"),
-                    ))
+                await publish(db, lecture_id, nb_id, asset_type, title, file_path, up)
                 db.commit()
             logger.info("%s registered for lecture %s", asset_type, lecture_id)
 
         with SessionLocal() as db:
-            lec = db.query(Lecture).filter(Lecture.id == lecture_id).first()
-            if lec:
-                lec.status = "completed"
-                lec.stage_info = "المحاضرة مكتملة 100% بجميع ملفاتها والشرح الصوتي ✅"
-                lec.error_message = None
-                db.commit()
+            lec = current_lecture(db, lecture_id, nb_id)
+            if len(uploads) != 2 or pending(db, lecture_id):
+                raise RuntimeError("Incomplete media pair; retry missing artifact")
+            lec.status = "completed"
+            lec.stage_info = "المحاضرة مكتملة 100% بجميع ملفاتها والشرح الصوتي ✅"
+            lec.error_message = None
+            db.commit()
         logger.info("Lecture %s marked completed", lecture_id)
 
         try:
@@ -246,6 +231,16 @@ async def main():
         except Exception as exc:  # noqa: BLE001
             logger.exception("Transfer failed for handoff %s", handoff["id"])
             mark_handoff(handoff["id"], "failed", str(exc)[:500])
+            if handoff.get("notebook_id"):
+                try:
+                    with SessionLocal() as db:
+                        lec = current_lecture(db, handoff["lecture_id"], handoff["notebook_id"])
+                        if lec.status == "media_pending":
+                            lec.status = "failed"
+                            lec.stage_info = "تعذر إكمال نقل الميديا"
+                            db.commit()
+                except Superseded:
+                    pass
         if target_id:
             break
 

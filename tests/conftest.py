@@ -1,5 +1,20 @@
-"""Pytest session setup: ensures schema exists and seeds baseline records on empty CI databases."""
+"""Bind the application to a new private SQLite database before importing it."""
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import pytest
+
+_sandbox = TemporaryDirectory(prefix="bsu-pytest-")
+_root = Path(_sandbox.name).resolve()
+_database = _root / "test.sqlite"
+os.environ["DATABASE_URL"] = "sqlite:///" + _database.as_posix()
+os.environ["MEDIA_DIR"] = str(_root / "media")
+for key in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ANON_KEY",
+            "TELEGRAM_BOT_TOKEN", "TELETHON_SESSION_STRING", "GITHUB_DISPATCH_TOKEN",
+            "TELEGRAM_API_HASH", "TELEGRAM_CHANNEL_ID", "ADMIN_MASTER_KEY"):
+    os.environ[key] = ""
+
 import app.db.models  # noqa: F401 - register all ORM models on Base.metadata
 from app.db.database import Base, engine, SessionLocal
 from app.db.models import Subject, Lecture, MediaAsset
@@ -23,9 +38,25 @@ def _build_ci_seed_study_guide() -> str:
     return "\n\n".join([section] * 4)
 
 
+def verify_test_engine():
+    if (engine.url.get_backend_name() != "sqlite" or not engine.url.database
+            or Path(engine.url.database).resolve() != _database or engine.url.query
+            or SessionLocal.kw.get("bind") is not engine):
+        raise RuntimeError("Refusing to run tests outside private SQLite sandbox")
+
+
+verify_test_engine()
+
+
+def pytest_sessionfinish(session, exitstatus):
+    engine.dispose()
+    _sandbox.cleanup()
+
+
 @pytest.fixture(scope="session", autouse=True)
 def ensure_test_database_ready():
     """Creates tables and seeds minimal data only when running against an empty DB (e.g., CI SQLite)."""
+    verify_test_engine()
     Base.metadata.create_all(bind=engine)
 
     with SessionLocal() as db:
@@ -35,7 +66,7 @@ def ensure_test_database_ready():
             if subject is None:
                 subject = Subject(
                     name="هندسة تفاضلية (CI)",
-                    folder_path="/tmp/ci_subject",
+                    folder_path=str(_root / "ci_subject"),
                 )
                 db.add(subject)
                 db.flush()
@@ -68,3 +99,19 @@ def ensure_test_database_ready():
             )
 
         db.commit()
+
+
+@pytest.fixture
+def diagnostics_headers():
+    from app.db.models import User
+    from app.services.auth_service import create_access_token
+    with SessionLocal() as db:
+        admin = User(username="diagnostics_fixture", role="admin", password_hash="disabled")
+        db.add(admin)
+        db.commit()
+        try:
+            token = create_access_token({"sub": admin.username, "role": "admin"})
+            yield {"Authorization": f"Bearer {token}"}
+        finally:
+            db.delete(admin)
+            db.commit()

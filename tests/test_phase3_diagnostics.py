@@ -13,9 +13,9 @@ from app.db.database import engine
 
 client = TestClient(app)
 
-def test_diagnostics_endpoint_contract():
+def test_diagnostics_endpoint_contract(diagnostics_headers):
     """Verify the diagnostics endpoint maintains its full contract and semantics."""
-    resp = client.get("/api/diagnostics")
+    resp = client.get("/api/diagnostics", headers=diagnostics_headers)
     assert resp.status_code == 200
     data = resp.json()
 
@@ -54,7 +54,7 @@ def test_diagnostics_endpoint_contract():
             assert mod in lec["modalities"], f"Missing modality '{mod}' in lecture audit"
 
 
-def test_diagnostics_bounded_query_count():
+def test_diagnostics_bounded_query_count(diagnostics_headers):
     """
     Verify /api/diagnostics executes a bounded, constant number of queries (<= 3),
     proving that per-lecture N+1 queries have been eliminated.
@@ -66,7 +66,7 @@ def test_diagnostics_bounded_query_count():
 
     event.listen(engine, "before_cursor_execute", query_listener)
     try:
-        resp = client.get("/api/diagnostics")
+        resp = client.get("/api/diagnostics", headers=diagnostics_headers)
         assert resp.status_code == 200
         data = resp.json()
         lecture_count = len(data["lectures"])

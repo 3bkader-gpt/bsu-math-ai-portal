@@ -10,6 +10,7 @@ import uuid
 from pathlib import Path
 from sqlalchemy.orm import Session
 from app.config import settings
+from app.services.asset_publication import Superseded, current_lecture, pending, publish
 from app.db.models import Lecture, MediaAsset
 from app.services.telegram_storage import telegram_storage
 
@@ -249,7 +250,8 @@ class NotebookLMPipeline:
         pdf_paths: list[Path],
         prompt_path: str | None,
         db_factory,
-        doctor: str | None = None
+        doctor: str | None = None,
+        claimed_at=None,
     ):
         """
         End-to-End Orchestrator for Lecture Pipeline:
@@ -264,45 +266,35 @@ class NotebookLMPipeline:
         temp_dir.mkdir(parents=True, exist_ok=True)
 
         db: Session = db_factory()
-        lecture = db.query(Lecture).filter(Lecture.id == lecture_id).first()
-        if not lecture:
-            logger.error(f"Lecture {lecture_id} not found in database.")
-            return
-
+        owner = None
         try:
-            # 1. Start processing
-            lecture.status = "processing"
-            lecture.stage_info = "جاري إنشاء الدفتر ورفع المصادر..."
-            db.commit()
-
             doc_suffix = f" ({doctor})" if doctor else ""
             notebook_title = f"{subject_name}{doc_suffix} - المحاضرة {lecture_num}"
             nb_id = await cls.create_notebook(notebook_title)
+            if not nb_id:
+                raise ValueError("Missing notebook ID")
+            lecture = current_lecture(db, lecture_id, None, claimed_at=claimed_at)
             lecture.notebook_id = nb_id
+            lecture.status = "processing"
+            lecture.stage_info = "جاري إنشاء الدفتر ورفع المصادر..."
+            lecture_title = lecture.title
             db.commit()
+            owner = nb_id
 
 
             # 2. Add sources
             for pdf in pdf_paths:
                 await cls.add_source(nb_id, pdf)
                 # Store original PDF asset with clean structured caption
-                cap = make_telegram_caption(subject_name, lecture_num, lecture.title, doctor, "📄 ملف المحاضرة المعتمد", pdf.name)
+                cap = make_telegram_caption(subject_name, lecture_num, lecture_title, doctor, "📄 ملف المحاضرة المعتمد", pdf.name)
                 upload_res = await telegram_storage.upload_asset(pdf, "pdf", cap)
-                db.add(MediaAsset(
-                    lecture_id=lecture.id,
-                    asset_type="original_pdf",
-                    title=pdf.name,
-                    local_file_path=upload_res.get("local_file_path"),
-                    telegram_file_id=upload_res.get("telegram_file_id"),
-                    telegram_message_id=upload_res.get("telegram_message_id"),
-                    file_size_bytes=upload_res.get("file_size")
-                ))
-            db.commit()
+                await publish(db, lecture_id, nb_id, "original_pdf", pdf.name, pdf, upload_res)
+                db.commit()
 
-            # Ensure scanned/handwritten PDFs have searchable Arabic companion text before Studio runs
             await ensure_readable_sources(nb_id, work_dir=temp_dir, subject_name=subject_name)
 
             # 3. Trigger Audio Overview early (can take ~3-5 mins in Google's cloud)
+            lecture = current_lecture(db, lecture_id, nb_id)
             lecture.stage_info = "جاري إطلاق توليد الشرح الصوتي والمخرجات الأكاديمية..."
             db.commit()
 
@@ -335,6 +327,7 @@ class NotebookLMPipeline:
             await run_cmd_async(video_cmd)
 
             # 4. Trigger Text Generations with --wait for completion
+            lecture = current_lecture(db, lecture_id, nb_id)
             lecture.stage_info = "جاري توليد الكويز والملخص والبطاقات الذكية..."
             db.commit()
             db.close()
@@ -370,71 +363,36 @@ class NotebookLMPipeline:
 
             # 5. Wait for and Download Artifacts
             db = db_factory()
-            lecture = db.query(Lecture).filter(Lecture.id == lecture_id).first()
-            if lecture:
-                lecture.stage_info = "جاري تحميل وتخزين المخرجات..."
-                db.commit()
+            lecture = current_lecture(db, lecture_id, nb_id)
+            lecture.stage_info = "جاري تحميل وتخزين المخرجات..."
+            db.commit()
+            staged = []
+            for kind, filename, asset_type, title, label in (
+                ("quiz", "quiz.md", "quiz_md", "كويز المحاضرة", "📝 كويز تفاعلي وبنك الأسئلة الكامل"),
+                ("report", "study_guide.md", "study_guide_md", "دليل دراسي وملخص", "📄 ملخص ودليل دراسي شامل وتأسيسي"),
+                ("flashcards", "flashcards.md", "flashcards_md", "بطاقات تعليمية", "🃏 بطاقات استذكار ذكية (Flashcards)"),
+                ("mind-map", "mind_map.json", "mind_map_json", "خريطة ذهنية", "🧠 خريطة ذهنية ومفاهيمية (Mind Map)"),
+            ):
+                path = temp_dir / filename
+                fmt = ["--format", "markdown"] if kind in ("quiz", "flashcards") else []
+                rc, _ = await run_cmd_async(["notebooklm", "download", kind, *fmt, str(path), "--force", "-n", nb_id])
+                if rc or not path.is_file():
+                    if kind == "mind-map":
+                        continue
+                    raise RuntimeError(f"Missing {kind} download")
+                content = path.read_text(encoding="utf-8")
+                cap = make_telegram_caption(subject_name, lecture_num, lecture_title, doctor, label)
+                upload = await telegram_storage.upload_asset(path, asset_type, cap)
+                staged.append((asset_type, title, path, upload, content))
 
-            # Download Quiz
-            quiz_file = temp_dir / "quiz.md"
-            await run_cmd_async(["notebooklm", "download", "quiz", "--format", "markdown", str(quiz_file), "--force", "-n", nb_id])
-            if quiz_file.exists():
-                txt = quiz_file.read_text(encoding="utf-8", errors="replace")
-                cap = make_telegram_caption(subject_name, lecture_num, lecture.title, doctor, "📝 كويز تفاعلي وبنك الأسئلة الكامل")
-                res = await telegram_storage.upload_asset(quiz_file, "quiz_md", cap)
-                db.add(MediaAsset(
-                    lecture_id=lecture.id, asset_type="quiz_md", title="كويز المحاضرة",
-                    content_text=txt,
-                    local_file_path=res.get("local_file_path"), telegram_file_id=res.get("telegram_file_id"),
-                    telegram_message_id=res.get("telegram_message_id"), file_size_bytes=res.get("file_size")
-                ))
-
-            # Download Study Guide
-            report_file = temp_dir / "study_guide.md"
-            await run_cmd_async(["notebooklm", "download", "report", str(report_file), "--force", "-n", nb_id])
-            if report_file.exists():
-                txt = report_file.read_text(encoding="utf-8", errors="replace")
-                cap = make_telegram_caption(subject_name, lecture_num, lecture.title, doctor, "📄 ملخص ودليل دراسي شامل وتأسيسي")
-                res = await telegram_storage.upload_asset(report_file, "study_guide_md", cap)
-                db.add(MediaAsset(
-                    lecture_id=lecture.id, asset_type="study_guide_md", title="دليل دراسي وملخص",
-                    content_text=txt,
-                    local_file_path=res.get("local_file_path"), telegram_file_id=res.get("telegram_file_id"),
-                    telegram_message_id=res.get("telegram_message_id"), file_size_bytes=res.get("file_size")
-                ))
-
-            # Download Flashcards
-            cards_file = temp_dir / "flashcards.md"
-            await run_cmd_async(["notebooklm", "download", "flashcards", "--format", "markdown", str(cards_file), "--force", "-n", nb_id])
-            if cards_file.exists():
-                txt = cards_file.read_text(encoding="utf-8", errors="replace")
-                cap = make_telegram_caption(subject_name, lecture_num, lecture.title, doctor, "🃏 بطاقات استذكار ذكية (Flashcards)")
-                res = await telegram_storage.upload_asset(cards_file, "flashcards_md", cap)
-                db.add(MediaAsset(
-                    lecture_id=lecture.id, asset_type="flashcards_md", title="بطاقات تعليمية",
-                    content_text=txt,
-                    local_file_path=res.get("local_file_path"), telegram_file_id=res.get("telegram_file_id"),
-                    telegram_message_id=res.get("telegram_message_id"), file_size_bytes=res.get("file_size")
-                ))
-
-            # Download Mind Map
-            map_file = temp_dir / "mind_map.json"
-            await run_cmd_async(["notebooklm", "download", "mind-map", str(map_file), "--force", "-n", nb_id])
-            if map_file.exists():
-                txt = map_file.read_text(encoding="utf-8", errors="replace")
-                cap = make_telegram_caption(subject_name, lecture_num, lecture.title, doctor, "🧠 خريطة ذهنية ومفاهيمية (Mind Map)")
-                res = await telegram_storage.upload_asset(map_file, "mind_map_json", cap)
-                db.add(MediaAsset(
-                    lecture_id=lecture.id, asset_type="mind_map_json", title="خريطة ذهنية",
-                    content_text=txt,
-                    local_file_path=res.get("local_file_path"), telegram_file_id=res.get("telegram_file_id"),
-                    telegram_message_id=res.get("telegram_message_id"), file_size_bytes=res.get("file_size")
-                ))
-
-            # 5. Fast Completion: Mark lecture ready for students immediately!
-            # Text assets (Quiz, Study Guide, Flashcards, Mind Map) are ready in ~30s
+            for asset_type, title, path, upload, content in staged:
+                await publish(db, lecture_id, nb_id, asset_type, title, path, upload, content=content)
+            lecture = current_lecture(db, lecture_id, nb_id)
             lecture.status = "completed"
             lecture.stage_info = "المحاضرة جاهزة ومتاحة للمذاكرة والكويزات ✅ (جاري تجهيز البودكاست الصوتي في الخلفية 🎧)"
+            if pending(db, lecture_id):
+                lecture.status = "media_pending"
+                lecture.stage_info = "جاري تجهيز الميديا"
             db.commit()
 
             # 6. Decoupled Media Fetcher: Let audio/video finish at its own pace in the background
@@ -448,6 +406,9 @@ class NotebookLMPipeline:
                 )
             )
 
+        except Superseded:
+            db.rollback()
+            shutil.rmtree(temp_dir, ignore_errors=True)
         except Exception as e:
             logger.exception("Pipeline failed")
             shutil.rmtree(temp_dir, ignore_errors=True)
@@ -457,7 +418,8 @@ class NotebookLMPipeline:
                 pass
             try:
                 with db_factory() as err_db:
-                    lec = err_db.query(Lecture).filter(Lecture.id == lecture_id).first()
+                    lec = current_lecture(err_db, lecture_id, owner,
+                                          claimed_at=None if owner else claimed_at)
                     if lec:
                         lec.status = "failed"
                         lec.stage_info = "فشلت المعالجة"
@@ -491,98 +453,28 @@ class NotebookLMPipeline:
 
         try:
             # Check initial media presence to avoid redundant downloads if already attached
-            with db_factory() as check_db:
-                has_audio_init = check_db.query(MediaAsset).filter(
-                    MediaAsset.lecture_id == lecture_id,
-                    MediaAsset.asset_type == "audio"
-                ).first() is not None
-                has_video_init = check_db.query(MediaAsset).filter(
-                    MediaAsset.lecture_id == lecture_id,
-                    MediaAsset.asset_type == "video"
-                ).first() is not None
-
-            audio_completed = has_audio_init
-            video_completed = has_video_init
-
-            if audio_completed and video_completed:
-                logger.info(f"Both audio and video are already present for lecture {lecture_id}. No polling needed.")
-                return
-
-            # Check every 15s for up to 60 iterations (15 minutes total timeout)
+            pending = {
+                "audio": (audio_file, "بودكاست الشرح الصوتي", "🎧 بودكاست المحاضرة"),
+                "video": (video_file, "فيديو الشرح التفاعلي", "🎬 فيديو المحاضرة"),
+            }
             for attempt in range(60):
                 await asyncio.sleep(15)
-                try:
-                    # 1. Attempt to download audio if not yet attached
-                    if not audio_completed:
-                        if not (audio_file.exists() and audio_file.stat().st_size > 1000):
-                            c, _ = await run_cmd_async(["notebooklm", "download", "audio", str(audio_file), "--force", "-n", nb_id])
-                        if audio_file.exists() and audio_file.stat().st_size > 1000:
-                            db = db_factory()
-                            try:
-                                existing_audio = db.query(MediaAsset).filter(
-                                    MediaAsset.lecture_id == lecture_id,
-                                    MediaAsset.asset_type == "audio"
-                                ).first()
-
-                                if not existing_audio:
-                                    res = await telegram_storage.upload_asset(audio_file, "audio", f"🎧 بودكاست المحاضرة - {subject_name}")
-                                    db.add(MediaAsset(
-                                        lecture_id=lecture_id,
-                                        asset_type="audio",
-                                        title="بودكاست الشرح الصوتي",
-                                        local_file_path=res.get("local_file_path"),
-                                        telegram_file_id=res.get("telegram_file_id"),
-                                        telegram_message_id=res.get("telegram_message_id"),
-                                        file_size_bytes=res.get("file_size")
-                                    ))
-                                    lec = db.query(Lecture).filter(Lecture.id == lecture_id).first()
-                                    if lec:
-                                        lec.stage_info = "اكتمل الشرح الصوتي بنجاح وجاري متابعة الفيديو 🎬"
-                                    db.commit()
-                                    logger.info(f"Successfully attached audio to lecture {lecture_id}!")
-                                audio_completed = True
-                            finally:
-                                db.close()
-
-                    # 2. Attempt to download video if not yet attached
-                    if not video_completed:
-                        if not (video_file.exists() and video_file.stat().st_size > 1000):
-                            vc, _ = await run_cmd_async(["notebooklm", "download", "video", str(video_file), "--force", "-n", nb_id])
-                        if video_file.exists() and video_file.stat().st_size > 1000:
-                            db = db_factory()
-                            try:
-                                existing_vid = db.query(MediaAsset).filter(
-                                    MediaAsset.lecture_id == lecture_id,
-                                    MediaAsset.asset_type == "video"
-                                ).first()
-                                if not existing_vid:
-                                    res_v = await telegram_storage.upload_asset(video_file, "video", f"🎬 فيديو المحاضرة - {subject_name}")
-                                    db.add(MediaAsset(
-                                        lecture_id=lecture_id,
-                                        asset_type="video",
-                                        title="فيديو الشرح التفاعلي",
-                                        local_file_path=res_v.get("local_file_path"),
-                                        telegram_file_id=res_v.get("telegram_file_id"),
-                                        telegram_message_id=res_v.get("telegram_message_id"),
-                                        file_size_bytes=res_v.get("file_size")
-                                    ))
-                                    lec = db.query(Lecture).filter(Lecture.id == lecture_id).first()
-                                    if lec:
-                                        lec.stage_info = "اكتملت جميع المخرجات والشرح الصوتي والمرئي بنجاح ✅"
-                                    db.commit()
-                                    logger.info(f"Successfully attached video to lecture {lecture_id}!")
-                                video_completed = True
-                            finally:
-                                db.close()
-
-                    # Completion Condition: Terminate early ONLY when BOTH audio and video are retrieved!
-                    if audio_completed and video_completed:
-                        logger.info(f"Both audio and video successfully fetched for lecture {lecture_id}.")
-                        break
-
-                except Exception as e:
-                    logger.warning(f"Background media fetch attempt {attempt+1} encountered: {e}")
-
+                for kind, (path, title, label) in list(pending.items()):
+                    try:
+                        rc, _ = await run_cmd_async(["notebooklm", "download", kind, str(path), "--force", "-n", nb_id])
+                        if rc or not path.exists() or path.stat().st_size <= 1000:
+                            continue
+                        upload = await telegram_storage.upload_asset(path, kind, f"{label} - {subject_name}")
+                        with db_factory() as db:
+                            await publish(db, lecture_id, nb_id, kind, title, path, upload)
+                            db.commit()
+                        del pending[kind]
+                    except Superseded:
+                        return
+                    except Exception as exc:
+                        logger.warning("Media fetch %s attempt %s failed: %s", kind, attempt + 1, exc)
+                if not pending:
+                    break
         finally:
             logger.info(f"Background media fetcher finished for lecture {lecture_id}")
             try:
@@ -616,12 +508,7 @@ class NotebookLMPipeline:
                 if c == 0 and audio_file.exists() and audio_file.stat().st_size > 1000:
                     cap_audio = make_telegram_caption(subject_name, lecture.lecture_num, lecture.title, lecture.doctor, "🎧 بودكاست الشرح الصوتي بالمصرية")
                     res = await telegram_storage.upload_asset(audio_file, "audio", cap_audio)
-                    db.add(MediaAsset(
-                        lecture_id=lecture.id, asset_type="audio", title="بودكاست الشرح الصوتي",
-                        local_file_path=res.get("local_file_path"), telegram_file_id=res.get("telegram_file_id"),
-                        telegram_message_id=res.get("telegram_message_id"), file_size_bytes=res.get("file_size")
-                    ))
-                    lecture.stage_info = "اكتملت جميع المخرجات والشرح الصوتي بنجاح ✅"
+                    await publish(db, lecture_id, nb_id, "audio", "بودكاست الشرح الصوتي", audio_file, res, missing_only=True)
                     db.commit()
 
             # Check video
@@ -632,11 +519,7 @@ class NotebookLMPipeline:
                 if vc == 0 and video_file.exists() and video_file.stat().st_size > 1000:
                     cap_video = make_telegram_caption(subject_name, lecture.lecture_num, lecture.title, lecture.doctor, "🎬 فيديو الشرح المرئي التفاعلي")
                     res_v = await telegram_storage.upload_asset(video_file, "video", cap_video)
-                    db.add(MediaAsset(
-                        lecture_id=lecture.id, asset_type="video", title="فيديو الشرح التفاعلي",
-                        local_file_path=res_v.get("local_file_path"), telegram_file_id=res_v.get("telegram_file_id"),
-                        telegram_message_id=res_v.get("telegram_message_id"), file_size_bytes=res_v.get("file_size")
-                    ))
+                    await publish(db, lecture_id, nb_id, "video", "فيديو الشرح التفاعلي", video_file, res_v, missing_only=True)
                     db.commit()
 
             return {"ok": True}

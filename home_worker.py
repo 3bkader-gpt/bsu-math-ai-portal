@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 
 from app.db.database import SessionLocal
+from app.services.asset_publication import Superseded, current_lecture, pending, publish
 from app.db.models import Subject, Lecture, MediaAsset
 from app.services.notebooklm_service import (
     DEFAULT_NOTEBOOKLM_LANGUAGE,
@@ -140,12 +141,17 @@ def claim_next_lecture() -> dict | None:
                 WHERE status='queued'
                    OR (
                        status='processing'
+                       AND source_pdf_url IS NOT NULL
                        AND updated_at < now() - interval '15 minutes'
-                       AND id NOT IN (SELECT lecture_id FROM public.media_handoffs WHERE status IN ('pending', 'in_progress', 'completed'))
+                       AND NOT EXISTS (
+                           SELECT 1 FROM public.media_handoffs h
+                           WHERE h.lecture_id = lectures.id AND h.notebook_id = lectures.notebook_id
+                             AND h.status IN ('pending', 'in_progress', 'completed')
+                       )
                    )
                 ORDER BY (CASE WHEN notebook_id IS NOT NULL AND status = 'queued' THEN 0 WHEN status = 'queued' THEN 1 ELSE 2 END) ASC, id ASC LIMIT 1 FOR UPDATE SKIP LOCKED
             )
-            RETURNING id, subject_id, lecture_num, title, doctor, source_pdf_url
+            RETURNING id, subject_id, lecture_num, title, doctor, source_pdf_url, notebook_id, updated_at
         """)).fetchone()
         db.commit()
         if not row:
@@ -153,14 +159,18 @@ def claim_next_lecture() -> dict | None:
         return {
             "id": row[0], "subject_id": row[1], "lecture_num": row[2],
             "title": row[3], "doctor": row[4], "source_pdf_url": row[5],
+            "notebook_id": row[6], "claimed_at": row[7],
         }
 
 
-def set_stage(lecture_id: int, status: str, stage: str, error: str | None = None):
+def set_stage(lecture_id: int, status: str, stage: str, error: str | None = None, *, nb_id, claimed_at=None):
     from datetime import datetime, timezone
     with SessionLocal() as db:
-        lec = db.query(Lecture).filter(Lecture.id == lecture_id).first()
-        if lec:
+        try:
+            lec = current_lecture(db, lecture_id, nb_id, claimed_at=claimed_at)
+        except Superseded:
+            return
+        if lec.status in ("processing", "media_pending"):
             lec.status = status
             lec.stage_info = stage
             lec.error_message = error
@@ -523,7 +533,7 @@ async def wait_for_media_ready(nb_id: str, prompt_path: str | None = None,
         if lecture_id:
             st_a = "جاهز ✅" if audio_ready else "جاري التوليد / انتظار نافذة الكوتا السحابية ⏳"
             st_v = "جاهز ✅" if video_ready else "جاري التوليد / انتظار نافذة الكوتا السحابية ⏳"
-            set_stage(lecture_id, "processing", f"النصوص مكتملة ✅ | الصوت: {st_a} | الفيديو: {st_v}")
+            set_stage(lecture_id, "processing", f"النصوص مكتملة ✅ | الصوت: {st_a} | الفيديو: {st_v}", nb_id=nb_id)
 
         # Guard against absolute hang with zero progress for 3 hours
         if time.monotonic() - last_action_time > 3 * 3600:
@@ -569,6 +579,7 @@ def create_handoff(lecture: dict, nb_id: str, audio_url: str | None, video_url: 
     if storage and storage.exists():
         jar = _sanitize_cookie_jar(json.loads(storage.read_text(encoding="utf-8")))
     with SessionLocal() as db:
+        current_lecture(db, lecture["id"], nb_id)
         row = db.execute(text("""
             INSERT INTO public.media_handoffs
               (lecture_id, notebook_id, subject_name, lecture_num, lecture_title,
@@ -686,15 +697,17 @@ async def _watch_and_handoff_media(lecture: dict, nb_id: str, prompt_path: str |
             "تم تجهيز الميديا — جاري رفعها لتليجرام مباشرة من السيرفر ☁️🚀"
             if LOCAL_DATA_PLANE
             else "تم تسليم الميديا لخط النقل السحابي — جاري رفعها لتليجرام 🚀",
+            nb_id=nb_id,
         )
         if not dispatch_data_plane(handoff_id):
             logger.error("Handoff %s persisted; cloud dispatch failed (will retry next loop)",
                          handoff_id)
     except Exception as exc:  # noqa: BLE001
         logger.exception("Background media watcher failed for lecture %s", lecture_id)
-        set_stage(lecture_id, "failed", "فشل انتظار الميديا", str(exc)[:500])
+        set_stage(lecture_id, "failed", "فشل انتظار الميديا", str(exc)[:500], nb_id=nb_id)
     finally:
-        _ACTIVE_MEDIA_WATCHERS.pop(lecture_id, None)
+        if _ACTIVE_MEDIA_WATCHERS.get(lecture_id) is asyncio.current_task():
+            _ACTIVE_MEDIA_WATCHERS.pop(lecture_id, None)
 
 
 def spawn_media_watcher(lecture: dict, nb_id: str, prompt_path: str | None, subject_name: str) -> asyncio.Task:
@@ -730,14 +743,22 @@ async def process_lecture(lecture: dict, wait_for_media: bool = False):
         # regeneration of notebook/source/texts and go straight to media wait.
         TEXT_ASSET_TYPES = ("quiz_md", "study_guide_md", "flashcards_md")
         with SessionLocal() as db:
-            lec = db.query(Lecture).filter(Lecture.id == lecture_id).first()
-            nb_id = lec.notebook_id if lec else None
+            lec = current_lecture(db, lecture_id, lecture["notebook_id"], claimed_at=lecture["claimed_at"])
+            nb_id = lec.notebook_id
+            draft = pending(db, lecture_id)
+            sources = draft.payload["sources"] if draft else []
+            if draft:
+                lecture["title"] = draft.payload["title"]
             existing_types = {
                 row[0] for row in db.query(MediaAsset.asset_type).filter(
                     MediaAsset.lecture_id == lecture_id
                 ).all()
             }
 
+        if draft:
+            existing_types = set(draft.payload["assets"])
+        if not nb_id:
+            existing_types.clear()
         texts_complete = all(t in existing_types for t in TEXT_ASSET_TYPES)
         if nb_id and texts_complete:
             logger.info("Lecture %s already has notebook %s with all text assets — resuming at media wait",
@@ -748,11 +769,11 @@ async def process_lecture(lecture: dict, wait_for_media: bool = False):
                     pdf_assets = db.query(MediaAsset).filter(
                         MediaAsset.lecture_id == lecture_id,
                         MediaAsset.asset_type == "original_pdf"
-                    ).all()
-                    pdf_sources = []
-                    for p_asset in pdf_assets:
-                        if p_asset.local_file_path and p_asset.local_file_path.startswith("http"):
-                            pdf_sources.append((p_asset.local_file_path, p_asset.title or "source.pdf"))
+                    ).order_by(MediaAsset.id.desc()).all()
+                    pdf_sources = [(a["local_file_path"], a["title"]) for a in sources]
+                    if not sources:
+                        pdf_sources = [(a.local_file_path, a.title) for a in reversed(pdf_assets)
+                                       if a.local_file_path and a.local_file_path.startswith("http")]
                     if not pdf_sources and lecture.get("source_pdf_url"):
                         pdf_sources.append((lecture["source_pdf_url"], f"lecture_{lecture['lecture_num']}.pdf"))
 
@@ -763,15 +784,15 @@ async def process_lecture(lecture: dict, wait_for_media: bool = False):
                 nb_id = await NotebookLMPipeline.create_notebook(
                     f"{subject_name} - المحاضرة {lecture['lecture_num']}"
                 )
-                with SessionLocal() as db:
-                    lec = db.query(Lecture).filter(Lecture.id == lecture_id).first()
-                    lec.notebook_id = nb_id
-                    db.commit()
-
+                if not nb_id:
+                    raise RuntimeError("Missing notebook ID")
                 for idx, (p_url, p_title) in enumerate(pdf_sources):
                     clean_name = re.sub(r'[^a-zA-Z0-9._-]+', '_', p_title).strip('_') or 'source.pdf'
                     dest = temp_dir / f"src_{idx}_{clean_name}"
                     download_pdf(p_url, dest)
+                    with dest.open("rb") as source:
+                        if source.read(4) != b"%PDF":
+                            raise ValueError("Invalid PDF download")
                     logger.info("Adding source %d/%d (%s) to notebook %s...", idx + 1, len(pdf_sources), p_title, nb_id)
                     await NotebookLMPipeline.add_source(nb_id, dest)
 
@@ -780,9 +801,6 @@ async def process_lecture(lecture: dict, wait_for_media: bool = False):
                 await ensure_readable_sources(nb_id, work_dir=temp_dir, subject_name=subject_name)
 
                 # 2. Launch media generation in Google's cloud with on-demand multi-account rotation
-                set_stage(lecture_id, "processing",
-                          "جاري توليد البودكاست والفيديو عبر شبكة الحسابات الموزعة + الكويز والملخص ☁️")
-
                 await launch_media(nb_id, "audio", prompt_path)
                 await asyncio.sleep(15)  # Spacing cooldown before requesting video
                 await launch_media(nb_id, "video", prompt_path)
@@ -790,7 +808,7 @@ async def process_lecture(lecture: dict, wait_for_media: bool = False):
                 logger.info("Lecture %s already has notebook %s — resuming text generation", lecture_id, nb_id)
 
             # 3. Text artifacts (quiz / guide / flashcards / mind-map) — rotate profile when default exhausted
-            set_stage(lecture_id, "processing", "جاري توليد الكويز والملخص والبطاقات الذكية ✍️")
+                set_stage(lecture_id, "processing", "جاري توليد الكويز والملخص والبطاقات الذكية ✍️", nb_id=nb_id)
             text_profile = await select_text_profile()
             await ensure_notebook_shared_with_profile(nb_id, text_profile)
             await ensure_readable_sources(nb_id, profile=text_profile, work_dir=temp_dir, subject_name=subject_name)
@@ -833,6 +851,7 @@ async def process_lecture(lecture: dict, wait_for_media: bool = False):
                     await ensure_notebook_shared_with_profile(nb_id, fallback)
                     await asyncio.gather(*(run_cmd_async(["notebooklm", "-p", fallback, *cmd[3:]]) for _, cmd in failed_jobs))
 
+            staged = []
             for kind, filename, asset_type, title, label in [
                 ("quiz", "quiz.md", "quiz_md", "كويز المحاضرة", "📝 كويز تفاعلي وبنك الأسئلة الكامل"),
                 ("report", "study_guide.md", "study_guide_md", "دليل دراسي وملخص", "📚 دليل دراسي وملخص شامل"),
@@ -850,38 +869,34 @@ async def process_lecture(lecture: dict, wait_for_media: bool = False):
                     alt_cmd = ["notebooklm", "download", kind, str(dest), "--force", "-n", nb_id]
                     if kind in ("quiz", "flashcards"):
                         alt_cmd[3:3] = ["--format", "markdown"]
-                    await run_cmd_async(alt_cmd)
-                if not dest.exists():
+                    dl_code, _ = await run_cmd_async(alt_cmd)
+                if dl_code or not dest.exists():
+                    if asset_type in TEXT_ASSET_TYPES:
+                        raise RuntimeError(f"Missing {kind} download")
                     logger.warning("%s download missing for lec %s", kind, lecture_id)
                     continue
                 content = dest.read_text(encoding="utf-8", errors="replace")
-                with SessionLocal() as db:
-                    existing = db.query(MediaAsset).filter(
-                        MediaAsset.lecture_id == lecture_id,
-                        MediaAsset.asset_type == asset_type,
-                    ).first()
-                    if existing:
-                        existing.content_text = content
-                        db.commit()
-                        continue
-                    up = await telegram_storage.upload_asset(
-                        dest, asset_type,
-                        make_telegram_caption(subject_name, lecture["lecture_num"], lecture["title"],
-                                              lecture["doctor"], label))
-                    db.add(MediaAsset(
-                        lecture_id=lecture_id, asset_type=asset_type, title=title,
-                        content_text=content,
-                        local_file_path=up.get("local_file_path"),
-                        telegram_file_id=up.get("telegram_file_id"),
-                        telegram_message_id=up.get("telegram_message_id"),
-                        file_size_bytes=up.get("file_size"),
-                    ))
-                    db.commit()
+                up = await telegram_storage.upload_asset(
+                    dest, asset_type,
+                    make_telegram_caption(subject_name, lecture["lecture_num"], lecture["title"],
+                                          lecture["doctor"], label))
+                staged.append((asset_type, title, dest, up, content))
+
+            with SessionLocal() as db:
+                if not lecture["notebook_id"]:
+                    # Reject a superseded claim before making any new outputs visible.
+                    lec = current_lecture(db, lecture_id, None, claimed_at=lecture["claimed_at"])
+                    lec.notebook_id = nb_id
+                    db.flush()
+                for asset_type, title, dest, up, content in staged:
+                    await publish(db, lecture_id, nb_id, asset_type, title, dest, up, content=content)
+                db.commit()
+                lecture["notebook_id"] = nb_id
 
         # 4. Zero-Download handover: monitor Google-side readiness asynchronously
         # so the worker loop can immediately process the next queued lecture's texts!
         set_stage(lecture_id, "processing",
-                  "النصوص جاهزة ✅ — جاري انتظار اكتمال البودكاست والفيديو على جوجل ثم التسليم للسحابة ☁️")
+                  "النصوص جاهزة ✅ — جاري انتظار اكتمال البودكاست والفيديو على جوجل ثم التسليم للسحابة ☁️", nb_id=nb_id)
         watcher_task = spawn_media_watcher(lecture, nb_id, prompt_path, subject_name)
         if wait_for_media:
             await watcher_task
@@ -912,18 +927,18 @@ async def main_loop():
             if not lecture:
                 await asyncio.sleep(POLL_INTERVAL)
                 continue
-            if lecture["id"] in _ACTIVE_MEDIA_WATCHERS and not _ACTIVE_MEDIA_WATCHERS[lecture["id"]].done():
-                logger.info("Lecture %s is already being watched in background; sleeping %ss",
-                            lecture["id"], POLL_INTERVAL)
-                await asyncio.sleep(POLL_INTERVAL)
-                continue
+            previous = _ACTIVE_MEDIA_WATCHERS.pop(lecture["id"], None)
+            if previous and not previous.done():
+                previous.cancel()
             logger.info("Claimed lecture %s (%s lec %s)", lecture["id"],
                         subject_name_for(lecture["subject_id"]), lecture["lecture_num"])
             try:
                 await process_lecture(lecture)
             except Exception as exc:  # noqa: BLE001
                 logger.exception("Lecture %s failed", lecture["id"])
-                set_stage(lecture["id"], "failed", "فشلت المعالجة", str(exc)[:500])
+                set_stage(lecture["id"], "failed", "فشلت المعالجة", str(exc)[:500],
+                          nb_id=lecture["notebook_id"],
+                          claimed_at=None if lecture["notebook_id"] else lecture["claimed_at"])
         except Exception:  # noqa: BLE001 — the loop itself must survive
             logger.exception("Main loop error")
             await asyncio.sleep(POLL_INTERVAL)
