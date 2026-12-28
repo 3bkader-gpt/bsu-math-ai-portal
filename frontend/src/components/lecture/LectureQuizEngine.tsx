@@ -21,6 +21,8 @@ import {
   ChevronLeft,
   Eye,
   EyeOff,
+  LayoutGrid,
+  ChevronUp,
 } from 'lucide-react';
 import {
   getLocalResumeState,
@@ -170,6 +172,8 @@ export default function LectureQuizEngine({
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
   const [revealAllAnswers, setRevealAllAnswers] = useState(false);
   const [wrongOnlyFilter, setWrongOnlyFilter] = useState(false);
+  const [showQuestionGrid, setShowQuestionGrid] = useState(false);
+  const numberStripRef = useRef<HTMLDivElement | null>(null);
   const activeNumBtnRef = useRef<HTMLButtonElement | null>(null);
 
   // Jump to ?q=N on mount when resuming from Home SmartResumeBar
@@ -207,12 +211,19 @@ export default function LectureQuizEngine({
     );
   }, [currentQuestionIdx, lectureBundle?.id, lectureBundle?.lecture_num, lectureBundle?.subject_name, lectureBundle?.title, quizQuestions.length]);
 
-  // Keep active question number pill scrolled into view inside the compact horizontal strip
+  // Keep active question number pill centered inside the horizontal strip (without scrolling the page)
   useEffect(() => {
-    if (quizMode === 'test' && activeNumBtnRef.current) {
-      activeNumBtnRef.current.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    if (quizMode !== 'test' || showQuestionGrid) return;
+    const strip = numberStripRef.current;
+    const btn = activeNumBtnRef.current;
+    if (!strip || !btn) return;
+    const stripRect = strip.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const delta = btnRect.left + btnRect.width / 2 - (stripRect.left + stripRect.width / 2);
+    if (Math.abs(delta) > 1) {
+      strip.scrollTo({ left: strip.scrollLeft + delta, behavior: 'smooth' });
     }
-  }, [currentQuestionIdx, quizMode]);
+  }, [currentQuestionIdx, quizMode, showQuestionGrid]);
 
   // Desktop keyboard shortcuts: 1-4 select option, Enter / ArrowLeft (RTL next), ArrowRight (RTL prev)
   useEffect(() => {
@@ -751,9 +762,9 @@ export default function LectureQuizEngine({
             </div>
 
             {/* Dual Mode Switcher: اختبار | مراجعة سريعة */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 pt-1.5 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
               <div
-                className="inline-flex items-center p-0.5 rounded-xl"
+                className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex items-center p-0.5 rounded-xl"
                 style={{ backgroundColor: 'var(--bg-inset)' }}
                 role="tablist"
                 aria-label="وضع الكويز"
@@ -763,7 +774,7 @@ export default function LectureQuizEngine({
                   role="tab"
                   aria-selected={quizMode === 'test'}
                   onClick={() => setQuizMode('test')}
-                  className="px-3.5 min-h-[38px] rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                  className="px-3.5 min-h-[36px] rounded-lg text-xs font-bold transition-colors cursor-pointer"
                   style={{
                     backgroundColor: quizMode === 'test' ? 'var(--bg-surface)' : 'transparent',
                     color: quizMode === 'test' ? 'var(--text-primary)' : 'var(--text-muted)',
@@ -777,7 +788,7 @@ export default function LectureQuizEngine({
                   role="tab"
                   aria-selected={quizMode === 'review'}
                   onClick={() => setQuizMode('review')}
-                  className="px-3.5 min-h-[38px] rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                  className="px-3.5 min-h-[36px] rounded-lg text-xs font-bold transition-colors cursor-pointer"
                   style={{
                     backgroundColor: quizMode === 'review' ? 'var(--bg-surface)' : 'transparent',
                     color: quizMode === 'review' ? 'var(--text-primary)' : 'var(--text-muted)',
@@ -793,7 +804,7 @@ export default function LectureQuizEngine({
                   <button
                     type="button"
                     onClick={() => setRevealAllAnswers((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-bold border transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-xs font-bold border transition-colors cursor-pointer"
                     style={{
                       backgroundColor: revealAllAnswers ? 'var(--accent-soft)' : 'var(--bg-inset)',
                       borderColor: revealAllAnswers ? 'var(--accent)' : 'var(--border-subtle)',
@@ -806,7 +817,7 @@ export default function LectureQuizEngine({
                   <button
                     type="button"
                     onClick={() => setWrongOnlyFilter((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-bold border transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-xs font-bold border transition-colors cursor-pointer"
                     style={{
                       backgroundColor: wrongOnlyFilter ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
                       borderColor: wrongOnlyFilter ? 'var(--status-urgent)' : 'var(--border-subtle)',
@@ -820,49 +831,139 @@ export default function LectureQuizEngine({
               )}
             </div>
 
-            {/* Wrapped Number Strip (Test Mode only) — every question number always visible */}
+            {/* Compact Question Number Navigator (Test Mode only): single scrollable row + optional expandable grid */}
             {quizMode === 'test' && (
-              <div
-                className="flex flex-wrap items-center gap-1.5 pb-1 pt-0.5"
-                aria-label="أرقام الأسئلة"
-              >
-                {quizQuestions.map((qItem, idx) => {
-                  const ans = userAnswers[idx];
-                  const isCurr = idx === currentQuestionIdx;
-                  const isAns = ans !== undefined;
-                  const isCorr = isAns && ans === qItem.correctIndex;
-                  const bg = isCurr
-                    ? 'var(--accent)'
-                    : isCorr
-                    ? 'var(--status-done-bg)'
-                    : isAns
-                    ? 'var(--status-urgent-bg)'
-                    : 'var(--bg-inset)';
-                  const fg = isCurr
-                    ? 'var(--accent-fg)'
-                    : isCorr
-                    ? 'var(--status-done)'
-                    : isAns
-                    ? 'var(--status-urgent)'
-                    : 'var(--text-secondary)';
-                  return (
-                    <button
-                      key={idx}
-                      ref={isCurr ? activeNumBtnRef : null}
-                      type="button"
-                      onClick={() => {
-                        setCurrentQuestionIdx(idx);
-                        questionStartTimesRef.current[idx] = Date.now();
-                      }}
-                      className="shrink-0 w-11 h-11 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer flex items-center justify-center"
-                      style={{ backgroundColor: bg, color: fg }}
-                      aria-label={`سؤال ${idx + 1}`}
-                      aria-current={isCurr ? 'step' : undefined}
+              <div className="pt-0.5 space-y-2">
+                {!showQuestionGrid ? (
+                  <div className="flex items-center gap-1.5">
+                    <div
+                      ref={numberStripRef}
+                      className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0"
+                      aria-label="أرقام الأسئلة"
                     >
-                      {idx + 1}
-                    </button>
-                  );
-                })}
+                      {quizQuestions.map((qItem, idx) => {
+                        const ans = userAnswers[idx];
+                        const isCurr = idx === currentQuestionIdx;
+                        const isAns = ans !== undefined;
+                        const isCorr = isAns && ans === qItem.correctIndex;
+                        const bg = isCurr
+                          ? 'var(--accent)'
+                          : isCorr
+                          ? 'var(--status-done-bg)'
+                          : isAns
+                          ? 'var(--status-urgent-bg)'
+                          : 'var(--bg-inset)';
+                        const fg = isCurr
+                          ? 'var(--accent-fg)'
+                          : isCorr
+                          ? 'var(--status-done)'
+                          : isAns
+                          ? 'var(--status-urgent)'
+                          : 'var(--text-secondary)';
+                        return (
+                          <button
+                            key={idx}
+                            ref={isCurr ? activeNumBtnRef : null}
+                            type="button"
+                            onClick={() => {
+                              setCurrentQuestionIdx(idx);
+                              questionStartTimesRef.current[idx] = Date.now();
+                            }}
+                            className="shrink-0 w-9 h-9 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer flex items-center justify-center"
+                            style={{ backgroundColor: bg, color: fg }}
+                            aria-label={`سؤال ${idx + 1}`}
+                            aria-current={isCurr ? 'step' : undefined}
+                          >
+                            {idx + 1}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {quizQuestions.length > 8 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowQuestionGrid(true)}
+                        className="shrink-0 h-9 px-2.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer hover:border-[var(--border-strong)]"
+                        style={{
+                          backgroundColor: 'var(--bg-inset)',
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--text-secondary)',
+                        }}
+                        aria-expanded={false}
+                        aria-label="عرض كل أرقام الأسئلة"
+                        title="عرض كل الأسئلة في شبكة"
+                      >
+                        <LayoutGrid className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">الكل</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
+                        اختر رقم السؤال ({quizQuestions.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowQuestionGrid(false)}
+                        className="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg border text-xs font-bold transition-colors cursor-pointer hover:border-[var(--border-strong)]"
+                        style={{
+                          backgroundColor: 'var(--bg-inset)',
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--text-secondary)',
+                        }}
+                        aria-expanded={true}
+                      >
+                        <ChevronUp className="w-3.5 h-3.5" />
+                        <span>إخفاء</span>
+                      </button>
+                    </div>
+                    <div
+                      className="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-h-56 overflow-y-auto no-scrollbar pb-0.5"
+                      aria-label="شبكة أرقام الأسئلة"
+                    >
+                      {quizQuestions.map((qItem, idx) => {
+                        const ans = userAnswers[idx];
+                        const isCurr = idx === currentQuestionIdx;
+                        const isAns = ans !== undefined;
+                        const isCorr = isAns && ans === qItem.correctIndex;
+                        const bg = isCurr
+                          ? 'var(--accent)'
+                          : isCorr
+                          ? 'var(--status-done-bg)'
+                          : isAns
+                          ? 'var(--status-urgent-bg)'
+                          : 'var(--bg-inset)';
+                        const fg = isCurr
+                          ? 'var(--accent-fg)'
+                          : isCorr
+                          ? 'var(--status-done)'
+                          : isAns
+                          ? 'var(--status-urgent)'
+                          : 'var(--text-secondary)';
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => {
+                              setCurrentQuestionIdx(idx);
+                              questionStartTimesRef.current[idx] = Date.now();
+                              setShowQuestionGrid(false);
+                            }}
+                            className="h-10 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer flex items-center justify-center"
+                            style={{ backgroundColor: bg, color: fg }}
+                            aria-label={`سؤال ${idx + 1}`}
+                            aria-current={isCurr ? 'step' : undefined}
+                          >
+                            {idx + 1}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
