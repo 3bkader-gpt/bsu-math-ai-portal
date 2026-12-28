@@ -240,7 +240,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
                     </a>
 
                     <Link
-                      href={`/finals/subject?id=${group.subjectId}`}
+                      href={`/subject?id=${group.subjectId}`}
                       className="min-h-[38px] px-2.5 rounded-xl border text-[12px] font-bold inline-flex items-center justify-center shrink-0 transition-colors hover:border-[var(--border-strong)]"
                       style={{
                         backgroundColor: 'var(--bg-surface)',
@@ -288,7 +288,7 @@ export default function FullBooksSection({ variant = 'home' }: FullBooksSectionP
                       ))}
 
                       <Link
-                        href={`/finals/subject?id=${group.subjectId}`}
+                        href={`/subject?id=${group.subjectId}`}
                         className="min-h-[36px] px-2.5 rounded-xl border text-[12px] font-bold inline-flex items-center justify-center shrink-0 transition-colors hover:border-[var(--border-strong)]"
                         style={{
                           backgroundColor: 'var(--bg-surface)',

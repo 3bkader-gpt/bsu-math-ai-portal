@@ -876,7 +876,7 @@ function LectureContent() {
 
             {lectureBundle.subject_id && getFinalsSubjectById(Number(lectureBundle.subject_id)) && (
               <Link
-                href={`/finals/subject?id=${lectureBundle.subject_id}&mode=full`}
+                href={`/subject?id=${lectureBundle.subject_id}&tab=chapters`}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[12px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors hover:border-[var(--border-strong)]"
                 style={{
                   backgroundColor: 'var(--bg-inset)',

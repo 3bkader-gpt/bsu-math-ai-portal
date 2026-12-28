@@ -6,6 +6,7 @@ import content from '@/data/content.json';
 import { AcademicSubject } from '@/types/academic';
 import { SUBJECT_THEME_STYLES } from '@/lib/subjectMeta';
 import { toLatin } from '@/lib/finalsFormatters';
+import { daysUntil, getCairoDateISO, getFinalsSubjectById } from '@/data/finals-plan';
 
 interface SubjectsCatalogSectionProps {
   subjects: AcademicSubject[];
@@ -168,6 +169,10 @@ export default function SubjectsCatalogSection({
             // Single clean badge tag (no random emojis in either persona)
             const activeBadgeTag = styleConfig.boysBadgeTag;
             const indexLabel = String(idx + 1).padStart(2, '0');
+            const finalsMeta = getFinalsSubjectById(Number(sub.id));
+            const examDaysLeft = finalsMeta ? daysUntil(finalsMeta.examDate, getCairoDateISO()) : null;
+            const showExamBadge = examDaysLeft !== null && examDaysLeft >= 0 && examDaysLeft <= 14;
+            const isUrgentExam = examDaysLeft !== null && examDaysLeft >= 0 && examDaysLeft <= 2;
             // Keep vars referenced quietly without lint complaints
             void activeSubjectId;
             void isDark;
@@ -178,9 +183,9 @@ export default function SubjectsCatalogSection({
                 key={sub.id}
                 href={`/subject?id=${sub.id}`}
                 onClick={() => onSelectSubject(sub.id)}
-                className="py-4 px-3 border-b border-[var(--border-subtle)] text-right transition-colors flex items-center justify-between gap-3 cursor-pointer group min-w-0 rounded-[8px] hover:bg-[var(--bg-surface)]/70"
+                className="py-3.5 sm:py-4 px-2.5 sm:px-3 border-b border-[var(--border-subtle)] text-right transition-colors flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer group min-w-0 rounded-[8px] hover:bg-[var(--bg-surface)]/70"
               >
-                <div className="flex items-baseline gap-3 min-w-0 flex-1">
+                <div className="flex items-baseline gap-2.5 sm:gap-3 min-w-0 flex-1">
                   <span
                     className="text-[12px] font-num font-semibold shrink-0 opacity-65 group-hover:opacity-100 transition-opacity"
                     style={{ color: 'var(--text-muted)' }}
@@ -188,15 +193,15 @@ export default function SubjectsCatalogSection({
                   >
                     {indexLabel}
                   </span>
-                  <div className="min-w-0 flex-1 space-y-1">
+                  <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
                     <h4
-                      className="font-bold text-[15px] line-clamp-1 leading-snug transition-colors group-hover:text-[var(--accent)]"
+                      className="font-bold text-[14.5px] sm:text-[15px] line-clamp-1 leading-snug transition-colors group-hover:text-[var(--accent)]"
                       style={{ color: 'var(--text-primary)' }}
                     >
                       {toLatin(sub.name)}
                     </h4>
                     <div
-                      className="flex items-center gap-1.5 text-[13px] font-medium truncate"
+                      className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium truncate"
                       style={{ color: 'var(--text-muted)' }}
                     >
                       {sub.canonicalDoctor && <span className="truncate">{toLatin(sub.canonicalDoctor)}</span>}
@@ -205,6 +210,19 @@ export default function SubjectsCatalogSection({
                     </div>
                   </div>
                 </div>
+
+                {showExamBadge && (
+                  <span
+                    className="px-2 py-0.5 rounded-full text-[11px] font-bold font-num shrink-0"
+                    suppressHydrationWarning
+                    style={{
+                      backgroundColor: isUrgentExam ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
+                      color: isUrgentExam ? 'var(--status-urgent)' : 'var(--text-muted)',
+                    }}
+                  >
+                    {examDaysLeft === 0 ? 'اليوم' : `باقي ${examDaysLeft} ي`}
+                  </span>
+                )}
               </Link>
             );
           })}

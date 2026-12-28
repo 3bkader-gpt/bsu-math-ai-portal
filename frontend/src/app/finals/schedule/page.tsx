@@ -108,7 +108,7 @@ export default function FinalsSchedulePage() {
               </span>
 
               <Link
-                href={`/finals/subject?id=${block.subjectId}&mode=${block.modeHint}`}
+                href={`/subject?id=${block.subjectId}${block.modeHint === 'full' ? '&tab=chapters' : ''}`}
                 className={`group block rounded-2xl border p-4 transition-colors hover:border-[var(--border-strong)] ${isPast && !isCurrent ? 'opacity-75' : ''}`}
                 style={{
                   backgroundColor: 'var(--bg-surface)',
@@ -190,8 +190,8 @@ export default function FinalsSchedulePage() {
       style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
     >
       <FinalsHeader
-        backHref="/finals"
-        backLabel="وضع الفاينال"
+        backHref="/"
+        backLabel="الرئيسية"
         title="خطة الأيام الكاملة"
       />
 

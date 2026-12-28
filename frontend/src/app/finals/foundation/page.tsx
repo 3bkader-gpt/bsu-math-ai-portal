@@ -135,8 +135,8 @@ export default function FinalsFoundationPage() {
       style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
     >
       <FinalsHeader
-        backHref="/finals"
-        backLabel="وضع الفاينال"
+        backHref="/"
+        backLabel="الرئيسية"
         title="خريطة التأسيس"
       />
 

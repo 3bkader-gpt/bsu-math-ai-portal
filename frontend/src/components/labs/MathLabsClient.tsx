@@ -49,7 +49,7 @@ export default function MathLabsClient() {
       style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
     >
       <FinalsHeader
-        backHref="/finals"
+        backHref="/"
         backLabel="المراجعات"
         title="مختبر الرياضيات ثلاثي الأبعاد"
         readinessLabel={

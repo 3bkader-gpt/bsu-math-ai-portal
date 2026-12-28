@@ -34,7 +34,7 @@ export default function FinalsHomeBanner({ studentName }: { studentName?: string
       style={{ borderColor: 'var(--border-subtle)' }}
     >
       <Link
-        href={`/finals/subject?id=${todayBlock.subjectId}&mode=${todayBlock.modeHint}`}
+        href={`/subject?id=${todayBlock.subjectId}`}
         className="group flex items-center justify-between sm:justify-start gap-2.5 min-w-0"
       >
         <div className="min-w-0 flex items-baseline gap-2 flex-wrap">
@@ -70,11 +70,11 @@ export default function FinalsHomeBanner({ studentName }: { studentName?: string
 
       <div className="flex items-center gap-2 shrink-0">
         <Link
-          href="/finals"
+          href="/finals/schedule"
           className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 min-h-[34px] sm:min-h-[38px] rounded-[8px] text-[12px] sm:text-[13px] font-bold whitespace-nowrap transition-opacity hover:opacity-90"
           style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
         >
-          <span>وضع الفاينال</span>
+          <span>خطة الأيام</span>
           <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
         </Link>
 

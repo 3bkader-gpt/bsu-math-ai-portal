@@ -10,7 +10,9 @@ import {
   FileText,
   Flame,
   GraduationCap,
+  ListChecks,
 } from 'lucide-react';
+import SubjectChaptersPlan from './SubjectChaptersPlan';
 import content from '@/data/content.json';
 import {
   daysUntil,
@@ -64,7 +66,7 @@ export default function ActiveSubjectLecturesSection({
   isGirls,
   isDark,
 }: ActiveSubjectLecturesSectionProps) {
-  const [activeSection, setActiveSection] = useState<'exam-night' | 'term'>('exam-night');
+  const [activeSection, setActiveSection] = useState<'exam-night' | 'chapters' | 'term'>('exam-night');
   const [quizHistoryMap, setQuizHistoryMap] = useState<
     Record<string, { lastScore: number; bestScore: number; total: number; attempts: number }>
   >({});
@@ -85,29 +87,58 @@ export default function ActiveSubjectLecturesSection({
   const allNonFailedLectures = subjectLectures.filter((l) => l.status !== 'failed');
   const { examNightLectures, termLectures: allTermLectures } = splitLecturesBySection(allNonFailedLectures);
   const { termLectures: filteredTermLectures } = splitLecturesBySection(displayedLectures);
-  const hasBothSections = examNightLectures.length > 0 && allTermLectures.length > 0;
-  const visibleSection: 'exam-night' | 'term' = hasBothSections
+  const finalsSub = getFinalsSubjectById(Number(activeSubject?.id));
+  const hasExamNight = examNightLectures.length > 0 || activeSubject.id === 3;
+  const hasChapters = Boolean(finalsSub && finalsSub.chapters.length > 0);
+  const hasTerm = allTermLectures.length > 0;
+  const availableTabs: Array<'exam-night' | 'chapters' | 'term'> = [
+    ...(hasExamNight ? (['exam-night'] as const) : []),
+    ...(hasChapters ? (['chapters'] as const) : []),
+    ...(hasTerm ? (['term'] as const) : []),
+  ];
+  const visibleSection: 'exam-night' | 'chapters' | 'term' = availableTabs.includes(activeSection)
     ? activeSection
-    : examNightLectures.length > 0
-    ? 'exam-night'
-    : 'term';
+    : availableTabs[0] || 'term';
 
-  // Smart default: land on exam-night once per subject as soon as its lectures load
+  // Smart default + deep-link support (?tab=chapters or ?mode=full from legacy /finals/subject redirects)
   useEffect(() => {
     const subKey = String(activeSubject?.id ?? '');
     if (!subKey) return;
     if (autoSwitchedForRef.current !== subKey) {
-      if (examNightLectures.length > 0) {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tabParam = params.get('tab');
+        const modeParam = params.get('mode');
+        if ((tabParam === 'chapters' || modeParam === 'full') && hasChapters) {
+          setActiveSection('chapters');
+          autoSwitchedForRef.current = subKey;
+          return;
+        }
+        if ((tabParam === 'exam-night' || modeParam === 'rescue') && hasExamNight) {
+          setActiveSection('exam-night');
+          autoSwitchedForRef.current = subKey;
+          return;
+        }
+        if (tabParam === 'term' && hasTerm) {
+          setActiveSection('term');
+          autoSwitchedForRef.current = subKey;
+          return;
+        }
+      } catch {}
+
+      if (hasExamNight) {
         setActiveSection('exam-night');
+        autoSwitchedForRef.current = subKey;
+      } else if (hasChapters) {
+        setActiveSection('chapters');
         autoSwitchedForRef.current = subKey;
       } else if (!isLoadingLectures && allNonFailedLectures.length > 0) {
         setActiveSection('term');
         autoSwitchedForRef.current = subKey;
       }
     }
-  }, [activeSubject?.id, examNightLectures.length, allNonFailedLectures.length, isLoadingLectures]);
+  }, [activeSubject?.id, hasExamNight, hasChapters, hasTerm, allNonFailedLectures.length, isLoadingLectures]);
 
-  const finalsSub = getFinalsSubjectById(Number(activeSubject?.id));
   const todayISO = getCairoDateISO();
   const examDays = finalsSub ? daysUntil(finalsSub.examDate, todayISO) : null;
   const isUrgent = examDays !== null && examDays >= 0 && examDays <= 3;
@@ -322,52 +353,78 @@ export default function ActiveSubjectLecturesSection({
         </div>
       )}
 
-      {/* Segmented 2-Tab Switcher (Exam-Night vs Term) */}
-      {hasBothSections && (
+      {/* Unified Segmented Tab Switcher (Exam-Night | Chapters Plan | Term) */}
+      {availableTabs.length > 1 && (
         <div
-          className="p-1 rounded-xl grid grid-cols-2 gap-1"
+          className={`p-1 rounded-xl grid gap-1 ${
+            availableTabs.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
+          }`}
           style={{
             backgroundColor: 'var(--bg-inset)',
           }}
           role="tablist"
           aria-label="أقسام المادة"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={visibleSection === 'exam-night'}
-            onClick={() => setActiveSection('exam-night')}
-            className="min-h-[44px] px-3 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-2"
-            style={{
-              backgroundColor: visibleSection === 'exam-night' ? 'var(--bg-surface)' : 'transparent',
-              color: visibleSection === 'exam-night' ? 'var(--text-primary)' : 'var(--text-muted)',
-              boxShadow: visibleSection === 'exam-night' ? 'var(--card-shadow)' : 'none',
-            }}
-          >
-            <Flame className="w-3.5 h-3.5 shrink-0" style={{ color: visibleSection === 'exam-night' ? 'var(--accent)' : undefined }} />
-            <span>ليالي الامتحانات</span>
-            <span className="text-[12px] opacity-70 tabular-nums">
-              {examNightLectures.length + (activeSubject.id === 3 ? 2 : 0)}
-            </span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={visibleSection === 'term'}
-            onClick={() => setActiveSection('term')}
-            className="min-h-[44px] px-3 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-2"
-            style={{
-              backgroundColor: visibleSection === 'term' ? 'var(--bg-surface)' : 'transparent',
-              color: visibleSection === 'term' ? 'var(--text-primary)' : 'var(--text-muted)',
-              boxShadow: visibleSection === 'term' ? 'var(--card-shadow)' : 'none',
-            }}
-          >
-            <BookOpen className="w-3.5 h-3.5 shrink-0" />
-            <span>محاضرات الترم</span>
-            <span className="text-[12px] opacity-70 tabular-nums">
-              {allTermLectures.length}
-            </span>
-          </button>
+          {hasExamNight && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={visibleSection === 'exam-night'}
+              onClick={() => setActiveSection('exam-night')}
+              className="min-h-[38px] sm:min-h-[42px] px-2 sm:px-3 rounded-lg text-[11.5px] sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap"
+              style={{
+                backgroundColor: visibleSection === 'exam-night' ? 'var(--bg-surface)' : 'transparent',
+                color: visibleSection === 'exam-night' ? 'var(--text-primary)' : 'var(--text-muted)',
+                boxShadow: visibleSection === 'exam-night' ? 'var(--card-shadow)' : 'none',
+              }}
+            >
+              <Flame className="w-3.5 h-3.5 shrink-0" style={{ color: visibleSection === 'exam-night' ? 'var(--accent)' : undefined }} />
+              <span>ليالي الامتحان</span>
+              <span className="text-[11px] opacity-70 tabular-nums">
+                {examNightLectures.length + (activeSubject.id === 3 ? 2 : 0)}
+              </span>
+            </button>
+          )}
+          {hasChapters && finalsSub && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={visibleSection === 'chapters'}
+              onClick={() => setActiveSection('chapters')}
+              className="min-h-[38px] sm:min-h-[42px] px-2 sm:px-3 rounded-lg text-[11.5px] sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap"
+              style={{
+                backgroundColor: visibleSection === 'chapters' ? 'var(--bg-surface)' : 'transparent',
+                color: visibleSection === 'chapters' ? 'var(--text-primary)' : 'var(--text-muted)',
+                boxShadow: visibleSection === 'chapters' ? 'var(--card-shadow)' : 'none',
+              }}
+            >
+              <ListChecks className="w-3.5 h-3.5 shrink-0" style={{ color: visibleSection === 'chapters' ? 'var(--accent)' : undefined }} />
+              <span>خطة الأبواب</span>
+              <span className="text-[11px] opacity-70 tabular-nums">
+                {finalsSub.chapters.length}
+              </span>
+            </button>
+          )}
+          {hasTerm && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={visibleSection === 'term'}
+              onClick={() => setActiveSection('term')}
+              className="min-h-[38px] sm:min-h-[42px] px-2 sm:px-3 rounded-lg text-[11.5px] sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap"
+              style={{
+                backgroundColor: visibleSection === 'term' ? 'var(--bg-surface)' : 'transparent',
+                color: visibleSection === 'term' ? 'var(--text-primary)' : 'var(--text-muted)',
+                boxShadow: visibleSection === 'term' ? 'var(--card-shadow)' : 'none',
+              }}
+            >
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>الترم</span>
+              <span className="text-[11px] opacity-70 tabular-nums">
+                {allTermLectures.length}
+              </span>
+            </button>
+          )}
         </div>
       )}
 
@@ -398,8 +455,10 @@ export default function ActiveSubjectLecturesSection({
         </div>
       )}
 
-      {/* Editorial Connected Lecture Index List */}
-      {isLoadingLectures && allNonFailedLectures.length === 0 ? (
+      {/* Editorial Connected Content Area */}
+      {visibleSection === 'chapters' && finalsSub ? (
+        <SubjectChaptersPlan subject={finalsSub} />
+      ) : isLoadingLectures && allNonFailedLectures.length === 0 ? (
         <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
           {[1, 2, 3, 4].map((n) => (
             <div key={n} className="py-4 px-3 animate-pulse flex items-center gap-3.5">
@@ -502,6 +561,41 @@ export default function ActiveSubjectLecturesSection({
           <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {examNightLectures.map((lec, i) => renderLectureRow(lec, i + 1, 'exam-night'))}
           </div>
+
+          {finalsSub && finalsSub.files.length > 2 && (
+            <div className="pt-1 space-y-1.5">
+              <div className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
+                ملفات ومراجعات إضافية PDF
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {finalsSub.files.slice(2).map((file) => (
+                  <a
+                    key={file.key}
+                    href={file.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackFinalsActivity('finals_pdf_open', {
+                        subjectId: finalsSub.subjectId,
+                        fileKey: file.key,
+                        category: file.category,
+                        source: 'subject_page_extra',
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-2.5 min-h-[34px] rounded-[8px] border text-xs font-semibold transition-colors hover:border-[var(--border-strong)]"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <FileText className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                    <span>{file.title}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       ) : filteredTermLectures.length === 0 ? (
         <div
