@@ -59,7 +59,24 @@ import { playSound } from '@/lib/audio/soundEngine';
 import { triggerConfetti } from '@/lib/effects/confetti';
 import { recordCohortContribution } from '@/modules/gamification/supabase/cohortChallenge';
 import { AcademicLectureBundle } from '@/types/academic';
+import { API_BASE_URL } from '@/lib/api';
 import { generateStoryCardBlob } from '@/lib/storyCardGenerator';
+
+interface WeakPointItem {
+  topic: string;
+  chapterRef: string;
+  issue: string;
+  fix: string;
+  questionNumbers: number[];
+}
+
+interface ExamDiagnosisResult {
+  summary: string;
+  weakPoints: WeakPointItem[];
+  quickAction: string;
+  grounded?: boolean;
+  cached?: boolean;
+}
 
 export interface LectureQuizEngineProps {
   lectureBundle: AcademicLectureBundle | null;
@@ -322,9 +339,63 @@ export default function LectureQuizEngine({
     setShowEthicalExit(false);
     setCurrentQuestionIdx(0);
     setWrongOnlyFilter(false);
+    setDiagnosis(null);
+    setDiagnosisError(null);
     hasSavedThisRunRef.current = false;
     questionStartTimesRef.current = {};
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // AI Exam Weakness Diagnosis (grounded in textbook + notebook when available)
+  const [diagnosis, setDiagnosis] = useState<ExamDiagnosisResult | null>(null);
+  const [isDiagnosing, setIsDiagnosing] = useState(false);
+  const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDiagnosis(null);
+    setDiagnosisError(null);
+  }, [lectureBundle?.id]);
+
+  const handleDiagnoseWeaknesses = async () => {
+    if (isDiagnosing || quizQuestions.length === 0) return;
+    const wrongQuestions = quizQuestions
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item, idx }) => userAnswers[idx] !== undefined && userAnswers[idx] !== item.correctIndex)
+      .map(({ item, idx }) => ({
+        questionNumber: idx + 1,
+        question: item.question,
+        selectedAnswer: item.options[userAnswers[idx]] || '',
+        correctAnswer: item.options[item.correctIndex] || '',
+        hint: item.hint || undefined,
+      }));
+    if (wrongQuestions.length === 0) return;
+
+    const correctCount = quizQuestions.length - wrongQuestions.length;
+    setIsDiagnosing(true);
+    setDiagnosisError(null);
+    try {
+      const resp = await fetch(`${API_BASE_URL}/api/exam/diagnose`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subjectId: lectureBundle?.subject_id ?? null,
+          lectureId: lectureBundle?.id ?? null,
+          lectureTitle: lectureBundle?.title ?? '',
+          totalQuestions: quizQuestions.length,
+          correctCount,
+          wrongQuestions,
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(data?.detail || 'تعذر تحليل الأخطاء حالياً، جرّب تاني بعد لحظة.');
+      }
+      setDiagnosis(data as ExamDiagnosisResult);
+    } catch (err: any) {
+      setDiagnosisError(err?.message || 'تعذر الاتصال بخدمة التحليل حالياً.');
+    } finally {
+      setIsDiagnosing(false);
+    }
   };
 
   useEffect(() => {
@@ -1567,25 +1638,191 @@ export default function LectureQuizEngine({
                     <span>إعادة الامتحان</span>
                   </button>
                   {firstWrongIdx >= 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setQuizMode('review');
-                        setWrongOnlyFilter(true);
-                        setRevealAllAnswers(true);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold cursor-pointer"
-                      style={{
-                        backgroundColor: 'var(--bg-inset)',
-                        borderColor: 'var(--border-subtle)',
-                        color: 'var(--text-primary)',
-                      }}
-                    >
-                      <span>مراجعة الأخطاء ({finalWrong})</span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuizMode('review');
+                          setWrongOnlyFilter(true);
+                          setRevealAllAnswers(true);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold cursor-pointer"
+                        style={{
+                          backgroundColor: 'var(--bg-inset)',
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        <span>مراجعة الأخطاء ({finalWrong})</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDiagnoseWeaknesses}
+                        disabled={isDiagnosing}
+                        className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold cursor-pointer transition-opacity disabled:opacity-60"
+                        style={{
+                          backgroundColor: 'color-mix(in srgb, var(--accent) 12%, transparent)',
+                          borderColor: 'color-mix(in srgb, var(--accent) 35%, var(--border-subtle))',
+                          color: 'var(--accent)',
+                        }}
+                      >
+                        <Sparkles className="w-4 h-4" />
+                        <span>{isDiagnosing ? 'جاري التحليل...' : diagnosis ? 'إعادة التحليل' : 'حلّل نقاط ضعفي'}</span>
+                      </button>
+                    </>
                   )}
                 </div>
+
+                {/* Compact AI Weakness Diagnosis Panel */}
+                {isDiagnosing && (
+                  <div
+                    className="mt-3 rounded-xl border p-4 text-right space-y-2.5 animate-pulse"
+                    style={{ backgroundColor: 'var(--bg-inset)', borderColor: 'var(--border-subtle)' }}
+                    dir="rtl"
+                  >
+                    <div className="h-3.5 w-2/3 rounded" style={{ backgroundColor: 'var(--border-subtle)' }} />
+                    <div className="h-12 w-full rounded-lg" style={{ backgroundColor: 'var(--border-subtle)' }} />
+                    <div className="h-12 w-full rounded-lg" style={{ backgroundColor: 'var(--border-subtle)' }} />
+                  </div>
+                )}
+
+                {diagnosisError && !isDiagnosing && (
+                  <div
+                    className="mt-3 rounded-xl border px-3.5 py-2.5 text-right text-xs font-semibold"
+                    style={{
+                      backgroundColor: 'color-mix(in srgb, var(--status-urgent) 8%, var(--bg-inset))',
+                      borderColor: 'color-mix(in srgb, var(--status-urgent) 30%, var(--border-subtle))',
+                      color: 'var(--status-urgent)',
+                    }}
+                    dir="rtl"
+                  >
+                    {diagnosisError}
+                  </div>
+                )}
+
+                {diagnosis && !isDiagnosing && (
+                  <div
+                    className="mt-4 rounded-2xl border p-4 sm:p-5 text-right space-y-3"
+                    style={{
+                      backgroundColor: 'var(--bg-inset)',
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                    dir="rtl"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-xs font-black" style={{ color: 'var(--text-primary)' }}>
+                        <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                        <span>نقاط ضعفك في الامتحان</span>
+                      </div>
+                      {diagnosis.grounded && (
+                        <span
+                          className="text-[11px] font-bold px-2 py-0.5 rounded-full border"
+                          style={{
+                            borderColor: 'var(--border-subtle)',
+                            backgroundColor: 'var(--bg-surface)',
+                            color: 'var(--text-muted)',
+                          }}
+                        >
+                          مستند للكتاب والكشكول
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="text-xs sm:text-sm font-semibold leading-relaxed" style={{ color: 'var(--text-secondary, var(--text-primary))' }}>
+                      {diagnosis.summary}
+                    </p>
+
+                    <div className="space-y-2">
+                      {diagnosis.weakPoints.map((wp, wIdx) => (
+                        <div
+                          key={`${wp.topic}-${wIdx}`}
+                          className="rounded-xl border p-3 space-y-1.5"
+                          style={{
+                            backgroundColor: 'var(--bg-surface)',
+                            borderColor: 'var(--border-subtle)',
+                          }}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-black shrink-0"
+                                style={{
+                                  backgroundColor: 'color-mix(in srgb, var(--accent) 14%, transparent)',
+                                  color: 'var(--accent)',
+                                }}
+                              >
+                                {wIdx + 1}
+                              </span>
+                              <span className="text-xs sm:text-sm font-black" style={{ color: 'var(--text-primary)' }}>
+                                {wp.topic}
+                              </span>
+                            </div>
+                            {wp.chapterRef && (
+                              <span
+                                className="text-[11px] font-bold px-2 py-0.5 rounded-md"
+                                style={{
+                                  backgroundColor: 'var(--bg-inset)',
+                                  color: 'var(--text-muted)',
+                                }}
+                              >
+                                {wp.chapterRef}
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                            {wp.issue}
+                          </p>
+                          <p className="text-xs font-bold leading-relaxed" style={{ color: 'var(--status-done)' }}>
+                            الصح: {wp.fix}
+                          </p>
+
+                          {wp.questionNumbers?.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                              {wp.questionNumbers.map((qNum) => (
+                                <button
+                                  key={qNum}
+                                  type="button"
+                                  onClick={() => {
+                                    setQuizMode('review');
+                                    setWrongOnlyFilter(false);
+                                    setRevealAllAnswers(true);
+                                    const targetIdx = Math.max(0, Math.min(quizQuestions.length - 1, qNum - 1));
+                                    setCurrentQuestionIdx(targetIdx);
+                                    const el = quizCardRefs.current[targetIdx];
+                                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                  }}
+                                  className="text-[11px] font-bold px-2 py-0.5 rounded-md border cursor-pointer tabular-nums"
+                                  style={{
+                                    borderColor: 'var(--border-subtle)',
+                                    backgroundColor: 'var(--bg-inset)',
+                                    color: 'var(--text-primary)',
+                                  }}
+                                >
+                                  س {qNum}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {diagnosis.quickAction && (
+                      <div
+                        className="rounded-xl px-3 py-2 text-xs font-bold border"
+                        style={{
+                          backgroundColor: 'color-mix(in srgb, var(--accent) 8%, var(--bg-surface))',
+                          borderColor: 'color-mix(in srgb, var(--accent) 22%, var(--border-subtle))',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        الخطوة الجاية (5 دقايق): {diagnosis.quickAction}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })()}
