@@ -8,9 +8,9 @@ import {
   ClipboardCheck,
   Clock,
   FileText,
-  Flame,
+  ArrowLeft,
+  ArrowUpLeft,
   GraduationCap,
-  PlayCircle,
 } from 'lucide-react';
 import SubjectChaptersPlan from './SubjectChaptersPlan';
 import content from '@/data/content.json';
@@ -33,6 +33,7 @@ interface ActiveSubjectLecturesSectionProps {
   selectedDoctor: string;
   onSelectDoctor: (doc: string) => void;
   isLoadingLectures: boolean;
+  lecturesFailed: boolean;
   cohortMomentum: CohortMomentumMap;
   isGirls: boolean;
   isDark: boolean;
@@ -52,7 +53,7 @@ function getShortFileLabel(category: string, title: string): string {
     return 'امتحان محلول';
   }
   if (category === 'guide') return 'دليل تقفيل';
-  return title.length > 22 ? title.slice(0, 22).trim() + '…' : title;
+  return title;
 }
 
 export default function ActiveSubjectLecturesSection({
@@ -62,6 +63,7 @@ export default function ActiveSubjectLecturesSection({
   selectedDoctor,
   onSelectDoctor,
   isLoadingLectures,
+  lecturesFailed,
   cohortMomentum,
   isGirls,
   isDark,
@@ -149,31 +151,31 @@ export default function ActiveSubjectLecturesSection({
 
   const todayISO = getCairoDateISO();
   const examDays = finalsSub ? daysUntil(finalsSub.examDate, todayISO) : null;
-  const isUrgent = examDays !== null && examDays >= 0 && examDays <= 3;
   const subjectBooks = getBooksForSubject(Number(activeSubject?.id));
   const hasQuickFiles = Boolean((finalsSub && finalsSub.files.length > 0) || subjectBooks.length > 0);
   const populatedDoctors = (activeSubject?.doctors || []).filter(
     (doc) => allTermLectures.some((l) => l.doctor === doc)
   );
 
+  const ready = (lec: PortalLectureItem) =>
+    lec.is_ready ?? (lec.status === 'completed' && (lec.study_resources_count || lec.assets_count) > 0);
+  const practice = (lec: PortalLectureItem) =>
+    lec.status === 'completed' && lec.has_quiz && !lec.has_audio && !lec.has_video && !lec.has_guide && !lec.has_flashcards;
+  const termRows = populatedDoctors.length === 1 ? allTermLectures : filteredTermLectures;
+  const start = (visibleSection === 'term' ? termRows : examNightLectures).find(ready);
+  const firstVideo = visibleSection === 'chapters'
+    ? finalsSub?.chapters.find(chapter => chapter.videos.length)?.videos[0]
+    : undefined;
+  const quiz = examNightLectures.find(lec => ready(lec) && practice(lec));
   const renderLectureRow = (
     lec: PortalLectureItem,
     displayNumber: number,
     variant: 'exam-night' | 'term'
   ) => {
-    const isReady =
-      lec.is_ready !== undefined
-        ? lec.is_ready
-        : lec.status === 'completed' && (lec.study_resources_count || lec.assets_count) > 0;
+    const isReady = ready(lec);
     const resourceCount =
       lec.study_resources_count !== undefined ? lec.study_resources_count : lec.assets_count;
-    const isQuizOnly =
-      lec.status === 'completed' &&
-      Boolean(lec.has_quiz) &&
-      !lec.has_audio &&
-      !lec.has_video &&
-      !lec.has_guide &&
-      !lec.has_flashcards;
+    const isQuizOnly = practice(lec);
     const isVideoSeries =
       lec.status === 'completed' &&
       !lec.has_audio &&
@@ -195,41 +197,24 @@ export default function ActiveSubjectLecturesSection({
 
     const rowBody = (
       <div
-        className={`flex items-center gap-3.5 py-3.5 px-3 transition-colors min-w-0 rounded-lg ${
+        className={`flex items-center gap-3 sm:gap-5 py-4 sm:py-5 transition-colors min-w-0 ${
           isReady ? 'hover:bg-[var(--bg-surface)]/70 active:opacity-90' : 'opacity-60'
         }`}
       >
-        {/* Clean typographic index number (no heavy gray box) */}
-        <div
-          className="w-7 flex items-center justify-center shrink-0 font-mono font-bold text-xs sm:text-sm tabular-nums"
-          style={{
-            color: isQuizOnly
-              ? 'var(--status-warn)'
-              : isExamCard
-              ? 'var(--accent)'
-              : 'var(--text-muted)',
-          }}
-          dir="ltr"
-        >
-          {isQuizOnly ? (
-            <ClipboardCheck className="w-4 h-4" />
-          ) : isExamCard ? (
-            <Flame className="w-4 h-4" />
-          ) : (
-            String(displayNumber).padStart(2, '0')
-          )}
+        <div className="w-7 shrink-0 text-center font-num text-[17px] font-medium text-[var(--accent)]" dir="ltr">
+          {isQuizOnly ? <ClipboardCheck size={19} className="mx-auto" /> : String(displayNumber).padStart(2, '0')}
         </div>
 
         {/* Title + single quiet metadata line */}
         <div className="min-w-0 flex-1 space-y-0.5">
           <h4
-            className="text-sm sm:text-[15px] font-bold leading-snug line-clamp-2 transition-colors group-hover:text-[var(--accent)]"
+            className="text-[16px] sm:text-[17px] font-bold leading-[1.7] [overflow-wrap:anywhere] transition-colors group-hover:text-[var(--accent)]"
             style={{ color: 'var(--text-primary)' }}
           >
-            {lec.title}
+            {isExamCard ? lec.title.replace(/^ليلة الامتحان\s*[\(（][\d٠-٩]+[\)）]\s*[:：]\s*/, '') || lec.title : lec.title}
           </h4>
           <div
-            className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] sm:text-xs font-medium"
+            className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] mt-1 font-medium"
             style={{ color: 'var(--text-muted)' }}
           >
             <span className={isQuizOnly ? 'font-bold' : ''} style={isQuizOnly ? { color: 'var(--status-warn)' } : undefined}>
@@ -276,43 +261,49 @@ export default function ActiveSubjectLecturesSection({
   };
 
   return (
-    <section id="active-subject-lectures" className="scroll-mt-16 space-y-4">
-      {/* Flat Exam Meta + Side-by-Side Quick PDF Bar (no outer card wrapper) */}
-      {(finalsSub || hasQuickFiles) && (
-        <div
-          className="pb-3 border-b space-y-2"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          {finalsSub && (
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-1.5 min-w-0" style={{ color: 'var(--text-secondary)' }}>
-                <span className="font-bold truncate">{finalsSub.doctor}</span>
-                <span className="opacity-40">·</span>
-                <span className="shrink-0">{formatArabicDateFull(finalsSub.examDate)}</span>
-              </div>
-              {examDays !== null && (
-                <span
-                  className="px-2 py-0.5 rounded-full font-extrabold text-[11px] sm:text-[12px] tabular-nums shrink-0"
-                  style={{
-                    backgroundColor: isUrgent ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
-                    color: isUrgent ? 'var(--status-urgent)' : 'var(--text-secondary)',
-                  }}
-                >
-                  {examDays > 0 ? `باقي ${examDays} يوم` : examDays === 0 ? 'الامتحان اليوم' : 'انتهى'}
-                </span>
-              )}
-            </div>
-          )}
-
-          {hasQuickFiles && (
-            <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
+    <section id="active-subject-lectures" className="grid items-start gap-5 lg:grid-cols-[35%_1fr] lg:gap-12">
+      <aside className="min-w-0 lg:pe-9 lg:border-e lg:border-[var(--border-subtle)]">
+        {finalsSub && examDays !== null && (
+          <div className="flex flex-wrap items-center gap-x-3 text-[14px] font-semibold">
+            <span className="flex items-center gap-2 font-bold text-[var(--accent)]">
+              <span className="w-6 border-t-2"/>
+              {examDays < 0 ? 'انتهى الامتحان' : examDays === 0 ? 'الامتحان اليوم' : examDays === 1 ? 'الامتحان بكرة' :
+                examDays === 2 ? 'الامتحان بعد يومين' : `الامتحان بعد ${examDays} ${examDays <= 10 ? 'أيام' : 'يوم'}`}
+            </span>
+            <time dateTime={finalsSub.examDate} className="text-[var(--text-secondary)]">{formatArabicDateFull(finalsSub.examDate)}</time>
+          </div>
+        )}
+        <h1 className="font-display font-bold text-[36px] sm:text-[46px] leading-[1.4] text-balance mt-3 [overflow-wrap:anywhere]">{activeSubject.name}</h1>
+        <p className="text-[14px] text-[var(--text-secondary)]">{activeSubject.canonicalDoctor || finalsSub?.doctor}</p>
+        {firstVideo && finalsSub && (
+          <Link href={`/watch?s=${finalsSub.subjectId}&v=${encodeURIComponent(firstVideo.id)}`}
+            className="inline-flex mt-4 lg:mt-6 items-center gap-4 min-h-[48px] px-5 rounded-lg text-[16px] font-bold bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]">
+            شاهد أول شرح <ArrowLeft size={19} />
+          </Link>
+        )}
+        {start && visibleSection !== 'chapters' && (
+          <div className="mt-4 lg:mt-6 flex items-center flex-wrap gap-x-5 gap-y-1">
+            <Link href={`/lecture?id=${start.id}`} className="inline-flex items-center justify-center gap-4 min-h-[48px] px-5 rounded-lg text-[16px] font-bold bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]">
+              {practice(start) ? 'ابدأ التدريب' : visibleSection === 'term' ? 'ابدأ المذاكرة' : 'ابدأ المراجعة'} <ArrowLeft size={19} />
+            </Link>
+            {quiz && quiz.id !== start.id && (
+              <Link href={`/lecture?id=${quiz.id}`} className="inline-flex items-center gap-2 min-h-[44px] text-[15px] font-bold text-[var(--accent)] hover:underline">
+                <ClipboardCheck size={18} /> اختبر نفسك
+              </Link>
+            )}
+          </div>
+        )}
+        {hasQuickFiles && (
+          <div className="mt-4 lg:mt-8 border-t border-[var(--border-strong)] pt-2 lg:pt-4">
+            <h2 className="hidden lg:block font-display text-[26px] font-bold mb-2">ملفات المادة</h2>
+            <div className="flex flex-wrap justify-between gap-x-3 lg:flex-col lg:divide-y lg:divide-[var(--border-subtle)]">
               {finalsSub?.files.slice(0, 2).map((file) => {
                 const label = getShortFileLabel(file.category, file.title);
-                const isZatouna = file.category === 'zatouna';
                 return (
                   <a
                     key={file.key}
                     href={file.url}
+                    title={file.title}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() =>
@@ -323,15 +314,10 @@ export default function ActiveSubjectLecturesSection({
                         source: 'subject_page_compact',
                       })
                     }
-                    className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 min-h-[36px] rounded-[8px] border text-[11.5px] sm:text-xs font-bold transition-opacity hover:opacity-85 min-w-0"
-                    style={{
-                      backgroundColor: isZatouna ? 'var(--accent-soft)' : 'var(--bg-inset)',
-                      borderColor: isZatouna ? 'var(--accent)' : 'var(--border-strong)',
-                      color: isZatouna ? 'var(--accent)' : 'var(--text-primary)',
-                    }}
+                    className="inline-flex items-center gap-1.5 lg:gap-3 min-h-[44px] lg:min-h-[54px] text-[14px] lg:text-[15px] font-semibold text-[var(--accent)] hover:underline"
                   >
                     <FileText className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{label}</span>
+                    <span>{label}</span><ArrowUpLeft className="hidden lg:block ms-auto" size={16} />
                   </a>
                 );
               })}
@@ -342,103 +328,38 @@ export default function ActiveSubjectLecturesSection({
                   <a
                     key={book.id}
                     href={book.url}
+                    title={book.title}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 min-h-[36px] rounded-[8px] border text-[11.5px] sm:text-xs font-semibold transition-colors hover:border-[var(--border-strong)] min-w-0"
-                    style={{
-                      backgroundColor: 'transparent',
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-secondary)',
-                    }}
+                    className="inline-flex items-center gap-1.5 lg:gap-3 min-h-[44px] lg:min-h-[54px] text-[14px] lg:text-[15px] font-semibold text-[var(--accent)] hover:underline"
                   >
                     <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{bookLabel}</span>
+                    <span>{bookLabel}</span><ArrowUpLeft className="hidden lg:block ms-auto" size={16} />
                   </a>
                 );
               })}
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+      </aside>
 
-      {/* Unified Segmented Tab Switcher (Exam-Night | Chapters Plan | Term) */}
-      {availableTabs.length > 1 && (
-        <div
-          className={`p-1 rounded-xl grid gap-1 ${
-            availableTabs.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
-          }`}
-          style={{
-            backgroundColor: 'var(--bg-inset)',
-          }}
-          role="tablist"
-          aria-label="أقسام المادة"
-        >
-          {hasExamNight && (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={visibleSection === 'exam-night'}
-              onClick={() => setActiveSection('exam-night')}
-              className="min-h-[38px] sm:min-h-[42px] px-2 sm:px-3 rounded-lg text-[11.5px] sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap"
-              style={{
-                backgroundColor: visibleSection === 'exam-night' ? 'var(--bg-surface)' : 'transparent',
-                color: visibleSection === 'exam-night' ? 'var(--text-primary)' : 'var(--text-muted)',
-                boxShadow: visibleSection === 'exam-night' ? 'var(--card-shadow)' : 'none',
-              }}
-            >
-              <Flame className="w-3.5 h-3.5 shrink-0" style={{ color: visibleSection === 'exam-night' ? 'var(--accent)' : undefined }} />
-              <span>ليالي الامتحان</span>
-              <span className="text-[11px] opacity-70 tabular-nums">
-                {examNightLectures.length + (activeSubject.id === 3 ? 2 : 0)}
-              </span>
-            </button>
-          )}
-          {hasSpecialtyVideos && finalsSub && (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={visibleSection === 'chapters'}
-              onClick={() => setActiveSection('chapters')}
-              className="min-h-[38px] sm:min-h-[42px] px-2 sm:px-3 rounded-lg text-[11.5px] sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap"
-              style={{
-                backgroundColor: visibleSection === 'chapters' ? 'var(--bg-surface)' : 'transparent',
-                color: visibleSection === 'chapters' ? 'var(--text-primary)' : 'var(--text-muted)',
-                boxShadow: visibleSection === 'chapters' ? 'var(--card-shadow)' : 'none',
-              }}
-            >
-              <PlayCircle className="w-3.5 h-3.5 shrink-0" style={{ color: visibleSection === 'chapters' ? 'var(--accent)' : undefined }} />
-              <span>شروحات يوتيوب</span>
-              <span className="text-[11px] opacity-70 tabular-nums">
-                {specialtyVideoCount}
-              </span>
-            </button>
-          )}
-          {hasTerm && (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={visibleSection === 'term'}
-              onClick={() => setActiveSection('term')}
-              className="min-h-[38px] sm:min-h-[42px] px-2 sm:px-3 rounded-lg text-[11.5px] sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap"
-              style={{
-                backgroundColor: visibleSection === 'term' ? 'var(--bg-surface)' : 'transparent',
-                color: visibleSection === 'term' ? 'var(--text-primary)' : 'var(--text-muted)',
-                boxShadow: visibleSection === 'term' ? 'var(--card-shadow)' : 'none',
-              }}
-            >
-              <BookOpen className="w-3.5 h-3.5 shrink-0" />
-              <span>الترم</span>
-              <span className="text-[11px] opacity-70 tabular-nums">
-                {allTermLectures.length}
-              </span>
-            </button>
-          )}
-        </div>
-      )}
+      <div className="min-w-0 space-y-3">
+        {availableTabs.length > 0 && (
+          <div className="flex items-stretch gap-3 sm:gap-8 border-b border-[var(--border-strong)]" role="tablist" aria-label="أقسام المادة">
+            {availableTabs.map(tab => (
+              <button type="button" key={tab} role="tab" aria-selected={tab === visibleSection}
+                onClick={() => setActiveSection(tab)}
+                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 border-b-[3px] border-transparent text-[14px] sm:text-[17px] font-bold text-[var(--text-muted)] aria-selected:text-[var(--accent)] aria-selected:border-[var(--accent)]">
+                {tab === 'exam-night' ? 'ليالي الامتحان' : tab === 'chapters' ? 'شروحات يوتيوب' : 'الترم'}
+                <span className="font-num text-[13px]">{tab === 'exam-night' ? examNightLectures.length + (activeSubject.id === 3 ? 2 : 0) : tab === 'term' ? allTermLectures.length : specialtyVideoCount}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
       {/* Doctor Tracks Switcher (term tab only, only when 2+ tracks actually have term lectures) */}
       {visibleSection === 'term' && populatedDoctors.length > 1 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
+        <div className="flex flex-wrap items-center gap-2 pb-0.5">
           {populatedDoctors.map((doc) => {
             const isSelected = selectedDoctor === doc;
             const count = allTermLectures.filter((l) => l.doctor === doc).length;
@@ -446,16 +367,17 @@ export default function ActiveSubjectLecturesSection({
             return (
               <button
                 key={doc}
+                aria-pressed={isSelected}
                 type="button"
                 onClick={() => onSelectDoctor(doc)}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-xl text-xs font-bold border transition-colors cursor-pointer"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg text-[14px] font-bold border transition-colors cursor-pointer"
                 style={{
                   backgroundColor: isSelected ? 'var(--accent-soft)' : 'var(--bg-surface)',
                   borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)',
                   color: isSelected ? 'var(--accent)' : 'var(--text-secondary)',
                 }}
               >
-                <span>{track.label}</span>
+                <span>{track.label}{track.label !== doc && ` · ${doc}`}</span>
                 <span className="text-[12px] opacity-75 tabular-nums">{count}</span>
               </button>
             );
@@ -465,9 +387,11 @@ export default function ActiveSubjectLecturesSection({
 
       {/* Editorial Connected Content Area */}
       {visibleSection === 'chapters' && finalsSub ? (
-        <SubjectChaptersPlan subject={finalsSub} />
+        <div className="[&_a_.truncate]:whitespace-normal [&_a_.truncate]:overflow-visible [&_a]:min-h-[44px]">
+          <SubjectChaptersPlan subject={finalsSub} />
+        </div>
       ) : isLoadingLectures && allNonFailedLectures.length === 0 ? (
-        <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+        <div className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]">
           {[1, 2, 3, 4].map((n) => (
             <div key={n} className="py-4 px-3 animate-pulse flex items-center gap-3.5">
               <div className="w-6 h-4 rounded bg-gray-500/15 shrink-0" />
@@ -478,6 +402,8 @@ export default function ActiveSubjectLecturesSection({
             </div>
           ))}
         </div>
+      ) : lecturesFailed && subjectLectures.length === 0 ? (
+        <p role="alert" className="text-center py-12">تعذّر تحميل المحاضرات. حاول تاني بعد شوية.</p>
       ) : allNonFailedLectures.length === 0 ? (
         <div
           className="text-center py-12 px-4 rounded-2xl border border-dashed"
@@ -566,46 +492,12 @@ export default function ActiveSubjectLecturesSection({
               </Link>
             </div>
           )}
-          <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+          <div className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]">
             {examNightLectures.map((lec, i) => renderLectureRow(lec, i + 1, 'exam-night'))}
           </div>
 
-          {finalsSub && finalsSub.files.length > 2 && (
-            <div className="pt-1 space-y-1.5">
-              <div className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
-                ملفات ومراجعات إضافية PDF
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {finalsSub.files.slice(2).map((file) => (
-                  <a
-                    key={file.key}
-                    href={file.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() =>
-                      trackFinalsActivity('finals_pdf_open', {
-                        subjectId: finalsSub.subjectId,
-                        fileKey: file.key,
-                        category: file.category,
-                        source: 'subject_page_extra',
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 px-2.5 min-h-[34px] rounded-[8px] border text-xs font-semibold transition-colors hover:border-[var(--border-strong)]"
-                    style={{
-                      backgroundColor: 'var(--bg-surface)',
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    <FileText className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                    <span>{file.title}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
-      ) : filteredTermLectures.length === 0 ? (
+      ) : termRows.length === 0 ? (
         <div
           className="text-center py-10 px-4 rounded-2xl border border-dashed"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
@@ -617,11 +509,42 @@ export default function ActiveSubjectLecturesSection({
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
-          {filteredTermLectures.map((lec) => renderLectureRow(lec, lec.lecture_num, 'term'))}
+        <div className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]">
+          {termRows.map((lec) => renderLectureRow(lec, lec.lecture_num, 'term'))}
         </div>
       )}
 
+          {finalsSub && finalsSub.files.length > 2 && (
+            <div className="pt-5 space-y-2">
+              <div className="text-[17px] font-bold" style={{ color: 'var(--text-muted)' }}>
+                ملفات ومراجعات إضافية PDF
+              </div>
+              <div className="flex flex-col divide-y divide-[var(--border-subtle)]">
+                {finalsSub.files.slice(2).map((file) => (
+                  <a
+                    key={file.key}
+                    href={file.url}
+                    title={file.title}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackFinalsActivity('finals_pdf_open', {
+                        subjectId: finalsSub.subjectId,
+                        fileKey: file.key,
+                        category: file.category,
+                        source: 'subject_page_extra',
+                      })
+                    }
+                    className="inline-flex items-center gap-3 py-3 min-h-[48px] text-[15px] font-semibold text-[var(--accent)] hover:underline"
+                  >
+                    <FileText className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                    <span>{file.title}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+      </div>
       {/* Keep unused persona vars referenced cleanly without visual noise */}
       <span className="hidden" data-persona={isGirls ? 'girls' : 'boys'} data-mode={isDark ? 'dark' : 'light'} />
     </section>

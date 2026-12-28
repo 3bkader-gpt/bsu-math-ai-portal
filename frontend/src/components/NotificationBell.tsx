@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Bell, CheckCheck, Sparkles, ExternalLink, X, Smartphone, Volume2 } from 'lucide-react';
 import { getApiUrl } from '@/lib/api';
+import { startVisibilityAwarePolling } from '@/lib/visibilityPolling';
 import {
   isPushNotificationSupported,
   getPushPermissionState,
@@ -89,12 +90,10 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
   };
 
   useEffect(() => {
-    fetchNotifications();
     // Silently associate push subscription token with student profile if permission was previously granted
     syncPushSubscriptionProfile();
-    // Poll every 60 seconds
-    const interval = setInterval(fetchNotifications, 60000);
-    return () => clearInterval(interval);
+    // Poll every 60 seconds while visible; pause when hidden and refresh promptly on return
+    return startVisibilityAwarePolling(fetchNotifications, 60000);
   }, []);
 
   // Close dropdown when clicking outside

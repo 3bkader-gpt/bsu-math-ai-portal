@@ -39,6 +39,8 @@ export function MistakeNotebookModal({
     awardedXp: number;
     boxLevel: number;
   } | null>(null);
+  const [reviewingItem, setReviewingItem] = useState<(typeof dueItems)[number] | null>(null);
+  const advanceTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -47,14 +49,35 @@ export function MistakeNotebookModal({
       setCardStartTs(Date.now());
       setSpeedWarning(null);
       setLastFeedback(null);
+      setReviewingItem(null);
+      setIsSubmitting(false);
       refresh();
+    } else if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
     }
+    return () => {
+      if (advanceTimerRef.current) {
+        clearTimeout(advanceTimerRef.current);
+        advanceTimerRef.current = null;
+      }
+    };
   }, [isOpen, refresh]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  const currentItem = dueItems[currentIndex];
-  const hasItems = dueItems.length > 0;
+  const safeIndex = dueItems.length > 0 ? Math.min(currentIndex, dueItems.length - 1) : 0;
+  const currentItem = reviewingItem ?? dueItems[safeIndex];
+  const hasItems = Boolean(currentItem);
   const totalInBoxes = [1, 2, 3, 4, 5].reduce(
     (acc, box) => acc + (summary.boxCounts[box] || 0),
     0
@@ -71,13 +94,15 @@ export function MistakeNotebookModal({
   const handleReviewAnswer = async (isCorrect: boolean) => {
     if (!currentItem || isSubmitting) return;
 
+    const itemSnapshot = currentItem;
     const durationMs = Math.max(500, Date.now() - cardStartTs);
     const isFast = durationMs < 3000;
     setIsSubmitting(true);
+    setReviewingItem(itemSnapshot);
     setSpeedWarning(null);
 
     try {
-      const res = await submitReview(currentItem.question_hash, isCorrect, durationMs);
+      const res = await submitReview(itemSnapshot.question_hash, isCorrect, durationMs);
 
       if (isCorrect && isFast) {
         setSpeedWarning(
@@ -97,18 +122,19 @@ export function MistakeNotebookModal({
       });
 
       // Move to next card or wrap up
-      setTimeout(() => {
+      advanceTimerRef.current = setTimeout(() => {
+        advanceTimerRef.current = null;
+        setReviewingItem(null);
         setIsRevealed(false);
         setLastFeedback(null);
         setSpeedWarning(null);
         setCardStartTs(Date.now());
-        if (currentIndex >= dueItems.length - 1) {
-          setCurrentIndex(0);
-        }
+        setCurrentIndex(0);
         setIsSubmitting(false);
       }, 2000);
     } catch (err: any) {
       console.error('[MistakeNotebook] Review error:', err);
+      setReviewingItem(null);
       setIsSubmitting(false);
     }
   };
@@ -167,7 +193,9 @@ export function MistakeNotebookModal({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="إغلاق كراسة الأخطاء"
             className="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
             style={{ color: 'var(--text-muted)' }}
           >
@@ -260,7 +288,7 @@ export function MistakeNotebookModal({
             <div className="space-y-5 animate-fade-in w-full">
               {/* Progress pill */}
               <div className="flex items-center justify-between text-xs font-bold text-gray-500">
-                <span>سؤال {currentIndex + 1} من {dueItems.length} مستحق للمراجعة</span>
+                <span>سؤال {safeIndex + 1} من {Math.max(dueItems.length, 1)} مستحق للمراجعة</span>
                 <span className="px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-500 font-black">
                   مستوى الصندوق: {currentItem.box_level}
                 </span>
@@ -345,9 +373,9 @@ export function MistakeNotebookModal({
                       <MathRenderer text={currentItem.correct_answer} />
                     </div>
                     {currentItem.explanation && (
-                      <p className="text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300 pt-1 border-t border-emerald-500/20">
-                        {currentItem.explanation}
-                      </p>
+                      <div className="text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300 pt-1 border-t border-emerald-500/20">
+                        <MathRenderer text={currentItem.explanation} />
+                      </div>
                     )}
                   </div>
 

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import ThemeToggle from '@/components/ThemeToggle';
 import NotificationBell from '@/components/NotificationBell';
 import content from '@/data/content.json';
-import { Search, GraduationCap, Lock, Menu, BookOpen } from 'lucide-react';
+import { GraduationCap, Lock, Menu } from 'lucide-react';
 import DeveloperCreditsPill from '@/components/DeveloperCreditsPill';
 import {
   getStudentProfileLocal,
@@ -61,7 +61,6 @@ export default function Home() {
   const {
     subjects,
     selectedSemester,
-    activeSubjectId,
     setActiveSubjectId,
     searchQuery,
     setSearchQuery,
@@ -169,34 +168,33 @@ export default function Home() {
       }}
       className="min-h-screen flex flex-col transition-colors duration-200"
     >
-      {/* Top Academic Header — Clean & Uncluttered (max 3 action items; secondary tools live in ☰) */}
       <header
         style={{
-          backgroundColor: 'var(--bg-surface-translucent)',
+          backgroundColor: 'var(--bg-canvas)',
           borderColor: 'var(--border-subtle)',
         }}
-        className={`sticky top-0 z-40 border-b md:backdrop-blur-md transition-all duration-300 ease-in-out ${
+        className={`sticky top-0 z-40 border-b transition-all duration-300 ease-in-out ${
           isHeaderVisible
             ? 'translate-y-0 opacity-100'
             : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-12 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="max-w-[1160px] mx-auto px-4 sm:px-8 h-[68px] sm:h-[84px] flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <div
               style={{
                 backgroundColor: 'var(--bg-inset)',
                 color: 'var(--text-primary)',
               }}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-[8px] flex items-center justify-center shrink-0"
+              className="w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shrink-0"
             >
               <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="shrink-0">
-              <h1 className="font-extrabold text-[13.5px] sm:text-base tracking-tight leading-tight whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
+              <h1 className="font-extrabold text-[16px] sm:text-[19px] tracking-tight leading-tight whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
                 منصة المنهج
               </h1>
-              <p className="text-[11px] sm:text-xs font-medium leading-tight whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-[11px] sm:text-[13px] mt-1 font-medium leading-tight whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
                 <span className="sm:hidden">تربية بني سويف · رياضيات</span>
                 <span className="hidden sm:inline">
                   كلية التربية · الفرقة الثانية · رياضيات
@@ -205,7 +203,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-0 sm:gap-2 shrink-0 [&_button]:min-h-[44px] [&_button]:min-w-[44px] [&>button]:!bg-transparent [&>div>button]:!bg-transparent">
             <NotificationBell isGirls={isGirls} isDark={isDark} />
             <ThemeToggle />
             <button
@@ -215,94 +213,34 @@ export default function Home() {
                 backgroundColor: 'var(--bg-inset)',
                 color: 'var(--text-primary)',
               }}
-              className="w-9 h-9 sm:w-11 sm:h-11 rounded-[8px] flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
+              className="w-11 h-11 rounded-[8px] flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
               title="القائمة وأدوات المذاكرة"
               aria-label="القائمة وأدوات المذاكرة"
             >
-              <Menu className="w-4 h-4 sm:w-5 sm:h-5" />
+              <Menu className="w-5 h-5" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Focused Content Hero — Compact on mobile so Finals + Subjects appear above the fold */}
-      <section
-        style={{ borderColor: 'var(--border-subtle)' }}
-        className="border-b"
-      >
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-5 flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-3.5">
-          <div className="text-right space-y-0.5 sm:space-y-1 min-w-0">
-            <h2
-              className="font-display text-[18px] sm:text-[30px] font-bold tracking-tight leading-[1.25]"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {subjects.filter((s) => (s.semester ?? 1) === 1).length} مادة — محاضرات وملخصات وامتحانات
-            </h2>
-            <p
-              className="text-[11.5px] sm:text-[13px] font-medium font-num flex flex-wrap items-center gap-x-2 gap-y-0.5"
-              style={{ color: 'var(--text-muted)' }}
-              suppressHydrationWarning
-            >
-              <span>
-                {hydrated
-                  ? `مستواك ${level} · ${totalXp} نقطة · ${currentStreak} يوم متواصل`
-                  : 'مستواك 1 · 0 نقطة · 0 يوم متواصل'}
-              </span>
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3.5 w-full md:w-auto shrink-0">
-            <div className="relative flex-1 sm:flex-none sm:w-64 lg:w-72">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isGirls ? content.personas.girls.searchPlaceholder : content.personas.boys.searchPlaceholder}
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-primary)',
-                }}
-                className="w-full pr-8 sm:pr-9 pl-3 min-h-[36px] sm:min-h-[40px] rounded-[8px] border text-[12.5px] sm:text-[13px] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
-              />
-              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--text-muted)' }} />
-            </div>
-
-            <Link
-              href="/books"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-0 min-h-[36px] sm:min-h-0 rounded-[8px] sm:rounded-none border sm:border-0 text-[12px] sm:text-[13px] font-semibold transition-colors hover:text-[var(--accent)] shrink-0 whitespace-nowrap"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              <BookOpen className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-              <span className="sm:hidden">الكتب PDF</span>
-              <span className="hidden sm:inline underline underline-offset-4 decoration-[var(--border-strong)]">
-                كتب الدكاترة PDF
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Content Layout — Quiet Resume Strip -> Editorial Subjects Index */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-3.5 sm:space-y-5" suppressHydrationWarning>
-        <SmartResumeCard />
-
+      <main className="flex-1 max-w-[1160px] w-full mx-auto px-4 sm:px-8">
         <SubjectsCatalogSection
           subjects={subjects}
           filteredSubjects={filteredSubjects}
           selectedSemester={selectedSemester}
           onSemesterChange={handleSemesterChange}
-          activeSubjectId={activeSubjectId}
           onSelectSubject={handleSelectSubject}
           isLoadingSubjects={isLoadingSubjects}
           searchQuery={searchQuery}
-          isGirls={isGirls}
-          isDark={isDark}
-        />
+          onSearch={setSearchQuery}
+        >
+          <SmartResumeCard />
+        </SubjectsCatalogSection>
+        {hydrated && (
+          <p className="mt-6 text-center text-[13px] text-[var(--text-muted)]">
+            {subjects.filter(s => (s.semester ?? 1) === selectedSemester).length} مادة · مستواك {level} · {totalXp} نقطة · {currentStreak} يوم متواصل
+          </p>
+        )}
       </main>
 
       {/* Quiet Editorial Footer */}
@@ -313,7 +251,7 @@ export default function Home() {
         }}
         className="mt-12 border-t py-6 px-4 transition-colors"
       >
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+        <div className="max-w-[1160px] sm:px-8 mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
           <DeveloperCreditsPill
             isGirls={isGirls}
             onClick={() => setIsDevCreditsOpen(true)}

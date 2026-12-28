@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight, Menu } from 'lucide-react';
@@ -25,19 +25,18 @@ function readSubjectIdFromUrl(): number | null {
 }
 
 export default function SubjectDetailPage() {
-  const [urlSubjectId, setUrlSubjectId] = useState<number | null>(null);
+  const [urlSubjectId, setUrlSubjectId] = useState<number | null | undefined>(null);
   const [currentPersona, setCurrentPersona] = useState<'boys' | 'girls'>('boys');
   const [currentMode, setCurrentMode] = useState<'light' | 'dark'>('light');
-  const activePillRef = useRef<HTMLButtonElement | null>(null);
   const isHeaderVisible = useSmartHeaderVisibility({ threshold: 12, topBoundary: 25 });
 
   useEffect(() => {
     const initial = readSubjectIdFromUrl();
-    if (initial !== null) setUrlSubjectId(initial);
+    setUrlSubjectId(initial ?? undefined);
 
     const onPopState = () => {
       const next = readSubjectIdFromUrl();
-      if (next !== null) setUrlSubjectId(next);
+      setUrlSubjectId(next ?? undefined);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -67,7 +66,8 @@ export default function SubjectDetailPage() {
   const {
     subjects,
     activeSubjectId,
-    setActiveSubjectId,
+    lecturesFailed,
+    isLoadingSubjects,
     selectedDoctor,
     setSelectedDoctor,
     subjectLectures,
@@ -91,15 +91,8 @@ export default function SubjectDetailPage() {
 
   const term1Subjects = subjects.filter((s) => (s.semester ?? 1) === (activeSubject?.semester ?? 1));
 
-  useEffect(() => {
-    if (activePillRef.current) {
-      activePillRef.current.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
-  }, [activeSubjectId]);
-
   const handleSwitchSubject = (nextId: number) => {
     setUrlSubjectId(nextId);
-    setActiveSubjectId(nextId);
     try {
       const url = new URL(window.location.href);
       url.searchParams.set('id', String(nextId));
@@ -116,40 +109,28 @@ export default function SubjectDetailPage() {
       {/* Top Navigation Header */}
       <header
         style={{
-          backgroundColor: 'var(--bg-surface-translucent)',
+          backgroundColor: 'var(--bg-canvas)',
           borderColor: 'var(--border-subtle)',
         }}
-        className={`sticky top-0 z-40 border-b md:backdrop-blur-md transition-all duration-300 ease-in-out ${
+        className={`sticky top-0 z-40 border-b transition-all duration-300 ease-in-out ${
           isHeaderVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="max-w-[1160px] mx-auto px-4 sm:px-8 h-[64px] sm:h-[76px] flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold transition-colors hover:border-[var(--border-strong)] group shrink-0"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
-            >
-              <ArrowRight
-                className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform shrink-0"
-                style={{ color: 'var(--accent)' }}
-              />
-              <span className="hidden sm:inline">كل المواد</span>
-              <span className="sm:hidden">رجوع</span>
+            <Link href="/" className="inline-flex items-center gap-2 min-h-[44px] font-bold text-[15px] text-[var(--accent)]">
+              <ArrowRight size={19} /> كل المواد
             </Link>
-
-            <div className="flex items-center gap-2 min-w-0">
-              <h1 className="font-extrabold text-sm sm:text-base truncate" style={{ color: 'var(--text-primary)' }}>
-                {activeSubject?.name || 'تفاصيل المادة'}
-              </h1>
-            </div>
+            {term1Subjects.length > 0 && (
+              <select aria-label="تبديل المادة" value={activeSubjectId ?? ''}
+                onChange={event => handleSwitchSubject(Number(event.target.value))}
+                className="hidden md:block max-w-[340px] min-h-[44px] border-s border-[var(--border-subtle)] ps-4 ms-3 bg-[var(--bg-canvas)] text-[15px] font-semibold">
+                {term1Subjects.map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
+              </select>
+            )}
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0 [&>div>button]:!bg-transparent [&>div>button]:min-h-[44px] [&>div>button]:min-w-[44px]">
             <NotificationBell isGirls={isGirls} isDark={isDark} />
             <ThemeToggle />
             <button
@@ -160,7 +141,7 @@ export default function SubjectDetailPage() {
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--accent)',
               }}
-              className="w-11 h-11 rounded-xl border flex items-center justify-center transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
+              className="min-w-[44px] min-h-[44px] !bg-transparent flex items-center justify-center transition-colors hover:border-[var(--border-strong)] cursor-pointer shrink-0"
               title="القائمة وأدوات المذاكرة"
               aria-label="القائمة وأدوات المذاكرة"
             >
@@ -170,48 +151,15 @@ export default function SubjectDetailPage() {
         </div>
       </header>
 
-      {/* 1-Tap Subject Switcher Strip (desktop only — keeps mobile above-the-fold calm) */}
-      {term1Subjects.length > 0 && (
-        <div
-          className="hidden md:block border-b"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
-          }}
-        >
-          <div
-            className="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto pe-4"
-            style={{ scrollbarWidth: 'none' }}
-            role="navigation"
-            aria-label="تبديل سريع بين المواد"
-          >
-            {term1Subjects.map((sub) => {
-              const isActive = sub.id === activeSubjectId;
-              return (
-                <button
-                  key={sub.id}
-                  ref={isActive ? activePillRef : null}
-                  type="button"
-                  onClick={() => handleSwitchSubject(sub.id)}
-                  className="shrink-0 inline-flex items-center px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-                  style={{
-                    backgroundColor: isActive ? 'var(--accent-soft)' : 'transparent',
-                    color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
-                  }}
-                >
-                  <span>{sub.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Main Subject Lectures & Exam-Night Content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-6">
-        {activeSubject ? (
+      <main className="flex-1 max-w-[1160px] w-full mx-auto px-4 sm:px-8 py-5 sm:py-9">
+        {urlSubjectId === null || (!activeSubject && isLoadingSubjects) ? (
+          <p role="status" className="text-center py-12">جاري تحميل المحاضرات…</p>
+        ) : activeSubject ? (
           <ActiveSubjectLecturesSection
+            key={activeSubject.id}
             activeSubject={activeSubject}
+            lecturesFailed={lecturesFailed}
             subjectLectures={subjectLectures}
             displayedLectures={displayedLectures}
             selectedDoctor={selectedDoctor}

@@ -2,10 +2,9 @@
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
-import { Calendar, ChevronLeft } from 'lucide-react';
+import { ArrowLeft, BookOpen, Calendar, ChevronLeft, Search, X } from 'lucide-react';
 import content from '@/data/content.json';
 import { AcademicSubject } from '@/types/academic';
-import { SUBJECT_THEME_STYLES } from '@/lib/subjectMeta';
 import { toLatin } from '@/lib/finalsFormatters';
 import { EXAM_SCHEDULE_PDF_URL, daysUntil, getCairoDateISO, getFinalsSubjectById } from '@/data/finals-plan';
 import { trackFinalsActivity } from '@/lib/finalsTelemetry';
@@ -15,12 +14,11 @@ interface SubjectsCatalogSectionProps {
   filteredSubjects: AcademicSubject[];
   selectedSemester: 1 | 2;
   onSemesterChange: (sem: 1 | 2) => void;
-  activeSubjectId: number | null;
+  onSearch: (value: string) => void;
+  children: React.ReactNode;
   onSelectSubject: (id: number) => void;
   isLoadingSubjects: boolean;
   searchQuery: string;
-  isGirls: boolean;
-  isDark: boolean;
 }
 
 export default function SubjectsCatalogSection({
@@ -28,14 +26,28 @@ export default function SubjectsCatalogSection({
   filteredSubjects,
   selectedSemester,
   onSemesterChange,
-  activeSubjectId,
+  onSearch,
+  children,
   onSelectSubject,
   isLoadingSubjects,
   searchQuery,
-  isGirls,
-  isDark,
 }: SubjectsCatalogSectionProps) {
-  const todayISO = useMemo(() => getCairoDateISO(), []);
+  const [todayISO, setToday] = React.useState('');
+  React.useEffect(() => {
+    const refresh = () => setToday(getCairoDateISO());
+    refresh();
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+  const upcoming = subjects.flatMap(subject => {
+    const exam = getFinalsSubjectById(subject.id);
+    return todayISO && exam && exam.examDate >= todayISO ? [{ subject, date: exam.examDate }] : [];
+  }).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const days = upcoming ? daysUntil(upcoming.date, todayISO) : null;
   const term2Count = useMemo(
     () => subjects.filter((s) => (s.semester ?? 1) === 2).length,
     [subjects]
@@ -45,7 +57,7 @@ export default function SubjectsCatalogSection({
   const orderedSubjects = useMemo(() => {
     const rank = (sub: AcademicSubject): [number, number] => {
       const meta = getFinalsSubjectById(Number(sub.id));
-      if (!meta) return [1, 0];
+      if (!meta || !todayISO) return [1, 0];
       const d = daysUntil(meta.examDate, todayISO);
       if (d >= 0) return [0, d];
       return [2, Math.abs(d)];
@@ -58,235 +70,135 @@ export default function SubjectsCatalogSection({
     });
   }, [filteredSubjects, todayISO]);
 
+
   return (
-    <section>
-      <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-4">
-        <h3 className="text-base sm:text-xl font-extrabold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-          <span>{selectedSemester === 1 ? 'مواد الترم الأول' : 'مواد الترم الثاني'}</span>
-          <span
-            className="text-xs font-semibold tabular-nums"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            ({orderedSubjects.length})
-          </span>
-        </h3>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <a
-            href={EXAM_SCHEDULE_PDF_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() =>
-              trackFinalsActivity('finals_pdf_open', {
-                source: 'home_catalog_header',
-                fileKey: 'finals/schedule/exam_schedule_jan_2027.pdf',
-                category: 'schedule',
-              })
-            }
-            className="inline-flex items-center gap-1.5 px-2.5 min-h-[30px] rounded-[8px] border text-[11.5px] sm:text-xs font-semibold transition-colors hover:border-[var(--border-strong)]"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-            <span>الجدول PDF</span>
-          </a>
-
-          {/* Quiet Semester Switcher Tabs (auto-hidden while Semester 2 is empty) */}
-          {term2Count > 0 && (
-          <div
-            style={{
-              backgroundColor: 'var(--bg-inset)',
-            }}
-            className="inline-flex items-center p-1 rounded-[8px] shrink-0"
-          >
-            <button
-              type="button"
-              onClick={() => onSemesterChange(1)}
-              style={{
-                backgroundColor: selectedSemester === 1 ? 'var(--bg-surface)' : 'transparent',
-                color: selectedSemester === 1 ? 'var(--text-primary)' : 'var(--text-muted)',
-                boxShadow: selectedSemester === 1 ? 'var(--card-shadow)' : 'none',
-              }}
-              className="shrink-0 whitespace-nowrap px-3 min-h-[32px] rounded-[8px] text-[12px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-            >
-              <span className="shrink-0">الترم الأول</span>
-              <span className="text-[12px] opacity-70 font-num">
-                {subjects.filter((s) => (s.semester ?? 1) === 1).length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onSemesterChange(2)}
-              style={{
-                backgroundColor: selectedSemester === 2 ? 'var(--bg-surface)' : 'transparent',
-                color: selectedSemester === 2 ? 'var(--text-primary)' : 'var(--text-muted)',
-                boxShadow: selectedSemester === 2 ? 'var(--card-shadow)' : 'none',
-              }}
-              className="shrink-0 whitespace-nowrap px-3 min-h-[32px] rounded-[8px] text-[12px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-            >
-              <span className="shrink-0">الترم الثاني</span>
-              <span className="text-[12px] opacity-70 font-num">
-                {term2Count}
-              </span>
-            </button>
+    <>
+      {!todayISO && (
+        <div role="status" aria-label="جاري تحميل موعد الامتحان" className="flex min-h-[212px] sm:min-h-[320px] items-center">
+          <div className="w-3/5 space-y-4" aria-hidden="true">
+            <div className="h-4 w-28 rounded-lg bg-[var(--border-subtle)]" />
+            <div className="h-10 w-4/5 max-w-[320px] rounded-lg bg-[var(--bg-inset)]" />
+            <div className="h-5 w-36 rounded-lg bg-[var(--bg-inset)]" />
           </div>
-          )}
-        </div>
-      </div>
-
-      {isLoadingSubjects && filteredSubjects.length === 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div
-              key={i}
-              style={{ borderColor: 'var(--border-subtle)' }}
-              className="py-4 px-3 border-b animate-pulse flex items-center gap-3"
-            >
-              <div className="w-6 h-4 rounded bg-gray-500/15 shrink-0" />
-              <div className="flex-1 space-y-2">
-                <div className="h-4 w-3/4 bg-gray-500/15 rounded" />
-                <div className="h-3 w-1/2 bg-gray-500/10 rounded" />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : filteredSubjects.length === 0 ? (
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
-          }}
-          className="rounded-[14px] border p-8 sm:p-10 text-center max-w-xl mx-auto my-6 space-y-3"
-        >
-          <h4 className="text-[19px] font-bold" style={{ color: 'var(--text-primary)' }}>
-            {searchQuery
-              ? content.semesters.searchEmpty.title
-              : selectedSemester === 2
-              ? 'الترم التاني لسه فاضي'
-              : content.semesters.semester1.emptyTitle}
-          </h4>
-          <p className="text-[15px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            {searchQuery
-              ? content.semesters.searchEmpty.subtitle
-              : selectedSemester === 2
-              ? 'لما تنزل مواد الترم التاني هتلاقيها هنا.'
-              : content.semesters.semester1.emptySubtitle}
-          </p>
-          {!searchQuery && selectedSemester === 2 && (
-            <button
-              type="button"
-              onClick={() => onSemesterChange(1)}
-              className="inline-flex items-center justify-center px-4 min-h-[40px] rounded-[8px] text-[13px] font-bold cursor-pointer transition-opacity hover:opacity-90"
-              style={{
-                backgroundColor: 'var(--accent)',
-                color: 'var(--accent-fg)',
-              }}
-            >
-              ارجع للترم الأول
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-0">
-          {orderedSubjects.map((sub, idx) => {
-            const baseStyleConfig = SUBJECT_THEME_STYLES[sub.name] || {
-              charm: '',
-              badgeTag: 'مقرر دراسي',
-              darkBadge: '',
-              lightBadge: '',
-              glowColor: '',
-              boysCharm: '',
-              boysBadgeTag: 'مقرر دراسي',
-              boysDarkBadge: '',
-              boysLightBadge: '',
-              boysGlowColor: '',
-            };
-            const styleConfig =
-              sub.theme_config && typeof sub.theme_config === 'object'
-                ? { ...baseStyleConfig, ...sub.theme_config }
-                : baseStyleConfig;
-
-            // Single clean badge tag (no random emojis in either persona)
-            const activeBadgeTag = styleConfig.boysBadgeTag;
-            const indexLabel = String(idx + 1).padStart(2, '0');
-            const finalsMeta = getFinalsSubjectById(Number(sub.id));
-            const examDaysLeft = finalsMeta ? daysUntil(finalsMeta.examDate, todayISO) : null;
-            const showExamBadge = examDaysLeft !== null && examDaysLeft >= 0;
-            const isCriticalExam = examDaysLeft !== null && examDaysLeft >= 0 && examDaysLeft <= 2;
-            const isSoonExam = examDaysLeft !== null && examDaysLeft === 3;
-            // Keep vars referenced quietly without lint complaints
-            void activeSubjectId;
-            void isDark;
-            void isGirls;
-
-            return (
-              <Link
-                key={sub.id}
-                href={`/subject?id=${sub.id}`}
-                onClick={() => onSelectSubject(sub.id)}
-                className="py-3.5 sm:py-4 px-2.5 sm:px-3 border-b border-[var(--border-subtle)] text-right transition-colors flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer group min-w-0 rounded-[8px] hover:bg-[var(--bg-surface)]/70"
-              >
-                <div className="flex items-baseline gap-2.5 sm:gap-3 min-w-0 flex-1">
-                  <span
-                    className="text-[12px] font-num font-semibold shrink-0 opacity-65 group-hover:opacity-100 transition-opacity"
-                    style={{ color: 'var(--text-muted)' }}
-                    dir="ltr"
-                  >
-                    {indexLabel}
-                  </span>
-                  <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
-                    <h4
-                      className="font-bold text-[14.5px] sm:text-[15px] line-clamp-1 leading-snug transition-colors group-hover:text-[var(--accent)]"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {toLatin(sub.name)}
-                    </h4>
-                    <div
-                      className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium truncate"
-                      style={{ color: 'var(--text-muted)' }}
-                    >
-                      {sub.canonicalDoctor && <span className="truncate">{toLatin(sub.canonicalDoctor)}</span>}
-                      {sub.canonicalDoctor && activeBadgeTag && <span className="opacity-45">·</span>}
-                      {activeBadgeTag && <span className="shrink-0 opacity-85">{activeBadgeTag}</span>}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {showExamBadge && (
-                    <span
-                      className="px-2 py-0.5 rounded-full text-[11px] font-bold font-num shrink-0"
-                      suppressHydrationWarning
-                      style={{
-                        backgroundColor: isCriticalExam
-                          ? 'var(--status-urgent-bg)'
-                          : isSoonExam
-                          ? 'var(--status-warn-bg)'
-                          : 'var(--bg-inset)',
-                        color: isCriticalExam
-                          ? 'var(--status-urgent)'
-                          : isSoonExam
-                          ? 'var(--status-warn)'
-                          : 'var(--text-muted)',
-                      }}
-                    >
-                      {examDaysLeft === 0 ? 'اليوم' : `باقي ${examDaysLeft} ي`}
-                    </span>
-                  )}
-                  <ChevronLeft
-                    className="w-3.5 h-3.5 shrink-0 opacity-35 group-hover:opacity-80 group-hover:-translate-x-0.5 transition-all"
-                    style={{ color: 'var(--text-muted)' }}
-                  />
-                </div>
-              </Link>
-            );
-          })}
         </div>
       )}
-    </section>
+      {upcoming && days !== null && !searchQuery && (
+        <section aria-labelledby="next-exam" className="relative isolate grid grid-cols-[minmax(0,1fr)_35%] sm:grid-cols-[minmax(0,1fr)_42%] items-center py-6 sm:py-8">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-x-2 text-[14px] sm:text-[16px] font-bold text-[var(--accent)]">
+              <span className="w-6 sm:w-10 border-t-2" />
+              الامتحان الجاي
+              <span className="text-[var(--text-primary)]">
+                {days === 0 ? 'اليوم' : days === 1 ? 'بكرة' : days === 2 ? 'بعد يومين' : days <= 10 ? `بعد ${days} أيام` : `بعد ${days} يوم`}
+              </span>
+            </p>
+            <h2 id="next-exam" className="font-display text-[clamp(34px,5.5vw,64px)] font-bold leading-[1.35] mt-3 mb-1 [overflow-wrap:anywhere]">
+              {toLatin(upcoming.subject.name)}
+            </h2>
+            <time dateTime={upcoming.date} className="block text-[15px] sm:text-[18px] font-semibold text-[var(--text-secondary)]">
+              {formatExam(upcoming.date, true)}
+            </time>
+            <Link href={`/subject?id=${upcoming.subject.id}`} onClick={() => onSelectSubject(upcoming.subject.id)}
+              className="inline-flex min-h-[48px] items-center justify-center gap-5 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] mt-5 sm:mt-6 px-5 sm:px-7 font-bold text-[16px] hover:bg-[var(--accent-hover)]">
+              ابدأ المذاكرة <ArrowLeft size={20} aria-hidden />
+            </Link>
+          </div>
+          <GeometryPlate />
+        </section>
+      )}
+      {children}
+      <section aria-label="دليل المواد" className="border-t-2 border-[var(--text-primary)] mt-2">
+        <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-7 gap-y-1 pt-2 pb-3 sm:py-4">
+          <h2 className="font-display font-bold text-[26px] sm:text-[32px] leading-normal">
+            {selectedSemester === 1 ? 'مواد الترم الأول' : 'مواد الترم التاني'}
+          </h2>
+          <div className="ms-auto flex gap-3 sm:gap-6 text-[13px] sm:text-[15px] font-bold text-[var(--accent)]">
+            <Link href="/books" className="inline-flex items-center gap-1.5 min-h-[44px] hover:underline">
+              <BookOpen size={17} aria-hidden /> الكتب
+            </Link>
+            <a href={EXAM_SCHEDULE_PDF_URL} target="_blank" rel="noopener noreferrer"
+              onClick={() => trackFinalsActivity('finals_pdf_open', {
+                source: 'home_catalog_header', fileKey: 'finals/schedule/exam_schedule_jan_2027.pdf', category: 'schedule',
+              })}
+              className="inline-flex items-center gap-1.5 min-h-[44px] hover:underline">
+              <Calendar size={16} aria-hidden /> الجدول PDF
+            </a>
+          </div>
+          <div className="relative w-full md:w-[300px]">
+            <Search size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+            <input aria-label="ابحث عن مادة أو دكتور" value={searchQuery} onChange={e => onSearch(e.target.value)}
+              placeholder="ابحث عن مادة أو دكتور" className="w-full h-[46px] border border-[var(--border-strong)] bg-[var(--bg-surface)] rounded-lg px-11 text-[16px] placeholder:text-[var(--text-muted)] focus:outline-[var(--accent)]" />
+            {searchQuery && <button type="button" aria-label="مسح البحث" onClick={() => onSearch('')}
+              className="absolute left-0 top-0 grid place-items-center w-[46px] h-[46px]"><X size={18} /></button>}
+          </div>
+        </div>
+        {term2Count > 0 && <div className="flex gap-6 mb-3">
+          {([1, 2] as const).map(term => (
+            <button key={term} type="button" aria-pressed={selectedSemester === term} onClick={() => onSemesterChange(term)}
+              className="min-h-[44px] aria-pressed:font-bold aria-pressed:text-[var(--accent)] aria-pressed:border-b-2">
+              {term === 1 ? 'الترم الأول' : 'الترم التاني'}
+            </button>
+          ))}
+        </div>}
+        {!todayISO || (isLoadingSubjects && !subjects.length) ? (
+          <div role="status" aria-label="جاري تحميل المواد" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6">
+            {[1,2,3,4,5,6].map(n => <div key={n} className="py-6 border-t border-[var(--border-subtle)]"><div className="h-5 w-2/3 bg-[var(--bg-inset)] rounded-lg" /></div>)}
+          </div>
+        ) : !orderedSubjects.length ? (
+          <div role="status" className="text-center py-10 border-t border-[var(--border-subtle)]">
+            <h3 className="font-bold">{searchQuery ? content.semesters.searchEmpty.title : selectedSemester === 2 ? 'الترم التاني لسه فاضي' : content.semesters.semester1.emptyTitle}</h3>
+            <p className="mt-2 text-[var(--text-secondary)]">{searchQuery ? content.semesters.searchEmpty.subtitle : selectedSemester === 2 ? 'لما تنزل مواد الترم التاني هتلاقيها هنا.' : content.semesters.semester1.emptySubtitle}</p>
+            {selectedSemester === 2 && <button className="min-h-[44px] text-[var(--accent)]" onClick={() => onSemesterChange(1)}>العودة للترم الأول</button>}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
+            {orderedSubjects.map(sub => {
+              const date = getFinalsSubjectById(sub.id)?.examDate;
+              const soon = date && todayISO && date >= todayISO;
+              return (
+                <Link key={sub.id} href={`/subject?id=${sub.id}`} onClick={() => onSelectSubject(sub.id)}
+                  className="group flex min-w-0 items-center gap-3 min-h-[82px] sm:min-h-[96px] py-3 border-t border-[var(--border-subtle)] hover:text-[var(--accent)]">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-bold text-[16px] sm:text-[17px] leading-[1.65] [overflow-wrap:anywhere]">{toLatin(sub.name)}</h3>
+                    {sub.canonicalDoctor && <p className="text-[13px] leading-relaxed mt-0.5 text-[var(--text-muted)]">{toLatin(sub.canonicalDoctor)}</p>}
+                  </div>
+                  {date && soon && <time dateTime={date} className="text-[13px] font-semibold text-[var(--accent)] whitespace-nowrap">{formatExam(date)}</time>}
+                  <ChevronLeft size={16} className="text-[var(--text-muted)] shrink-0" aria-hidden />
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </>
   );
 }
+
+function formatExam(date: string, full = false) {
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+    weekday: full ? 'long' : undefined, day: 'numeric', month: 'long', timeZone: 'UTC',
+  }).format(new Date(date));
+}
+
+// A ruled hyperboloid drawn from its two families of straight lines.
+const GeometryPlate = React.memo(function GeometryPlate() {
+  return (
+    <svg viewBox="0 0 380 240" aria-hidden="true" className="w-[120%] sm:w-full max-h-[256px] justify-self-center text-[var(--accent)]" fill="none" stroke="currentColor">
+      <g transform="translate(190 120) rotate(24)">
+        <path d="M-174 0H174 M0 -126V126" strokeDasharray="4 5" opacity=".6"/>
+        <ellipse rx="136" ry="47" opacity=".4" strokeDasharray="3 5" />
+        {Array.from({length: 46}, (_, i) => {
+          const t = i * Math.PI / 23;
+          const x = (a: number) => (94 * Math.cos(a)).toFixed(2);
+          const y = (a: number) => (29 * Math.sin(a)).toFixed(2);
+          return <path key={i} strokeWidth="1" opacity=".75" d={`M${x(t)} ${Number(y(t))-76} L${x(t+2.35)} ${Number(y(t+2.35))+76} M${x(t)} ${Number(y(t))-76} L${x(t-2.35)} ${Number(y(t-2.35))+76}`} />;
+        })}
+        <ellipse cy="-76" rx="94" ry="29" strokeWidth="1.7"/>
+        <ellipse cy="76" rx="94" ry="29" strokeWidth="1.7"/>
+        <ellipse rx="36" ry="11" strokeWidth="1.3"/>
+        <circle cx="136" r="3.5" fill="currentColor" />
+        <circle cy="-76" cx="-94" r="3.5" fill="currentColor" />
+      </g>
+    </svg>
+  );
+});

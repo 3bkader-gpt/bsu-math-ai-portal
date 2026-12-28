@@ -175,10 +175,13 @@ export default function LectureQuizEngine({
   const [showQuestionGrid, setShowQuestionGrid] = useState(false);
   const numberStripRef = useRef<HTMLDivElement | null>(null);
   const activeNumBtnRef = useRef<HTMLButtonElement | null>(null);
+  const hydratedLectureIdRef = useRef<number | null>(null);
 
-  // Jump to ?q=N on mount when resuming from Home SmartResumeBar
+  // Restore ?q=N or saved localStorage quizQuestionIndex on mount / lecture load
   useEffect(() => {
-    if (typeof window === 'undefined' || quizQuestions.length === 0) return;
+    if (typeof window === 'undefined' || !lectureBundle?.id || quizQuestions.length === 0) return;
+    if (hydratedLectureIdRef.current === lectureBundle.id) return;
+    hydratedLectureIdRef.current = lectureBundle.id;
     try {
       const qParam = new URLSearchParams(window.location.search).get('q');
       if (qParam) {
@@ -186,18 +189,34 @@ export default function LectureQuizEngine({
         if (Number.isFinite(parsed) && parsed >= 1 && parsed <= quizQuestions.length) {
           setCurrentQuestionIdx(parsed - 1);
           setQuizMode('test');
+          return;
         }
       }
+      const saved = getLocalResumeState();
+      if (
+        saved &&
+        saved.lectureId === lectureBundle.id &&
+        typeof saved.quizQuestionIndex === 'number' &&
+        saved.quizQuestionIndex >= 0 &&
+        saved.quizQuestionIndex < quizQuestions.length
+      ) {
+        setCurrentQuestionIdx(saved.quizQuestionIndex);
+        setQuizMode('test');
+      } else {
+        setCurrentQuestionIdx(0);
+      }
     } catch {}
-  }, [quizQuestions.length]);
+  }, [lectureBundle?.id, quizQuestions.length]);
 
-  // Persist current question position into localStorage smart resume state
+  // Persist current question position into localStorage smart resume state (only after hydration)
   useEffect(() => {
     if (!lectureBundle?.id || quizQuestions.length === 0) return;
+    if (hydratedLectureIdRef.current !== lectureBundle.id) return;
     const prev = getLocalResumeState();
+    const base = prev && prev.lectureId === lectureBundle.id ? prev : {};
     saveResumeState(
       {
-        ...(prev || {}),
+        ...base,
         lectureId: lectureBundle.id,
         lectureNum: lectureBundle.lecture_num,
         subjectName: lectureBundle.subject_name,
@@ -230,6 +249,7 @@ export default function LectureQuizEngine({
     if (quizMode !== 'test' || quizQuestions.length === 0) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return;
@@ -558,7 +578,7 @@ export default function LectureQuizEngine({
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto py-4">
+    <div className="space-y-3 sm:space-y-6 max-w-4xl mx-auto py-1 sm:py-4">
       {/* Phase 3.4 — 25-min structured flow indicator (pure UI island) */}
       {quizQuestions.length > 0 && !isMinimalExam && <SessionFlowBar isGirls={isGirls} />}
       {quizQuestions.length === 0 ? (
@@ -1233,8 +1253,9 @@ export default function LectureQuizEngine({
                   );
                 })()}
 
-                {/* Worked-example fading */}
-                {q.steps &&
+                {/* Worked-example fading (hidden in exam-night mode so it never spoils exam questions) */}
+                {!isMinimalExam &&
+                  q.steps &&
                   q.steps.length > 0 &&
                   !isAnswered &&
                   (() => {
@@ -1252,7 +1273,9 @@ export default function LectureQuizEngine({
                         <div className="flex items-center gap-2">
                           <GraduationCap className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
                           <span className="text-xs sm:text-sm font-black" style={{ color: 'var(--text-secondary)' }}>
-                            الحل النموذجي خطوة بخطوة — جربّي تكمّلي اللي متخفي بنفسك قبل ما تفتحيه
+                            {isGirls
+                              ? 'الحل النموذجي خطوة بخطوة — جربّي تكمّلي اللي متخفي بنفسك قبل ما تفتحيه'
+                              : 'الحل النموذجي خطوة بخطوة — جرّب تكمّل اللي متخفي بنفسك قبل ما تفتحه'}
                           </span>
                         </div>
                         {visible.map((step, i) => (
@@ -1591,6 +1614,7 @@ export default function LectureQuizEngine({
                               return copy;
                             });
                             setShowEthicalExit(false);
+                            hasSavedThisRunRef.current = false;
                             questionStartTimesRef.current[qIdx] = Date.now();
                             let correctCount = 0;
                             Object.entries(next).forEach(([idx, chosen]) => {
@@ -1598,7 +1622,7 @@ export default function LectureQuizEngine({
                                 correctCount++;
                               }
                             });
-                            setScore(correctCount);
+                            setScore(Object.keys(next).length > 0 ? correctCount : null);
                           }}
                           className="inline-flex items-center gap-1 text-[11px] font-bold opacity-80 hover:opacity-100 hover:text-[var(--accent)] cursor-pointer shrink-0 transition-colors"
                           style={{ color: 'var(--text-muted)' }}

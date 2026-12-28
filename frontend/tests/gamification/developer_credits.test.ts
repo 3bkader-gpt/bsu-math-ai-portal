@@ -43,7 +43,9 @@ describe('Artisan Developer Credits Integration', () => {
     it('implements split action buttons: WhatsApp idea action and cheer button', () => {
       expect(modalCode).toContain('ابعت فكرة أو ضيف داتا');
       expect(modalCode).toContain('دعوة حلوة');
-      expect(modalCode).toContain('bsu_dev_cheers');
+      expect(modalCode).toMatch(/stats\/cheers.*cache: 'no-store'/);
+      expect(modalCode).toMatch(/stats\/cheers[^\n]*\n\s*method: 'POST'/);
+      expect(modalCode).toContain('setCheerCount(data.count)');
       expect(modalCode).toContain('bsu_dev_user_cheered');
     });
 

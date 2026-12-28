@@ -22,6 +22,7 @@ export interface PortalVideoPlayerProps {
   src: string;
   title?: string;
   autoPlay?: boolean;
+  lectureReader?: boolean;
   className?: string;
   onLoadedMetadata?: (videoEl: HTMLVideoElement) => void;
   onTimeUpdate?: (videoEl: HTMLVideoElement) => void;
@@ -34,6 +35,7 @@ export default function PortalVideoPlayer({
   src,
   title,
   autoPlay = false,
+  lectureReader = false,
   className = '',
   onLoadedMetadata,
   onTimeUpdate,
@@ -46,7 +48,7 @@ export default function PortalVideoPlayer({
   // YouTube videos/playlists use clean native youtube-nocookie iframe (avoids double overlays with YouTube's forced pause UI)
   if (youtubeEmbedUrl) {
     return (
-      <div className={`relative w-full aspect-video bg-black overflow-hidden ${className}`}>
+      <div className={`relative w-full aspect-video bg-black overflow-hidden ${lectureReader ? 'box-content pb-[97px] sm:pb-[53px]' : ''} ${className}`}>
         <iframe
           src={youtubeEmbedUrl}
           title={title || 'فيديو يوتيوب'}
@@ -81,9 +83,10 @@ export default function PortalVideoPlayer({
   return (
     <div
       dir="ltr"
-      className={`relative w-full aspect-video bg-black overflow-hidden ${className}`}
+      className={`relative w-full aspect-video bg-black overflow-hidden ${lectureReader ? 'box-content pb-[97px] sm:pb-[53px]' : ''} ${className}`}
     >
       <MediaController
+        className={lectureReader ? 'absolute inset-0 [&:not(:fullscreen)>media-control-bar]:!opacity-100 [&:not(:fullscreen)>video]:pb-[97px] sm:[&:not(:fullscreen)>video]:pb-[53px]' : undefined}
         style={controllerStyle}
         hotkeys="noarrowleft noarrowright"
       >
@@ -94,7 +97,7 @@ export default function PortalVideoPlayer({
           playsInline
           autoPlay={autoPlay}
           preload="metadata"
-          crossOrigin="anonymous"
+          crossOrigin={lectureReader ? undefined : 'anonymous'}
           className="w-full h-full bg-black object-contain"
           onLoadedMetadata={(e) => onLoadedMetadata?.(e.currentTarget)}
           onTimeUpdate={(e) => onTimeUpdate?.(e.currentTarget)}
@@ -107,6 +110,7 @@ export default function PortalVideoPlayer({
         <MediaLoadingIndicator slot="centered-chrome" noAutohide />
 
         <MediaControlBar
+          className={lectureReader ? 'flex-wrap justify-between [&>*]:min-h-[44px] [&>*]:min-w-[44px] max-sm:[&_media-time-display]:order-first max-sm:[&_media-time-range]:order-first max-sm:[&_media-time-range]:!basis-[calc(100%-104px)]' : undefined}
           style={{
             width: '100%',
             padding: '4px 6px',

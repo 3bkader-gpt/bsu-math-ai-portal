@@ -19,11 +19,13 @@ describe('Orientation & Mobile Landscape Resilience (Phase 7)', () => {
       expect(code).toContain('onClick={onClose}');
     });
 
-    it('BurnoutReliefModal has scrollable backdrop and max-height guard', () => {
+    it('keeps the burnout toast nonblocking, dismissible and accessible', () => {
       const code = fs.readFileSync(burnoutModalPath, 'utf8');
-      expect(code).toContain('overflow-y-auto');
-      expect(code).toContain('overscroll-contain');
-      expect(code).toContain('max-h-[92dvh]');
+      expect(code).toMatch(/fixed bottom-[^"]*pointer-events-none/);
+      expect(code).toContain('role="status"');
+      expect(code).toContain('aria-live="polite"');
+      expect(code).toContain('pointer-events-auto');
+      expect(code).toContain('onClick={onOpenHint}');
       expect(code).toContain('onClick={onClose}');
     });
 
@@ -44,12 +46,16 @@ describe('Orientation & Mobile Landscape Resilience (Phase 7)', () => {
   });
 
   describe('Header Anti-Collision in Mobile Landscape', () => {
-    it('restricts secondary header pills to xl: screens to avoid overlapping brand in landscape', () => {
+    it('keeps secondary tools in the drawer and the menu visible at every width', () => {
       const code = fs.readFileSync(pagePath, 'utf8');
-      // Secondary header pills stay hidden below xl to avoid header crowding on mobile/tablet landscape
-      expect(code).toContain('hidden xl:inline-flex items-center gap-1 px-2.5 min-h-[36px] rounded-xl border text-xs font-bold');
-      // Hamburger drawer trigger must be accessible on mobile/tablet landscape (< xl)
-      expect(code).toContain('className="xl:hidden w-9 h-9 rounded-xl border flex items-center justify-center');
+      const header = code.slice(code.indexOf('<header'), code.indexOf('</header>'));
+      expect(header).toContain('<NotificationBell');
+      expect(header).toContain('<ThemeToggle');
+      expect(header.match(/<button\b/g)).toHaveLength(1);
+      expect(header).toContain('setIsMobileNavOpen(true)');
+      expect(header).toContain('<Menu ');
+      expect(header.slice(header.indexOf('<button'), header.indexOf('</button>'))).not.toContain('hidden');
+      expect(code).toMatch(/<MobileNavDrawer\s+isOpen=\{isMobileNavOpen\}/);
     });
   });
 
@@ -60,7 +66,7 @@ describe('Orientation & Mobile Landscape Resilience (Phase 7)', () => {
         fs.readFileSync(pagePath, 'utf8') +
         '\n' +
         (fs.existsSync(catalogSectionPath) ? fs.readFileSync(catalogSectionPath, 'utf8') : '');
-      expect(code).toContain('grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 lg:grid-cols-4');
+      expect(code.match(/grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3/g)).toHaveLength(2);
       expect(code).not.toContain('touch-pan-x');
     });
   });
@@ -68,7 +74,7 @@ describe('Orientation & Mobile Landscape Resilience (Phase 7)', () => {
   describe('Arabic Responsive Typography Scale (Device-Aware Tablet & Desktop & Mobile)', () => {
     it('configures device-aware root font-size scale in globals.css', () => {
       const css = fs.readFileSync(globalsCssPath, 'utf8');
-      expect(css).toContain('font-size: 16px;');
+      expect(css).toMatch(/^html\s*\{[^}]*font-size: 14\.5px;/m);
       expect(css).toContain('font-size: 17px;');
       expect(css).toContain('font-size: 18px;');
       expect(css).toContain('font-size: 19px;');
@@ -102,7 +108,10 @@ describe('Orientation & Mobile Landscape Resilience (Phase 7)', () => {
       expect(code).toContain('useSmartHeaderVisibility');
       expect(code).toContain('translate-y-0 opacity-100');
       expect(code).toContain('-translate-y-full opacity-0 pointer-events-none');
-      expect(code).toContain('className="lg:hidden p-1.5 rounded-lg border flex items-center justify-center');
+      const menu = code.match(/<button[^]*?onClick=\{\(\) => setIsMobileNavOpen\(true\)\}([^]*?)<Menu /);
+      expect(menu?.[1]).toContain('min-w-[44px] min-h-[44px]');
+      expect(menu?.[1]).not.toContain('hidden');
+      expect(menu?.[1]).toContain('aria-label=');
     });
   });
 });

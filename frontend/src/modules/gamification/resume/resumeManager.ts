@@ -154,11 +154,15 @@ export function recordPlaybackProgress(
     lectureTitle?: string;
   }
 ): void {
-  const current = getLocalResumeState() || {
-    lectureId,
-    lastTab: kind,
-    updatedAt: Date.now(),
-  };
+  const existing = getLocalResumeState();
+  const current =
+    existing && existing.lectureId === lectureId
+      ? existing
+      : {
+          lectureId,
+          lastTab: kind,
+          updatedAt: Date.now(),
+        };
 
   const updated: ResumeState = {
     ...current,
@@ -184,11 +188,15 @@ export function recordImmediateTransition(
   tab: ResumeState['lastTab'],
   details?: Partial<ResumeState>
 ): void {
-  const current = getLocalResumeState() || {
-    lectureId,
-    lastTab: tab,
-    updatedAt: Date.now(),
-  };
+  const existing = getLocalResumeState();
+  const current =
+    existing && existing.lectureId === lectureId
+      ? existing
+      : {
+          lectureId,
+          lastTab: tab,
+          updatedAt: Date.now(),
+        };
 
   const updated: ResumeState = {
     ...current,

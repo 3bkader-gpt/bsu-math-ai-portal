@@ -44,44 +44,24 @@ export function usePortalCatalog(forcedSubjectId?: number | null) {
 
   const [selectedSemester, setSelectedSemester] = useState<1 | 2>(1);
 
-  // Default active subject: forcedSubjectId -> Differential Geometry (id 11)
-  const [activeSubjectId, setActiveSubjectId] = useState<number | null>(() => {
-    if (typeof forcedSubjectId === 'number' && Number.isFinite(forcedSubjectId)) {
-      return forcedSubjectId;
-    }
-    return 11;
-  });
-
-  useEffect(() => {
-    if (typeof forcedSubjectId === 'number' && Number.isFinite(forcedSubjectId)) {
-      setActiveSubjectId(forcedSubjectId);
-    }
-  }, [forcedSubjectId]);
+  // undefined uses home selection. null waits for the subject route to read its URL.
+  const [selection, setActiveSubjectId] = useState<number | null>(11);
+  const activeSubjectId = forcedSubjectId === undefined ? selection : forcedSubjectId;
 
   const [selectedDoctor, setSelectedDoctor] = useState<string>('الكل');
 
-  // Hydration-safe initial lectures; cached list loads inside useEffect after mount
-  const [subjectLectures, setSubjectLectures] = useState<PortalLectureItem[]>(() => [
-    {
-      id: 1,
-      lecture_num: 1,
-      title: 'المحاضرة 1: مفهوم المنحنى وطول القوس ومماس الوحدة',
-      doctor: 'د/ سيد',
-      status: 'completed',
-      stage_info: null,
-      created_at: '2026-10-15T00:00:00Z',
-      assets_count: 5,
-      study_resources_count: 5,
-      has_audio: true,
-      has_video: false,
-      has_quiz: true,
-      has_guide: true,
-      has_flashcards: true,
-      is_ready: true,
-    },
-  ]);
+  const [lectures, setLectures] = useState<{
+    subjectId: number;
+    rows: PortalLectureItem[];
+    loading: boolean;
+    failed: boolean;
+  } | null>(null);
+  // Gate during render too: effects run after the new subject has already rendered.
+  const current = lectures?.subjectId === activeSubjectId ? lectures : null;
+  const subjectLectures = current?.rows ?? [];
+  const isLoadingLectures = activeSubjectId !== null && (current?.loading ?? true);
 
-  // Hydrate cached catalog/lectures after mount so SSR and initial client HTML match
+  // Hydrate cached catalog after mount so SSR and initial client HTML match
   useEffect(() => {
     try {
       const cachedSubjects = localStorage.getItem('bsu_cached_subjects');
@@ -89,21 +69,16 @@ export function usePortalCatalog(forcedSubjectId?: number | null) {
         const parsed = JSON.parse(cachedSubjects);
         if (Array.isArray(parsed) && parsed.length > 0) setSubjects(parsed);
       }
-      if (!(typeof forcedSubjectId === 'number' && Number.isFinite(forcedSubjectId))) {
+      if (forcedSubjectId == null) {
         const saved = localStorage.getItem('bsu_active_subject_id');
-        if (saved && !isNaN(parseInt(saved))) setActiveSubjectId(parseInt(saved));
-      }
-      const cachedLectures = localStorage.getItem('bsu_cached_lectures_11');
-      if (cachedLectures) {
-        const parsed = JSON.parse(cachedLectures);
-        if (Array.isArray(parsed) && parsed.length > 0) setSubjectLectures(parsed);
+        const id = Number(saved);
+        if (Number.isSafeInteger(id) && id > 0) setActiveSubjectId(id);
       }
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [isLoadingLectures, setIsLoadingLectures] = useState(false);
-  const [isLoadingSubjects, setIsLoadingSubjects] = useState(false);
+  const [isLoadingSubjects, setIsLoadingSubjects] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [cohortMomentum, setCohortMomentum] = useState<CohortMomentumMap>({});
 
@@ -166,9 +141,6 @@ export function usePortalCatalog(forcedSubjectId?: number | null) {
         const term1 = unified.filter((s) => (s.semester ?? 1) === 1);
         const diff = term1.find((s) => s.name === 'هندسة تفاضلية');
         setActiveSubjectId((prev) => {
-          if (typeof forcedSubjectId === 'number' && unified.some((s) => s.id === forcedSubjectId)) {
-            return forcedSubjectId;
-          }
           if (prev && unified.some((s) => s.id === prev)) return prev;
           return diff ? diff.id : (term1[0]?.id ?? unified[0]?.id ?? null);
         });
@@ -178,74 +150,85 @@ export function usePortalCatalog(forcedSubjectId?: number | null) {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 2500);
 
-        fetch(getApiUrl('/api/subjects'), { signal: controller.signal })
-          .then((res) => res.json())
+        return fetch(getApiUrl('/api/subjects'), { signal: controller.signal })
+          .then((res) => {
+            if (!res.ok) throw new Error('Subjects unavailable');
+            return res.json();
+          })
           .then((data) => {
-            clearTimeout(timeoutId);
             const unified = mergeSubjects(data);
             setSubjects(unified);
             try {
               localStorage.setItem('bsu_cached_subjects', JSON.stringify(unified));
             } catch {}
           })
-          .catch(() => {});
+          .catch(() => {})
+          .finally(() => clearTimeout(timeoutId));
       })
       .finally(() => setIsLoadingSubjects(false));
   }, []);
 
-  // 2. Fetch Subject Lectures when activeSubjectId changes (Supabase Edge First)
   useEffect(() => {
-    if (!activeSubjectId) return;
-    try {
-      localStorage.setItem('bsu_active_subject_id', String(activeSubjectId));
-    } catch {}
-
     const currentSubj = subjects.find((s) => s.id === activeSubjectId);
     if (currentSubj?.doctors && currentSubj.doctors.length > 1) {
       setSelectedDoctor(currentSubj.doctors[0]);
     } else {
       setSelectedDoctor('الكل');
     }
-
-    try {
-      const cached = localStorage.getItem(`bsu_cached_lectures_${activeSubjectId}`);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setSubjectLectures(parsed);
-        }
-      }
-    } catch {}
-
-    setIsLoadingLectures(true);
-
-    getDirectSupabaseLectures(activeSubjectId)
-      .then((data) => {
-        const lecs = Array.isArray(data) ? (data as PortalLectureItem[]) : [];
-        setSubjectLectures(lecs);
-        try {
-          localStorage.setItem(`bsu_cached_lectures_${activeSubjectId}`, JSON.stringify(lecs));
-        } catch {}
-      })
-      .catch((err) => {
-        console.warn('Direct Supabase lectures failed, trying fast fallback:', err);
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
-
-        fetch(getApiUrl(`/api/subjects/${activeSubjectId}/lectures`), { signal: controller.signal })
-          .then((res) => (res.ok ? res.json() : []))
-          .then((data) => {
-            clearTimeout(timeoutId);
-            const lecs = Array.isArray(data) ? (data as PortalLectureItem[]) : [];
-            setSubjectLectures(lecs);
-            try {
-              localStorage.setItem(`bsu_cached_lectures_${activeSubjectId}`, JSON.stringify(lecs));
-            } catch {}
-          })
-          .catch(() => {});
-      })
-      .finally(() => setIsLoadingLectures(false));
   }, [activeSubjectId, subjects]);
+
+  useEffect(() => {
+    if (activeSubjectId === null) {
+      setLectures(null);
+      return;
+    }
+    const subjectId = activeSubjectId;
+    const key = `bsu_cached_lectures_${subjectId}`;
+    const controller = new AbortController();
+    let disposed = false;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const valid = (rows: unknown): rows is PortalLectureItem[] =>
+      Array.isArray(rows) && rows.every(row => row && typeof row.id === 'number' &&
+        typeof row.title === 'string' && (row.subject_id == null || row.subject_id === subjectId));
+    let cached: PortalLectureItem[] = [];
+    try {
+      const rows = JSON.parse(localStorage.getItem(key) ?? 'null');
+      if (valid(rows)) cached = rows;
+      localStorage.setItem('bsu_active_subject_id', String(subjectId));
+    } catch {}
+    setLectures({ subjectId, rows: cached, loading: true, failed: false });
+
+    async function load() {
+      let rows: unknown;
+      try {
+        rows = await getDirectSupabaseLectures(subjectId);
+        if (!valid(rows)) throw new Error('Invalid lecture list');
+      } catch {
+        if (disposed) return;
+        timeout = setTimeout(() => controller.abort(), 2500);
+        const response = await fetch(getApiUrl(`/api/subjects/${subjectId}/lectures`), {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Lectures unavailable');
+        rows = await response.json();
+      }
+      if (disposed) return;
+      if (!valid(rows)) throw new Error('Invalid lecture list');
+      setLectures({ subjectId, rows, loading: false, failed: false });
+      try {
+        localStorage.setItem(key, JSON.stringify(rows));
+      } catch {}
+    }
+
+    void load().catch(() => {
+      if (!disposed) setLectures({ subjectId, rows: cached, loading: false, failed: true });
+    }).finally(() => clearTimeout(timeout));
+    return () => {
+      disposed = true;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [activeSubjectId]);
 
   const semesterSubjects = subjects.filter((s) => (s.semester ?? 1) === selectedSemester);
   const filteredSubjects = semesterSubjects.filter(
@@ -280,6 +263,7 @@ export function usePortalCatalog(forcedSubjectId?: number | null) {
     setSelectedDoctor,
     subjectLectures,
     isLoadingLectures,
+    lecturesFailed: current?.failed ?? false,
     isLoadingSubjects,
     searchQuery,
     setSearchQuery,

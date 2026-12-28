@@ -78,9 +78,11 @@ describe('Zero-Friction Student Onboarding & AI Context System', () => {
       expect(code).toContain('isWelcomeModalOpen');
     });
 
-    it('passes personalized studentName into the mission banner', () => {
-      expect(code).toContain('studentName={hydrated ? studentName');
-      expect(code).toContain('studentName');
+    it('shows the saved student name in the home drawer and offers profile editing', () => {
+      const drawer = fs.readFileSync(drawerPath, 'utf8');
+      expect(code).toContain('onOpenEditProfile={() => setIsWelcomeModalOpen(true)}');
+      expect(drawer).toContain('setStudentName(profile.name)');
+      expect(drawer).toContain("studentName ? studentName : 'طالب تانية رياضيات'");
     });
   });
 

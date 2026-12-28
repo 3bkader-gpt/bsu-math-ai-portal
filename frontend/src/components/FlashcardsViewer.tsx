@@ -13,13 +13,34 @@ interface Flashcard {
 
 interface FlashcardsViewerProps {
   cards: Flashcard[];
+  initialCardIndex?: number;
   onCardFlipped?: (cardIndex: number) => void;
 }
 
-export function RawFlashcardsViewer({ cards, onCardFlipped }: FlashcardsViewerProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped }: FlashcardsViewerProps) {
+  const safeInitial =
+    cards.length > 0 && Number.isFinite(initialCardIndex)
+      ? Math.max(0, Math.min(cards.length - 1, initialCardIndex))
+      : 0;
+  const [currentIndex, setCurrentIndex] = useState(safeInitial);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isGirls, setIsGirls] = useState(false);
+  const currentIndexRef = useRef(currentIndex);
+  currentIndexRef.current = currentIndex;
+  const isFlippedRef = useRef(isFlipped);
+  isFlippedRef.current = isFlipped;
+
+  useEffect(() => {
+    if (cards.length === 0) {
+      setCurrentIndex(0);
+      setIsFlipped(false);
+      return;
+    }
+    const target = Number.isFinite(initialCardIndex)
+      ? Math.max(0, Math.min(cards.length - 1, initialCardIndex))
+      : 0;
+    setCurrentIndex((prev) => (prev >= cards.length ? target : prev));
+  }, [cards.length, initialCardIndex]);
 
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
@@ -35,13 +56,12 @@ export function RawFlashcardsViewer({ cards, onCardFlipped }: FlashcardsViewerPr
   }, []);
 
   const toggleFlip = () => {
-    setIsFlipped((prev) => {
-      const next = !prev;
-      if (next && onCardFlipped) {
-        onCardFlipped(currentIndex);
-      }
-      return next;
-    });
+    const next = !isFlippedRef.current;
+    isFlippedRef.current = next;
+    setIsFlipped(next);
+    if (next && onCardFlipped) {
+      onCardFlipped(currentIndexRef.current);
+    }
   };
 
   const handleNext = () => {
@@ -103,8 +123,22 @@ export function RawFlashcardsViewer({ cards, onCardFlipped }: FlashcardsViewerPr
 
   // Keyboard navigation support
   useEffect(() => {
+    if (!cards || cards.length === 0) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        target?.isContentEditable ||
+        document.querySelector('[role="dialog"][aria-modal="true"]')
+      ) {
+        return;
+      }
       if (e.key === ' ' || e.key === 'Enter') {
+        if (tag === 'button' || tag === 'a') return;
         e.preventDefault();
         toggleFlip();
       } else if (e.key === 'ArrowLeft') {
@@ -117,7 +151,7 @@ export function RawFlashcardsViewer({ cards, onCardFlipped }: FlashcardsViewerPr
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [cards?.length]);
+  }, [cards?.length, onCardFlipped]);
 
   if (!cards || cards.length === 0) {
     return (
@@ -181,11 +215,15 @@ export function RawFlashcardsViewer({ cards, onCardFlipped }: FlashcardsViewerPr
       <div className="flashcard-3d-scene w-full pb-10 pt-2 px-3 sm:px-6">
         <div
           id="flashcard-card-box"
+          role="button"
+          tabIndex={0}
+          aria-pressed={isFlipped}
+          aria-label={isFlipped ? 'إظهار السؤال' : 'إظهار الإجابة'}
           onClick={handleCardClick}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          className="card-deck-stack w-full min-h-[280px] sm:min-h-[350px] rounded-2xl sm:rounded-3xl cursor-pointer select-none group transition-transform duration-300 hover:scale-[1.01] active:scale-[0.99] touch-pan-y"
+          className="card-deck-stack w-full min-h-[280px] sm:min-h-[350px] rounded-2xl sm:rounded-3xl cursor-pointer select-none group transition-transform duration-300 hover:scale-[1.01] active:scale-[0.99] touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
         >
           <div
             className={`flashcard-3d-card w-full min-h-[280px] sm:min-h-[350px] ${
@@ -235,7 +273,7 @@ export function RawFlashcardsViewer({ cards, onCardFlipped }: FlashcardsViewerPr
               {/* Card Body */}
               <div className="py-6 sm:py-10 text-center my-auto">
                 <div
-                  className="text-base sm:text-2xl font-bold leading-relaxed"
+                  className="text-base sm:text-2xl font-bold leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   <MathRenderer text={currentCard.question} />
@@ -294,7 +332,7 @@ export function RawFlashcardsViewer({ cards, onCardFlipped }: FlashcardsViewerPr
               {/* Card Body */}
               <div className="py-6 sm:py-10 text-center my-auto">
                 <div
-                  className="text-base sm:text-2xl font-bold leading-relaxed"
+                  className="text-base sm:text-2xl font-bold leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   <MathRenderer text={currentCard.answer} />
@@ -356,6 +394,7 @@ export const FlashcardsViewer = React.memo(
   (prev, next) => {
     return (
       prev.cards === next.cards &&
+      prev.initialCardIndex === next.initialCardIndex &&
       prev.onCardFlipped === next.onCardFlipped
     );
   }

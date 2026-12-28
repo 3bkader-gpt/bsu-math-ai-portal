@@ -39,7 +39,6 @@ import {
   Menu
 } from 'lucide-react';
 import MobileNavDrawer from '@/components/MobileNavDrawer';
-import StaplePin3D from '@/components/StaplePin3D';
 import DeveloperCreditsModal from '@/components/DeveloperCreditsModal';
 import DeveloperCreditsPill from '@/components/DeveloperCreditsPill';
 import WelcomeStudentModal from '@/components/WelcomeStudentModal';
@@ -122,7 +121,7 @@ function LectureLoadingSkeleton() {
       <div
         className="h-14 sm:h-16 border-b px-3.5 sm:px-6 flex items-center justify-between"
         style={{
-          backgroundColor: 'var(--bg-surface-translucent)',
+          backgroundColor: 'var(--bg-canvas)',
           borderColor: 'var(--border-subtle)',
         }}
       >
@@ -168,6 +167,13 @@ function LectureLoadingSkeleton() {
       </div>
     </div>
   );
+}
+
+// Some NotebookLM exports wrap a single text block in a serialized object.
+function cardText(value: string) {
+  if (typeof value !== "string") return value;
+  const block = /^\{['"]flashcardContentBlock['"]:\s*\[\{['"]type['"]:\s*['"]text['"],\s*['"]content['"]:\s*(['"])([\s\S]*?)\1\}\]\}$/.exec(value.trim());
+  return block && !block[2].includes('}, {') ? block[2] : value;
 }
 
 function LectureContent() {
@@ -228,19 +234,12 @@ function LectureContent() {
 
   // Active Tab with immediate transition logging
   const [activeTab, setActiveTabState] = useState<'audio' | 'video' | 'quiz' | 'guide' | 'flashcards' | 'mindmap'>('audio');
-  const activeTabRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    if (activeTabRef.current) {
-      activeTabRef.current.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'center',
-      });
-    }
-  }, [activeTab]);
-
+  const [initialCardIndex, setInitialCardIndex] = useState(0);
   const setActiveTab = (tab: 'audio' | 'video' | 'quiz' | 'guide' | 'flashcards' | 'mindmap') => {
+    if (tab !== 'audio' && audioRef.current) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    }
     setActiveTabState(tab);
     if (lectureBundle) {
       recordImmediateTransition(lectureBundle.id, tab, {
@@ -251,20 +250,27 @@ function LectureContent() {
     }
   };
 
-  // Restore saved tab or seek time from URL or localStorage
+  // Restore saved tab, card index, or seek time from URL or localStorage
   useEffect(() => {
+    const parsedId = lectureIdParam ? parseInt(lectureIdParam, 10) : NaN;
+    const saved = !isNaN(parsedId) ? getLocalResumeState() : null;
+    const isSameLecture = Boolean(saved && saved.lectureId === parsedId);
+
+    if (isSameLecture && typeof saved?.cardIndex === 'number' && saved.cardIndex >= 0) {
+      setInitialCardIndex(saved.cardIndex);
+    } else {
+      setInitialCardIndex(0);
+    }
+
     if (tabParam) {
       setActiveTabState(tabParam);
-    } else if (lectureIdParam) {
-      const saved = getLocalResumeState();
-      if (saved && saved.lectureId === parseInt(lectureIdParam, 10)) {
-        if (saved.lastTab) setActiveTabState(saved.lastTab);
-        if (initialSeekTimeRef.current === null) {
-          if (saved.lastTab === 'audio' && saved.audioSec) {
-            initialSeekTimeRef.current = saved.audioSec;
-          } else if (saved.lastTab === 'video' && saved.videoSec) {
-            initialSeekTimeRef.current = saved.videoSec;
-          }
+    } else if (isSameLecture && saved) {
+      if (saved.lastTab) setActiveTabState(saved.lastTab);
+      if (initialSeekTimeRef.current === null) {
+        if (saved.lastTab === 'audio' && saved.audioSec) {
+          initialSeekTimeRef.current = saved.audioSec;
+        } else if (saved.lastTab === 'video' && saved.videoSec) {
+          initialSeekTimeRef.current = saved.videoSec;
         }
       }
     }
@@ -379,6 +385,16 @@ function LectureContent() {
     let isMounted = true;
     setIsLoading(true);
     setLoadError(null);
+    setQuizQuestions([]);
+    setUserAnswers({});
+    setShowHints({});
+    setHintTier({});
+    setScore(null);
+    setAnswerFeedback({});
+    setGuideText('');
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
 
     const loadData = async () => {
       try {
@@ -477,7 +493,7 @@ function LectureContent() {
           if (cardsAsset.content_text) {
             const parsed = parseFlashcardsMarkdown(cardsAsset.content_text);
             const finalCards = parsed && parsed.length > 0 ? parsed : [];
-            setFlashcards(finalCards);
+            setFlashcards(finalCards.map(({ question, answer }) => ({ question: cardText(question), answer: cardText(answer) })));
             flashcardDetectorRef.current?.setTotalCards(finalCards.length);
           } else if (cardsAsset.stream_url) {
             fetch(getApiUrl(cardsAsset.stream_url))
@@ -486,7 +502,7 @@ function LectureContent() {
                 if (isMounted) {
                   const parsed = parseFlashcardsMarkdown(text);
                   const finalCards = parsed && parsed.length > 0 ? parsed : [];
-                  setFlashcards(finalCards);
+                  setFlashcards(finalCards.map(({ question, answer }) => ({ question: cardText(question), answer: cardText(answer) })));
                   flashcardDetectorRef.current?.setTotalCards(finalCards.length);
                 }
               })
@@ -765,62 +781,32 @@ function LectureContent() {
       {/* Top Academic Navigation Bar (Auto-hides on scroll-down, reveals on scroll-up) */}
       <header
         style={{
-          backgroundColor: 'var(--bg-surface-translucent)',
+          backgroundColor: 'var(--bg-canvas)',
           borderColor: 'var(--border-subtle)',
         }}
-        className={`sticky top-0 z-40 border-b md:backdrop-blur-md transition-all duration-300 ease-in-out ${
+        className={`sticky top-0 z-40 border-b transition-all duration-300 ease-in-out ${
           isHeaderVisible
             ? 'translate-y-0 opacity-100'
             : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-8 h-[60px] sm:h-[72px] flex items-center justify-between gap-2 sm:gap-3">
           
           {/* Back to Subject / Courses Link */}
           <Link
             href={lectureBundle?.subject_id ? `/subject?id=${lectureBundle.subject_id}` : '/'}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] rounded-xl border text-xs sm:text-sm font-bold transition-colors hover:border-[var(--border-strong)] group shrink-0"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
+            className="inline-flex items-center gap-2 min-h-[44px] min-w-0 font-bold text-[15px] text-[var(--accent)]"
           >
-            <ArrowRight className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform shrink-0" style={{ color: 'var(--accent)' }} />
-            <span className="hidden sm:inline">{lectureBundle?.subject_id ? 'رجوع للمادة' : 'رجوع للمقررات'}</span>
-            <span className="sm:hidden">رجوع</span>
+            <ArrowRight size={18} className="shrink-0" />
+            <span className="truncate">{subjectName || 'كل المواد'}</span>
           </Link>
 
-          {/* Subject & Doctor Badge in Center (Visible on md+ where space is ample, eliminating ugly 'هـ...' clipping on mobile) */}
-          <div className="hidden md:flex items-center gap-2 min-w-0">
-            {subjectName && (
-              <span
-                className="text-xs font-bold px-3 py-0.5 rounded-lg border whitespace-nowrap"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--accent-primary)',
-                }}
-              >
-                {subjectName}
-              </span>
-            )}
-            {lectureBundle.doctor && (
-              <span
-                className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg border opacity-90 whitespace-nowrap"
-                style={{
-                  backgroundColor: 'var(--bg-surface-elevated)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                {lectureBundle.doctor.includes('مروة') ? '👩‍🏫' : '👨‍🏫'} {lectureBundle.doctor}
-              </span>
-            )}
-          </div>
-
-          {/* Clean Header Controls (XP, Mistake Notebook & tools live inside ☰ Drawer) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center shrink-0 gap-0 sm:gap-2 [&>div>button]:!bg-transparent [&>div>button]:min-w-[44px] [&>div>button]:min-h-[44px]">
+              <button type="button" onClick={() => setIsScratchpadOpen(true)}
+                aria-label="مسودة الحل والحاسبة" title="مسودة الحل والحاسبة"
+                className="min-h-[44px] min-w-[44px] text-[13px] font-bold text-[var(--accent)]">
+                مسودة<span className="hidden sm:inline"> الحل والحاسبة</span>
+              </button>
             <NotificationBell isGirls={currentPersona === 'girls'} isDark={currentMode === 'dark'} />
             <ThemeToggle />
             <button
@@ -830,7 +816,7 @@ function LectureContent() {
                 backgroundColor: 'var(--bg-inset)',
                 color: 'var(--text-primary)',
               }}
-              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] !bg-transparent rounded-[8px] flex items-center justify-center transition-colors hover:opacity-85 cursor-pointer shrink-0"
               title="القائمة والإعدادات"
               aria-label="القائمة والإعدادات"
             >
@@ -841,20 +827,12 @@ function LectureContent() {
       </header>
 
       {/* Main Lecture Page Body */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-2.5 sm:py-6 space-y-2.5 sm:space-y-5">
-        
-        {/* Flat Editorial Lecture Header (no boxed card) */}
-        <section
-          style={{ borderColor: 'var(--border-subtle)' }}
-          className="pb-2.5 sm:pb-3.5 border-b space-y-1"
-        >
-          <div className="flex items-center gap-1.5 min-w-0 text-[11.5px] sm:text-xs font-bold flex-wrap">
-            <span className="truncate" style={{ color: 'var(--accent)' }}>
-              {subjectName || 'المقرر الدراسي'}
-            </span>
+      <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-8 py-2.5 sm:py-4 lg:py-8 flex flex-col gap-2.5 sm:gap-4 lg:grid lg:grid-cols-[28%_minmax(0,1fr)] lg:gap-10 lg:items-start">
+        <aside className="contents lg:block lg:min-w-0 lg:pe-7 lg:border-e lg:border-[var(--border-subtle)]">
+        <section className="lg:pb-5">
+          <div className="flex items-center gap-2 text-[12.5px] sm:text-[13px] font-semibold flex-wrap">
             {lectureBundle.doctor && (
               <>
-                <span style={{ color: 'var(--text-muted)' }}>·</span>
                 <span className="truncate" style={{ color: 'var(--text-muted)' }}>
                   {lectureBundle.doctor}
                 </span>
@@ -868,21 +846,99 @@ function LectureContent() {
                 </span>
               </>
             )}
+            {sortedOriginalPdfs.length > 0 && (
+              <a href="#lecture-files" className="ms-auto inline-flex items-center min-h-[36px] sm:min-h-[44px] text-[var(--accent-primary)] lg:hidden">
+                ملفات PDF ({sortedOriginalPdfs.length})
+              </a>
+            )}
           </div>
 
-          <h1
-            className="text-[15px] sm:text-xl font-extrabold leading-snug line-clamp-2"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {subjectName
+          {(() => {
+            const displayTitle = subjectName
               ? lectureBundle.title.replace(new RegExp(`\\s*[—-]\\s*${subjectName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s*\\([^)]*\\))?`, 'g'), '').trim() || lectureBundle.title
-              : lectureBundle.title}
-          </h1>
+              : lectureBundle.title;
+            const isLongTitle = displayTitle.length > 48;
+            return (
+              <h1
+                className={`font-display mt-1 font-bold [overflow-wrap:anywhere] ${
+                  isLongTitle
+                    ? 'text-[18px] leading-[1.35] sm:text-[28px] sm:leading-[1.4] lg:text-[32px] lg:leading-[1.45]'
+                    : 'text-[22px] leading-[1.4] sm:text-[30px] sm:leading-[1.45] lg:text-[32px]'
+                }`}
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {displayTitle}
+              </h1>
+            );
+          })()}
         </section>
+
+        {/* Resource switcher */}
+        {(() => {
+          const lectureTabs = [
+            ...(lectureBundle.status !== 'completed' || isAudioReady
+              ? [{ id: 'audio' as const, label: isGirls ? content.personas.girls.tabs.audio : content.personas.boys.tabs.audio, icon: Headphones, count: null }]
+              : []),
+            ...(lectureBundle.status !== 'completed' || videoAssets.length > 0
+              ? [{ id: 'video' as const, label: isGirls ? content.personas.girls.tabs.video : content.personas.boys.tabs.video, icon: Video, count: videoAssets.length > 1 ? videoAssets.length : null }]
+              : []),
+            ...(lectureBundle.status !== 'completed' || hasQuizAsset || quizQuestions.length > 0
+              ? [{ id: 'quiz' as const, label: isGirls ? content.personas.girls.tabs.quiz : content.personas.boys.tabs.quiz, icon: HelpCircle, count: quizQuestions.length > 0 ? quizQuestions.length : null }]
+              : []),
+            ...(lectureBundle.status !== 'completed' || hasGuideAsset
+              ? [{ id: 'guide' as const, label: isGirls ? content.personas.girls.tabs.guide : content.personas.boys.tabs.guide, icon: FileText, count: null }]
+              : []),
+            ...(lectureBundle.status !== 'completed' || hasCardsAsset || flashcards.length > 0
+              ? [{ id: 'flashcards' as const, label: isGirls ? content.personas.girls.tabs.flashcards : content.personas.boys.tabs.flashcards, icon: Layers, count: flashcards.length > 0 ? flashcards.length : null }]
+              : []),
+            ...(mindMapData ? [{ id: 'mindmap' as const, label: isGirls ? content.personas.girls.tabs.mindmap : content.personas.boys.tabs.mindmap, icon: Brain, count: countMindMapNodes(mindMapData) }] : []),
+          ];
+          if (lectureTabs.length <= 1) return null;
+          return (
+            <nav
+              style={{ borderColor: 'var(--border-subtle)' }}
+              className="border-y"
+              aria-label="أقسام المحاضرة"
+            >
+              <div className="flex flex-wrap lg:flex-col">
+                {lectureTabs.map((item) => {
+                  const isActive = activeTab === item.id;
+                  const IconComp = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      aria-pressed={isActive}
+                      aria-label={item.label}
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      className="flex grow basis-1/3 lg:basis-auto items-center justify-center lg:justify-start gap-1.5 lg:gap-3 min-h-[46px] lg:min-h-[52px] lg:px-3 text-[13px] lg:text-[15px] font-bold cursor-pointer aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent)] text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                    >
+                      <IconComp
+                        className="w-4 h-4 shrink-0"
+                        style={{ color: isActive ? 'var(--accent)' : 'var(--text-muted)' }}
+                      />
+                      <span className="hidden lg:inline">{item.label}</span>
+                      <span className="lg:hidden">{{ audio: 'الصوت', video: 'الفيديو', quiz: 'الكويز', guide: 'الدليل', flashcards: 'الكروت', mindmap: 'الخريطة' }[item.id]}</span>
+                      {item.count !== null && (
+                        <span
+                          className="hidden lg:inline ms-auto text-[13px] font-semibold font-num shrink-0"
+                          style={{ color: isActive ? 'var(--accent)' : 'var(--text-muted)' }}
+                        >
+                          ({item.count})
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          );
+        })()}
 
         {/* Flat Compact PDF Download Strip (no nested cards, no fire emoji, no filler text) */}
         {sortedOriginalPdfs.length > 0 && (
-          <section className="space-y-1.5">
+          <section id="lecture-files" className="order-last mt-2 lg:mt-7 scroll-mt-20 divide-y divide-[var(--border-subtle)]">
+            <h2 className="font-display font-bold text-[23px] pb-2">ملفات المحاضرة</h2>
             {sortedOriginalPdfs.map((pdf) => {
               const info = getOriginalPdfDetails(pdf, lectureBundle.lecture_num);
               const isDownloading = downloadingAssetId === pdf.id;
@@ -898,7 +954,7 @@ function LectureContent() {
                     backgroundColor: 'var(--bg-surface)',
                     borderColor: 'var(--border-subtle)',
                   }}
-                  className="w-full px-3 py-2 rounded-[8px] border transition-colors flex items-center justify-between gap-2.5 text-right cursor-pointer group hover:border-[var(--border-strong)] disabled:opacity-60"
+                  className="w-full !bg-transparent py-3 min-h-[52px] transition-colors flex items-center justify-between gap-2.5 text-right cursor-pointer group hover:border-[var(--border-strong)] disabled:opacity-60"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <FileText
@@ -907,7 +963,7 @@ function LectureContent() {
                     />
                     <div className="min-w-0 flex-1">
                       <div
-                        className="text-[12.5px] sm:text-sm font-bold truncate leading-snug"
+                        className="text-[14px] font-bold leading-relaxed [overflow-wrap:anywhere]"
                         style={{ color: 'var(--text-primary)' }}
                       >
                         {info.title}
@@ -931,7 +987,7 @@ function LectureContent() {
                       backgroundColor: 'var(--bg-inset)',
                       color: 'var(--accent)',
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 h-8 rounded-[8px] text-[11.5px] font-bold shrink-0 group-hover:opacity-85"
+                    className="inline-flex items-center gap-1 !bg-transparent text-[11.5px] font-bold shrink-0 group-hover:opacity-85"
                   >
                     {isDownloading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -960,76 +1016,12 @@ function LectureContent() {
           </div>
         )}
 
-        {/* Unified Recessed Navigation Dock (hidden automatically when only 1 tab exists) */}
-        {(() => {
-          const lectureTabs = [
-            ...(lectureBundle.status !== 'completed' || isAudioReady
-              ? [{ id: 'audio' as const, label: isGirls ? content.personas.girls.tabs.audio : content.personas.boys.tabs.audio, icon: Headphones, count: null }]
-              : []),
-            ...(lectureBundle.status !== 'completed' || videoAssets.length > 0
-              ? [{ id: 'video' as const, label: isGirls ? content.personas.girls.tabs.video : content.personas.boys.tabs.video, icon: Video, count: videoAssets.length > 1 ? videoAssets.length : null }]
-              : []),
-            ...(lectureBundle.status !== 'completed' || hasQuizAsset || quizQuestions.length > 0
-              ? [{ id: 'quiz' as const, label: isGirls ? content.personas.girls.tabs.quiz : content.personas.boys.tabs.quiz, icon: HelpCircle, count: quizQuestions.length > 0 ? quizQuestions.length : null }]
-              : []),
-            ...(lectureBundle.status !== 'completed' || hasGuideAsset
-              ? [{ id: 'guide' as const, label: isGirls ? content.personas.girls.tabs.guide : content.personas.boys.tabs.guide, icon: FileText, count: null }]
-              : []),
-            ...(lectureBundle.status !== 'completed' || hasCardsAsset || flashcards.length > 0
-              ? [{ id: 'flashcards' as const, label: isGirls ? content.personas.girls.tabs.flashcards : content.personas.boys.tabs.flashcards, icon: Layers, count: flashcards.length > 0 ? flashcards.length : null }]
-              : []),
-            ...(mindMapData ? [{ id: 'mindmap' as const, label: isGirls ? content.personas.girls.tabs.mindmap : content.personas.boys.tabs.mindmap, icon: Brain, count: countMindMapNodes(mindMapData) }] : []),
-          ];
-          if (lectureTabs.length <= 1) return null;
-          return (
-            <nav
-              style={{ borderColor: 'var(--border-subtle)' }}
-              className="relative border-b overflow-hidden"
-              aria-label="أقسام المحاضرة"
-            >
-              <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto overscroll-x-contain px-1 pe-4 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
-                {lectureTabs.map((item) => {
-                  const isActive = activeTab === item.id;
-                  const IconComp = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      ref={isActive ? activeTabRef : null}
-                      type="button"
-                      onClick={() => setActiveTab(item.id)}
-                      className="shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 min-h-[44px] font-bold text-[13px] sm:text-[14px] whitespace-nowrap transition-colors cursor-pointer select-none border-b-2 -mb-px"
-                      style={{
-                        borderBottomColor: isActive ? 'var(--accent)' : 'transparent',
-                        color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
-                      }}
-                    >
-                      <IconComp
-                        className="w-4 h-4 shrink-0"
-                        style={{ color: isActive ? 'var(--accent)' : 'var(--text-muted)' }}
-                      />
-                      <span className="shrink-0">{item.label}</span>
-                      {item.count !== null && (
-                        <span
-                          className="text-[12px] font-semibold font-num shrink-0 opacity-75"
-                          style={{ color: isActive ? 'var(--accent)' : 'var(--text-muted)' }}
-                        >
-                          ({item.count})
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
-          );
-        })()}
-
-        {/* Tab Content Display Area */}
-        <div className="pt-0.5 sm:pt-2">
+        </aside>
+        <div className="min-w-0 data-[activity=quiz]:[&_button]:min-h-[44px] data-[activity=quiz]:[&_button.w-9]:min-w-[44px]" data-activity={activeTab}>
 
           {/* TAB 1: AUDIO PODCAST */}
           {activeTab === 'audio' && (
-            <div className="space-y-6 max-w-3xl mx-auto py-4">
+            <div className="max-w-3xl mx-auto lg:pt-8">
               {isAudioReady && audioAsset ? (
                 <div
                   style={{
@@ -1037,19 +1029,8 @@ function LectureContent() {
                     borderColor: 'var(--border-subtle)',
                     boxShadow: 'var(--card-shadow)',
                   }}
-                  className="p-6 sm:p-10 rounded-[14px] border text-center space-y-6 relative overflow-hidden"
+                  className="px-3 sm:px-9 py-6 sm:py-10 rounded-[14px] border text-center space-y-5 relative !shadow-none"
                 >
-                  {/* Subtle non-competing mathematical watermark */}
-                  <div
-                    aria-hidden="true"
-                    dir="ltr"
-                    className="absolute inset-x-0 top-4 flex items-center justify-between px-4 sm:px-8 opacity-[0.045] pointer-events-none select-none font-num font-bold text-[44px] sm:text-[84px] leading-none"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    <span>π</span>
-                    <span>e</span>
-                    <span>1729</span>
-                  </div>
                   <audio
                     ref={audioRef}
                     src={getApiUrl(audioAsset.stream_url)}
@@ -1071,6 +1052,7 @@ function LectureContent() {
                       if (audioRef.current) {
                         const dur = audioRef.current.duration;
                         setDuration(dur);
+                        audioRef.current.playbackRate = playbackSpeed;
                         audioDetectorRef.current?.setDuration(dur);
                         if (initialSeekTimeRef.current !== null && initialSeekTimeRef.current > 0) {
                           audioRef.current.currentTime = Math.min(initialSeekTimeRef.current, dur);
@@ -1093,21 +1075,8 @@ function LectureContent() {
                   {/* Realistic 3D Metallic Staple Pin */}
 
 
-                  {/* Header Badge & Track Info */}
-                  <div className="flex flex-col items-center gap-2">
-                    <span
-                      style={{
-                        backgroundColor: 'var(--bg-surface-elevated)',
-                        borderColor: 'var(--border-prominent)',
-                        color: 'var(--accent-primary)',
-                      }}
-                      className="px-3.5 py-1 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 shadow-xs"
-                    >
-                      <Headphones className="w-3.5 h-3.5 shrink-0" />
-                      <span>{isGirls ? 'ريكورد الشرح والروقان · شرح رايق بالبلدي' : 'شرح رايق بالبلدي · تسجيل المحاضرة'}</span>
-                    </span>
-
-                    <h3 className="text-xl sm:text-2xl font-black leading-snug max-w-xl mx-auto" style={{ color: 'var(--text-primary)' }}>
+                  <div className="flex flex-col items-center gap-1">
+                    <h3 className="font-display text-[26px] sm:text-[36px] font-bold leading-snug max-w-xl mx-auto" style={{ color: 'var(--text-primary)' }}>
                       {audioAsset.title}
                     </h3>
 
@@ -1119,43 +1088,11 @@ function LectureContent() {
                     </p>
                   </div>
 
-                  {/* Dynamic Audio Waveform Visualizer */}
-                  <div
-                    style={{
-                      backgroundColor: 'var(--bg-surface-elevated)',
-                      borderColor: 'var(--border-subtle)',
-                    }}
-                    className="p-4 sm:p-6 rounded-2xl border flex items-end justify-center gap-1 sm:gap-1.5 h-24 sm:h-28 max-w-xl mx-auto overflow-hidden"
-                  >
-                    {[
-                      35, 60, 45, 80, 55, 90, 70, 40, 65, 85,
-                      95, 60, 40, 75, 90, 50, 70, 85, 60, 45,
-                      80, 95, 65, 40, 55, 75, 50, 35
-                    ].map((heightPct, idx) => {
-                      const barProgress = (idx / 28) * (duration || 100);
-                      const isPast = currentTime >= barProgress;
-                      return (
-                        <div
-                          key={idx}
-                          style={{
-                            height: `${heightPct}%`,
-                            width: '6px',
-                            backgroundColor: isPast ? 'var(--accent-primary)' : 'var(--border-prominent)',
-                            animationDelay: isPlaying ? `${(idx % 8) * 0.12}s` : '0s',
-                            transition: 'background-color 0.15s ease',
-                          }}
-                          className={`min-w-[4px] rounded-full ${
-                            isPlaying ? 'waveform-bar-active' : 'opacity-60'
-                          }`}
-                        />
-                      );
-                    })}
-                  </div>
-
                   {/* Audio Progress Scrubber */}
-                  <div className="space-y-2 max-w-xl mx-auto">
+                  <div className="max-w-xl mx-auto" dir="ltr">
                     <input
                       type="range"
+                      aria-label="موضع التشغيل"
                       min="0"
                       max={duration || 100}
                       value={currentTime}
@@ -1167,7 +1104,7 @@ function LectureContent() {
                       style={{
                         accentColor: 'var(--accent-primary)',
                       }}
-                      className="w-full cursor-pointer h-2 rounded-lg bg-black/10 dark:bg-white/10"
+                      className="w-full cursor-pointer h-[44px] block"
                     />
                     <div className="flex justify-between text-xs font-mono font-bold" style={{ color: 'var(--text-muted)' }}>
                       <span>{formatTime(currentTime)}</span>
@@ -1188,11 +1125,12 @@ function LectureContent() {
 
                     <button
                       onClick={togglePlay}
+                      aria-label={isPlaying ? "إيقاف مؤقت" : "تشغيل الصوت"}
                       style={{
                         backgroundColor: 'var(--accent-primary)',
                         color: isGirls && isDark ? '#0D0811' : (!isGirls && isDark ? '#0B0F14' : '#ffffff'),
                       }}
-                      className="w-20 h-20 rounded-full flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                      className="w-[70px] h-[70px] rounded-full flex items-center justify-center cursor-pointer"
                     >
                       {isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 translate-x-0.5" />}
                     </button>
@@ -1209,7 +1147,7 @@ function LectureContent() {
 
                   {/* Speed Controls */}
                   <div
-                    className="pt-6 border-t flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+                    className="pt-4 border-t flex flex-wrap items-center justify-center gap-1 sm:gap-3"
                     style={{ borderColor: 'var(--border-subtle)' }}
                   >
                     <span className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
@@ -1224,7 +1162,8 @@ function LectureContent() {
                           color: playbackSpeed === s ? (isGirls && isDark ? '#0D0811' : (!isGirls && isDark ? '#0B0F14' : '#ffffff')) : 'var(--text-secondary)',
                           borderColor: 'var(--border-subtle)',
                         }}
-                        className="px-4 py-2 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer shadow-xs"
+                        aria-pressed={playbackSpeed === s}
+                        className="min-w-[44px] min-h-[44px] px-1 sm:px-3 rounded-lg text-[14px] font-num font-bold cursor-pointer"
                       >
                         {s}x
                       </button>
@@ -1270,7 +1209,7 @@ function LectureContent() {
 
           {/* TAB 2: VIDEO EXPLAINER */}
           {activeTab === 'video' && (
-            <div className="space-y-6 max-w-4xl mx-auto py-4">
+            <div className="space-y-6 max-w-4xl mx-auto">
               {isVideoReady && videoAsset ? (
                 <div
                   style={{
@@ -1278,7 +1217,7 @@ function LectureContent() {
                     borderColor: 'var(--border-subtle)',
                     boxShadow: 'var(--card-shadow)',
                   }}
-                  className="rounded-3xl overflow-hidden border shadow-2xl"
+                  className="rounded-lg overflow-hidden !shadow-none"
                 >
                   {videoAssets.length > 1 && (
                     <div
@@ -1312,6 +1251,7 @@ function LectureContent() {
                     </div>
                   )}
                   <PortalVideoPlayer
+                    lectureReader
                     key={videoAsset.id}
                     src={getApiUrl(videoAsset.stream_url)}
                     title={videoAsset.title}
@@ -1461,40 +1401,16 @@ function LectureContent() {
 
           {/* TAB 4: STUDY GUIDE (الزتونة) */}
           {activeTab === 'guide' && (
-            <div className="max-w-4xl mx-auto py-4 space-y-6">
+            <div className="max-w-4xl mx-auto space-y-6">
               {isGuideReady && (
                 <div
-                  className="p-4 sm:p-6 rounded-3xl border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 transition-all shadow-sm"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-subtle)',
-                  }}
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div
-                      className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs"
-                      style={{
-                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                        color: 'var(--accent-primary)',
-                      }}
-                    >
-                      <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <div>
-                      <div className="text-sm sm:text-base font-extrabold" style={{ color: 'var(--text-primary)' }}>
-                        ملخص المحاضرة للمذاكرة والطباعة (PDF)
-                      </div>
-                      <div className="text-xs sm:text-sm font-medium mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                        نسخة منسقة تشمل كافة القوانين والشروحات والأمثلة المحلولة
-                      </div>
-                    </div>
-                  </div>
-
+                  className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-2">
+                  <h2 className="font-display text-[24px] font-bold">دليل المذاكرة</h2>
                   <button
                     type="button"
                     onClick={handleDownloadStudyGuidePdf}
                     disabled={downloadingAssetId !== null}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold border transition-all shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-lg text-sm font-bold border cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     style={{
                       backgroundColor: 'var(--accent-primary)',
                       borderColor: 'var(--accent-primary)',
@@ -1506,7 +1422,7 @@ function LectureContent() {
                     ) : (
                       <Download className="w-4 h-4" />
                     )}
-                    <span>تحميل ملخص المذاكرة (PDF)</span>
+                    <span>تحميل PDF</span>
                   </button>
                 </div>
               )}
@@ -1518,7 +1434,7 @@ function LectureContent() {
                   borderColor: 'var(--border-subtle)',
                   boxShadow: 'var(--card-shadow)',
                 }}
-                className="p-6 sm:p-10 rounded-3xl border notebook-red-margin overflow-hidden"
+                className="min-w-0 !shadow-none !bg-transparent [&_h1]:!font-display [&_h1]:!text-[26px] [&_h1]:!leading-[1.5] sm:[&_h1]:!text-[32px] [&_p]:!text-[17px] [&_p]:!leading-[1.95] leading-[1.95] text-[17px] sm:text-[19px] [overflow-wrap:anywhere]"
               >
                 <StudyGuideViewer
                   content={guideText}
@@ -1534,17 +1450,22 @@ function LectureContent() {
 
           {/* TAB 5: FLASHCARDS VIEWER */}
           {activeTab === 'flashcards' && (
-            <div className="max-w-4xl mx-auto py-4">
+            <div className="max-w-4xl mx-auto">
               <div
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
                   boxShadow: 'var(--card-shadow)',
                 }}
-                className="p-6 sm:p-10 rounded-3xl border"
+                className="min-w-0 !shadow-none !bg-transparent
+                  [&_.card-deck-stack]:before:hidden [&_.card-deck-stack]:after:hidden
+                  [&_.flashcard-face>.pointer-events-none]:hidden [&_.flashcard-3d-card]:grid
+                  [&_.flashcard-face]:[grid-area:1/1] [&_.flashcard-face-back]:!relative"
               >
                 <FlashcardsViewer
+                  key={lectureBundle?.id ?? 'cards'}
                   cards={flashcards}
+                  initialCardIndex={initialCardIndex}
                   onCardFlipped={(cardIdx) => {
                     flashcardDetectorRef.current?.onCardFlipped(cardIdx);
                     if (lectureBundle) {
@@ -1563,14 +1484,14 @@ function LectureContent() {
 
           {/* TAB 6: MIND MAP VIEWER */}
           {activeTab === 'mindmap' && (
-            <div className="max-w-4xl mx-auto py-4">
+            <div className="max-w-4xl mx-auto">
               <div
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
                   boxShadow: 'var(--card-shadow)',
                 }}
-                className="p-6 sm:p-10 rounded-3xl border"
+                className="min-w-0 !shadow-none !bg-transparent"
               >
                 <MindMapViewer
                   data={mindMapData}
@@ -1606,7 +1527,7 @@ function LectureContent() {
       {/* Phase 4.5 — Mathematical easter eggs (π / e / 1729 trivia) */}
       {easterEgg && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 md:bg-black/60 md:backdrop-blur-md animate-in fade-in"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 md:bg-black/60 animate-in fade-in"
           onClick={() => setEasterEgg(null)}
           role="dialog"
           aria-modal="true"
@@ -1691,23 +1612,7 @@ function LectureContent() {
         </div>
       </footer>
 
-      {/* Floating Quick Scratchpad FAB (hidden on quiz view so it never overlaps question cards; still in drawer) */}
-      <button
-        type="button"
-        onClick={() => setIsScratchpadOpen(true)}
-        className={`fixed bottom-5 left-5 z-40 items-center gap-2 px-3.5 min-h-[42px] rounded-xl border font-bold text-xs transition-colors hover:border-[var(--border-strong)] cursor-pointer ${activeTab === 'quiz' ? 'hidden' : 'flex'}`}
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
-          color: 'var(--text-secondary)',
-          boxShadow: 'var(--card-shadow)',
-        }}
-        title="فتح مسودة الرياضيات التفاعلية والحاسبة العلمية للمسائل"
-        aria-label="مسودة الحل والحاسبة"
-      >
-        <span className="hidden sm:inline">مسودة الحل والحاسبة</span>
-        <span className="sm:hidden">مسودة</span>
-      </button>
+
 
       {/* Mobile Drawer Navigation with Background Scroll Lock */}
       <MobileNavDrawer

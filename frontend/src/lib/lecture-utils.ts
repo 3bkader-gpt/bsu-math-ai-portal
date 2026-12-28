@@ -348,14 +348,49 @@ export const parseQuizMarkdown = (md: string): QuizQuestion[] => {
   return questions;
 };
 
+const unescapePythonStringLiteral = (raw: string): string => {
+  return raw.replace(
+    /\\(\\|'|\"|u[0-9a-fA-F]{4}|n(?![a-zA-Z])|r(?![a-zA-Z])|t(?![a-zA-Z]))/g,
+    (match, seq: string) => {
+      if (seq === '\\') return '\\';
+      if (seq === 'n') return '\n';
+      if (seq === 'r') return '\r';
+      if (seq === 't') return '\t';
+      if (seq === "'") return "'";
+      if (seq === '"') return '"';
+      if (seq.startsWith('u')) {
+        return String.fromCharCode(parseInt(seq.slice(1), 16));
+      }
+      return match;
+    }
+  );
+};
+
+const unwrapFlashcardContentBlock = (str: string): string => {
+  const trimmed = str.trim();
+  if (!trimmed.includes('flashcardContentBlock')) return trimmed;
+
+  const blockRegex = /['"]type['"]\s*:\s*['"]text['"]\s*,\s*['"]content['"]\s*:\s*(['"])((?:\\.|(?!\1)[\s\S])*)\1/g;
+  const extracted: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = blockRegex.exec(trimmed)) !== null) {
+    const piece = unescapePythonStringLiteral(m[2]).trim();
+    if (piece) extracted.push(piece);
+  }
+  if (extracted.length > 0) {
+    return extracted.join('\n');
+  }
+  return trimmed;
+};
+
 export const parseFlashcardsMarkdown = (md: string): Flashcard[] => {
   const cards: Flashcard[] = [];
   const cleanContent = (str: string) => {
     if (!str) return '';
-    let cleaned = str.trim();
+    let cleaned = unwrapFlashcardContentBlock(str.trim());
     try {
-      const match = cleaned.match(/^['"]?content['"]?:\s*['"]([\s\S]*)['"]$/);
-      if (match) return match[1].trim();
+      const match = cleaned.match(/^['"]?content['"]?:\s*(['"])([\s\S]*)\1$/);
+      if (match) return unescapePythonStringLiteral(match[2]).trim();
       if ((cleaned.startsWith('"') && cleaned.endsWith('"')) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
         cleaned = cleaned.slice(1, -1).trim();
       }
@@ -365,20 +400,34 @@ export const parseFlashcardsMarkdown = (md: string): Flashcard[] => {
     }
   };
 
-  const sections = md.split(/(?=^##+\s+Card\s+\d+)/m);
+  const sections = md.split(/(?=^##+\s+(?:Card|بطاقة)\s+\d+)/m);
   for (const sec of sections) {
     if (!sec.trim().startsWith('##')) continue;
-    const lines = sec.split('\n').map(l => l.trim()).filter(Boolean);
-    let question = '';
-    let answer = '';
+    const lines = sec.split('\n');
+    const qLines: string[] = [];
+    const aLines: string[] = [];
+    let activeField: 'q' | 'a' | null = null;
 
-    for (const line of lines) {
-      if (line.startsWith('**Q:**')) {
-        question = cleanContent(line.replace(/^\*\*Q:\*\*\s*/i, ''));
-      } else if (line.startsWith('**A:**')) {
-        answer = cleanContent(line.replace(/^\*\*A:\*\*\s*/i, ''));
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('##') || line === '---') continue;
+      if (/^\*\*Q:\*\*/i.test(line)) {
+        activeField = 'q';
+        const rest = line.replace(/^\*\*Q:\*\*\s*/i, '');
+        if (rest) qLines.push(rest);
+      } else if (/^\*\*A:\*\*/i.test(line)) {
+        activeField = 'a';
+        const rest = line.replace(/^\*\*A:\*\*\s*/i, '');
+        if (rest) aLines.push(rest);
+      } else if (activeField === 'q') {
+        qLines.push(line);
+      } else if (activeField === 'a') {
+        aLines.push(line);
       }
     }
+
+    const question = cleanContent(qLines.join('\n'));
+    const answer = cleanContent(aLines.join('\n'));
 
     if (question && answer) {
       cards.push({ question, answer });
@@ -412,7 +461,9 @@ export const downloadPdfFile = async (
         const errData = await res.json();
         if (errData?.detail) errorMsg = errData.detail;
       } catch (_) {}
-      throw new Error(errorMsg);
+      const httpErr = new Error(errorMsg) as Error & { isHttpError?: boolean };
+      httpErr.isHttpError = true;
+      throw httpErr;
     }
 
     let filename = fallbackFilename;
@@ -456,6 +507,10 @@ export const downloadPdfFile = async (
     }, 60000);
   } catch (err: any) {
     console.error('File download error:', err);
+    if (err?.isHttpError) {
+      setError(err.message || 'حدث خطأ أثناء تحميل الملف');
+      return;
+    }
     try {
       const directUrl = getApiUrl(url);
       window.open(directUrl, '_blank', 'noopener,noreferrer');
