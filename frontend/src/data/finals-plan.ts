@@ -624,7 +624,7 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     doctor: 'د. عزام',
     examDate: '2026-12-29',
     category: 'pedagogy',
-    totalVideoHours: 'ساعة و10د (شرح 2026 + حل امتحان 2024–2025)',
+    totalVideoHours: 'ساعة و28د (4 فيديوهات شاملة)',
     bookAlerts: ['تصحيح خطأ جدول نموذج SECI في الكتاب ص 38–39 (موضح في الزتونة).'],
     files: [
       f('finals/sub_1/zatouna.pdf', 'زتونة إدارة المعرفة (المقرر فقط — د. عزام)', 'zatouna'),
@@ -649,9 +649,9 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
       },
       {
         id: 'sub1-rev',
-        title: 'ليالي الامتحان: شرح منهج 2026 وحل امتحان 2024–2025',
-        summary: 'شرح منهج إدارة المعرفة 2026 (الجزء الأول والثاني) + حل تفصيلي لامتحان 2024–2025 (جارٍ إضافة المراجعة السريعة).',
-        lectureIds: [111, 122, 112],
+        title: 'ليالي الامتحان: شرح منهج 2026 والمراجعة السريعة وحل امتحان 2024–2025',
+        summary: 'شرح منهج إدارة المعرفة 2026 (الجزء الأول والثاني) + المراجعة السريعة + حل تفصيلي لامتحان 2024–2025.',
+        lectureIds: [111, 122, 123, 112],
         videos: [
           {
             id: 'sub1-rev-p1',
@@ -666,6 +666,13 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
             channel: 'سلسلة إدارة المعرفة',
             duration: '24د',
             url: streamUrl(738),
+          },
+          {
+            id: 'sub1-rev-fast',
+            title: 'المراجعة السريعة — إدارة المعرفة 2026',
+            channel: 'سلسلة إدارة المعرفة',
+            duration: '18د',
+            url: streamUrl(739),
           },
           {
             id: 'sub1-rev-exam2025',
