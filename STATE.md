@@ -15,7 +15,7 @@
     - `lecture 123` (`num: 4`): `km-2026-fast-review.mp4` (`asset 739`, `tg_msg: 995`, **`55.13 MB`**, `17:52`).
     - `lecture 128` (`num: 5`): `km-2026-rescue.mp4` (`asset 744`, `tg_msg: 997`, **`17.45 MB`**, `5:18` / `317.56s`).
     - `lecture 112` (`num: 6`): `08_إدارة_المعرفة_حل_امتحان_2024-2025.mp4` (`asset 726`, `tg_msg: 990`, **`52.03 MB`**, `20:55`).
-  - Broadcast notifications: `id: 53` (`19/19` Web Push — 2026 videos) + rescue capsule notification (pending next line).
+  - Broadcast notifications: `id: 53` (`19/19` Web Push — 2026 videos) + `id: 54` (`19/19` Web Push — rescue capsule + 118q + rescue PDF, URL `/finals/subject?id=1`).
 - **3D Math Labs POC (`/labs`, commit `8a7d271`):**
   - Added lazy-loaded Three.js route (`next/dynamic`, `ssr: false`) for Frenet–Serret (`subjectId: 11`) and Torque (`subjectId: 2`). Kept as-is per user call (no further 3D expansion planned).
 - **التعليم وريادة الأعمال (`subjectId: 4`) — Full 2027 Finals Refresh (still live):**
