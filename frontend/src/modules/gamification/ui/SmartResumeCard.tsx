@@ -89,41 +89,39 @@ export function SmartResumeCard() {
     <Link
       href={targetUrl}
       onClick={handleResumeClick}
-      className="group h-full w-full flex flex-col justify-between gap-3 p-4 sm:p-5 rounded-xl border transition-colors hover:border-[var(--border-strong)]"
+      className="group w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-[8px] border transition-colors hover:border-[var(--border-strong)]"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-subtle)',
-        boxShadow: 'var(--card-shadow)',
       }}
     >
-      <div className="space-y-1.5 min-w-0">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-bold" style={{ color: 'var(--text-muted)' }}>
-            كمّل من آخر مرة
-          </span>
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold">
+          <span style={{ color: 'var(--text-muted)' }}>كمّل من آخر مرة</span>
           {positionLabel && (
-            <span className="font-semibold tabular-nums shrink-0" style={{ color: 'var(--accent)' }}>
-              {positionLabel}
-            </span>
+            <>
+              <span className="opacity-40">·</span>
+              <span className="tabular-nums" style={{ color: 'var(--accent)' }}>
+                {positionLabel}
+              </span>
+            </>
           )}
         </div>
-        <h3
-          className="text-sm sm:text-[15px] font-extrabold leading-snug line-clamp-2 group-hover:underline"
+        <div
+          className="text-[13px] sm:text-sm font-bold truncate group-hover:underline"
           style={{ color: 'var(--text-primary)' }}
         >
           {displayName}
-        </h3>
-        {subjectName && lectureTitle && subjectName !== lectureTitle && (
-          <p className="text-xs font-medium truncate" style={{ color: 'var(--text-muted)' }}>
-            {subjectName}
-          </p>
-        )}
+        </div>
       </div>
 
-      <div className="flex items-center justify-end gap-1.5 text-xs font-bold pt-1" style={{ color: 'var(--accent)' }}>
-        <span>متابعة للمذاكرة</span>
+      <span
+        className="inline-flex items-center gap-1 text-xs font-bold shrink-0"
+        style={{ color: 'var(--accent)' }}
+      >
+        <span className="hidden xs:inline">متابعة</span>
         <ArrowLeft className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:-translate-x-0.5" />
-      </div>
+      </span>
     </Link>
   );
 }

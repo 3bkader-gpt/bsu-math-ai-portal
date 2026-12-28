@@ -290,7 +290,7 @@ export default function Home() {
 
       {/* Main Content Layout — Bento Mission + Resume Row -> Editorial Subjects Index */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-4 sm:space-y-6" suppressHydrationWarning>
-        <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-3 sm:gap-4 items-stretch [&>*:only-child]:lg:col-span-2">
+        <div className="space-y-2.5">
           <FinalsHomeBanner studentName={hydrated ? studentName : ''} />
           <SmartResumeCard />
         </div>
