@@ -171,7 +171,7 @@ export default function SubjectsCatalogSection({
             const indexLabel = String(idx + 1).padStart(2, '0');
             const finalsMeta = getFinalsSubjectById(Number(sub.id));
             const examDaysLeft = finalsMeta ? daysUntil(finalsMeta.examDate, getCairoDateISO()) : null;
-            const showExamBadge = examDaysLeft !== null && examDaysLeft >= 0 && examDaysLeft <= 14;
+            const showExamBadge = examDaysLeft !== null && examDaysLeft >= 0;
             const isUrgentExam = examDaysLeft !== null && examDaysLeft >= 0 && examDaysLeft <= 2;
             // Keep vars referenced quietly without lint complaints
             void activeSubjectId;
