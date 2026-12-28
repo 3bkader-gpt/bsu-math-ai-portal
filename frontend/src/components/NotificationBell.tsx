@@ -32,9 +32,11 @@ interface NotificationBellProps {
 
 function formatRelativeTime(dateString: string): string {
   try {
-    const date = new Date(dateString);
+    // Backend stores naive UTC timestamps; ensure browser parses them as UTC.
+    const hasTz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(dateString.trim());
+    const date = new Date(hasTz ? dateString : `${dateString.trim()}Z`);
     const now = new Date();
-    const diffSec = Math.floor((now.getTime() - date.getTime()) / 1000);
+    const diffSec = Math.max(0, Math.floor((now.getTime() - date.getTime()) / 1000));
 
     if (diffSec < 60) return 'الآن';
     if (diffSec < 3600) return `منذ ${Math.floor(diffSec / 60)} دقيقة`;
@@ -51,6 +53,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [readIds, setReadIds] = useState<Set<number>>(new Set());
+  const [expandedId, setExpandedId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [pushStatus, setPushStatus] = useState<NotificationPermission>('default');
   const [subscribing, setSubscribing] = useState(false);
@@ -266,12 +269,24 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
             ) : (
               notifications.map((item) => {
                 const isUnread = !readIds.has(item.id);
+                const isExpanded = expandedId === item.id;
+                const isLong = item.message.length > 75 || item.title.length > 34;
                 return (
                   <div
                     key={item.id}
-                    onClick={() => handleNotificationClick(item)}
+                    onClick={() => {
+                      setExpandedId((prev) => (prev === item.id ? null : item.id));
+                      if (isUnread) {
+                        const next = new Set(readIds);
+                        next.add(item.id);
+                        setReadIds(next);
+                        try {
+                          localStorage.setItem('bsu_read_notifications', JSON.stringify(Array.from(next)));
+                        } catch {}
+                      }
+                    }}
                     className={`flex items-start gap-3 p-3.5 transition-all duration-200 cursor-pointer hover:bg-white/5 relative ${
-                      isUnread ? 'bg-amber-500/5' : 'opacity-85'
+                      isUnread ? 'bg-amber-500/5' : 'opacity-90'
                     }`}
                   >
                     {/* Unread indicator dot */}
@@ -295,15 +310,15 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
 
                     {/* Content */}
                     <div className="flex-1 min-w-0 pr-1">
-                      <div className="flex items-center justify-between gap-1 mb-1">
-                        <span className="font-extrabold text-xs text-foreground truncate">
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <span className={`font-extrabold text-xs text-foreground leading-snug ${isExpanded ? '' : 'truncate'}`}>
                           {item.title}
                         </span>
-                        <span className="text-[10px] text-muted-foreground whitespace-nowrap font-medium">
+                        <span className="text-[10px] text-muted-foreground whitespace-nowrap font-medium shrink-0 pt-0.5">
                           {formatRelativeTime(item.created_at)}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                      <p className={`text-xs text-muted-foreground leading-relaxed whitespace-pre-line ${isExpanded ? '' : 'line-clamp-2'}`}>
                         {item.message}
                       </p>
                       <div className="flex items-center gap-2 mt-2">
@@ -312,10 +327,22 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
                             👨‍🏫 {item.doctor}
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-1 text-[12px] font-bold text-teal-500 hover:underline mr-auto">
+                        {isLong && (
+                          <span className="text-[11px] font-bold text-muted-foreground hover:text-foreground">
+                            {isExpanded ? 'إخفاء' : 'اقرأ الكل'}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleNotificationClick(item);
+                          }}
+                          className="inline-flex items-center gap-1 text-[12px] font-bold text-teal-500 hover:underline mr-auto cursor-pointer"
+                        >
                           <span>افتح المحاضرة</span>
                           <ExternalLink className="w-3 h-3" />
-                        </span>
+                        </button>
                       </div>
                     </div>
                   </div>
