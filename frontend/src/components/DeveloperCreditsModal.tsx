@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Heart, Code2, GraduationCap, CheckCircle2, Lightbulb } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/api';
+import { supabase } from '@/modules/gamification/supabase/client';
 
 interface DeveloperCreditsModalProps {
   isOpen: boolean;
@@ -58,8 +59,25 @@ export function DeveloperCreditsModal({ isOpen, onClose, isGirls = false }: Deve
     } catch {}
 
     try {
+      let userId: string | null = null;
+      let nickname: string | null = null;
+      try {
+        const { data: userData } = await supabase.auth.getUser();
+        userId = userData?.user?.id ?? null;
+        if (userId) {
+          const { data: prof } = await supabase
+            .from('profiles')
+            .select('nickname')
+            .eq('id', userId)
+            .maybeSingle();
+          nickname = prof?.nickname ?? null;
+        }
+      } catch {}
+
       const res = await fetch(`${API_BASE_URL}/api/stats/cheers`, {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId, nickname }),
       });
       if (res.ok) {
         const data = await res.json();
