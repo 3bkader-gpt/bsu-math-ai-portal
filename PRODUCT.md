@@ -7,7 +7,7 @@
 web
 
 ## Users
-- **Primary Audience:** Mathematics and Computer Science undergraduate students at Beni-Suef University (Faculty of Science).
+- **Primary Audience:** Mathematics undergraduate students at Beni-Suef University (Faculty of Education — General, Department of Mathematics).
 - **Secondary Audience:** Teaching assistants and professors reviewing lecture delivery, and the site admin uploading raw course PDFs.
 
 ## Product Purpose
@@ -28,14 +28,14 @@ Unlike generic AI document summarizers, this platform speaks authentic Egyptian 
 - **Language Mode:** Student-facing interface and AI audio/video explanations employ natural, encouraging Egyptian Arabic.
 
 ## Brand Commitments
-- **Name:** بوابة قسم الرياضيات الذكية | جامعة بني سويف (Smart Mathematics Portal | Beni-Suef University).
-- **Tone & Voice:** Warm, collegiate, highly encouraging ("يا بطل", "عاش يا دكتور"), mathematically rigorous yet accessible.
-- **Identity:** Academic sapphire and deep midnight canvas, clean typography powered by Cairo and KaTeX.
+- **Name:** منصة المنهج — كلية التربية جامعة بني سويف (شعبة الرياضيات).
+- **Tone & Voice:** Warm, collegiate, encouraging Egyptian Arabic ("يا بطل", "عاش يا دكتور"), mathematically rigorous yet accessible.
+- **Identity:** Four-theme editorial paper & dark-ink palette (Boys/Girls × Light/Dark), clean typography powered by Amiri, Cairo, Outfit, and KaTeX (see [DESIGN.md](DESIGN.md)).
 
 ## Evidence on Hand
-- Live PostgreSQL database in Supabase (`lectures` table with `doctor` track column and JSONB asset manifests).
-- Telethon integration (`academic_telethon.session`) linked to private Telegram Channel `المنصه` (`-1004453609138`).
-- 11 registered departmental subjects with curated system prompts in `app/services/prompt_service.py`.
+- Live PostgreSQL database in Supabase (`subjects`, `lectures`, `media_assets`, `lecture_replacements`, and gamification tables — see [docs/DATABASE.md](docs/DATABASE.md)).
+- Telethon integration (`academic_telethon.session`) linked to the private Telegram CDN channel (configured via environment variables).
+- 11 registered departmental subjects with curated Egyptian Arabic prompts in `prompts/` and `app/services/prompt_service.py`.
 
 ## Product Principles
 1. **Zero Mathematical Ambiguity:** Mathematical formulas and theorems take precedence over decorative UI elements.

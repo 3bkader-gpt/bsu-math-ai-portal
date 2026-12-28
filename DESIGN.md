@@ -1,41 +1,41 @@
 ---
 name: Beni-Suef Math AI Portal
-description: Official Academic Intelligence & Lecture Automation Portal for Department of Mathematics, Faculty of Science, Beni-Suef University
+description: Official Academic Intelligence & Lecture Automation Portal for Department of Mathematics, Faculty of Education (General), Beni-Suef University
 colors:
-  primary: "#1d4ed8"
-  primary-hover: "#1e40af"
-  accent-cyan: "#0284c7"
-  accent-emerald: "#059669"
-  accent-amber: "#d97706"
-  accent-rose: "#e11d48"
-  bg-page: "#f8fafc"
-  bg-surface: "#ffffff"
-  bg-surface-elevated: "#f1f5f9"
-  text-primary: "#0f172a"
-  text-secondary: "#334155"
-  text-muted: "#64748b"
-  border-subtle: "#e2e8f0"
-  border-prominent: "#cbd5e1"
-  dark-bg-page: "#080c16"
-  dark-bg-surface: "#0f172a"
-  dark-bg-surface-elevated: "#1e293b"
-  dark-text-primary: "#f8fafc"
-  dark-text-secondary: "#cbd5e1"
-  dark-border-subtle: "rgba(255, 255, 255, 0.08)"
+  primary: "#0F625B"
+  primary-hover: "#0B4D48"
+  accent-cyan: "#0D9488"
+  accent-emerald: "#047857"
+  accent-amber: "#B45309"
+  accent-rose: "#BE123C"
+  bg-page: "#F6F2E9"
+  bg-surface: "#FFFFFF"
+  bg-surface-elevated: "#EDE7DA"
+  text-primary: "#0F1F1F"
+  text-secondary: "#2B4242"
+  text-muted: "#546B6B"
+  border-subtle: "#DED3BF"
+  border-prominent: "#C5B69C"
+  dark-bg-page: "#11100E"
+  dark-bg-surface: "#181613"
+  dark-bg-surface-elevated: "#211E1A"
+  dark-text-primary: "#F2EDE4"
+  dark-text-secondary: "#C6BEB3"
+  dark-border-subtle: "rgba(242, 237, 228, 0.08)"
 typography:
   display:
-    fontFamily: "Cairo, system-ui, sans-serif"
-    fontSize: "clamp(2rem, 5vw, 3.5rem)"
+    fontFamily: "Amiri, Cairo, Georgia, serif"
+    fontSize: "32px"
     fontWeight: 800
     lineHeight: 1.2
   headline:
     fontFamily: "Cairo, system-ui, sans-serif"
-    fontSize: "clamp(1.5rem, 3vw, 2.25rem)"
+    fontSize: "24px"
     fontWeight: 700
     lineHeight: 1.3
   body:
     fontFamily: "Cairo, system-ui, sans-serif"
-    fontSize: "1rem"
+    fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.6
   math:
@@ -44,9 +44,9 @@ typography:
     fontWeight: 400
 rounded:
   sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "24px"
+  md: "8px"
+  lg: "8px"
+  xl: "14px"
   full: "9999px"
 spacing:
   xs: "4px"
@@ -69,23 +69,27 @@ components:
 A premier academic intelligence platform built for mathematics and computer science students at Beni-Suef University. The design marries strict mathematical rigor with an inviting, modern Egyptian university voice. Every surface is tuned for maximum readability, swift lecture comprehension, and distraction-free learning across desktop and mobile devices.
 
 ## Colors
-The palette is grounded in authentic academic sapphire and midnight navy, complemented by crisp mathematical status accents:
-- **Academic Sapphire (`primary: #1d4ed8`, dark `#3b82f6`)**: Primary actions, focused tabs, selected states.
-- **Midnight Navy / OLED Ground (`#080c16` / `#0f172a`)**: Dark mode canvas ensuring maximum contrast without eye strain.
-- **Editorial Paper Ground (`#f8fafc` / `#ffffff`)**: Light mode canvas designed like a clean mathematical journal.
-- **Emerald Accent (`#059669` / `#10b981`)**: Complete state, correct quiz answers, verified pipelines.
-- **Amber Accent (`#d97706` / `#f59e0b`)**: Hints, warnings, lecture numbers.
-- **Rose Accent (`#e11d48` / `#f43f5e`)**: Quiz mistakes, pipeline alerts, destructive actions.
-- **Sky/Cyan (`#0284c7` / `#38bdf8`)**: Mathematical formulae, Telethon CDN indicators, LaTeX symbols.
+The palette uses warm editorial paper and deep ink surfaces across four themes (Boys/Girls × Light/Dark), complemented by crisp mathematical status accents.
+The front matter lists the default light palette and selected dark overrides. The HTML attributes `data-persona` and `data-mode` select the full palette in [globals.css](frontend/src/app/globals.css). Use `--accent-fg` for text on primary buttons.
+
+| Token | Boys light | Boys dark | Girls light | Girls dark |
+| --- | --- | --- | --- | --- |
+| `--bg-canvas` | `#F6F2E9` | `#11100E` | `#FAF5F0` | `#110D12` |
+| `--bg-surface` | `#FFFFFF` | `#181613` | `#FFFFFF` | `#19131B` |
+| `--bg-inset` | `#EDE7DA` | `#211E1A` | `#F4E9EE` | `#231B26` |
+| `--text-primary` | `#0F1F1F` | `#F2EDE4` | `#261019` | `#F7EEF3` |
+| `--accent` | `#0F625B` | `#E2A336` | `#B03E5B` | `#E5738A` |
+| `--accent-hover` | `#0B4D48` | `#ECA93F` | `#93304A` | `#EE889D` |
+| `--accent-fg` | `#FFFFFF` | `#141008` | `#FFFFFF` | `#1F090E` |
+| `--status-done` | `#047857` | `#47C98E` | `#047857` | `#34D399` |
+| `--status-warn` | `#B45309` | `#F28B3C` | `#B45309` | `#FBBF24` |
+| `--status-urgent` | `#BE123C` | `#EF6461` | `#BE123C` | `#FDA4AF` |
 
 ## Typography
 - **Primary Typeface**: [Cairo](https://fonts.google.com/specimen/Cairo) — modern geometric Arabic sans with clear numeral distinctions and excellent legibility at both micro (10px) and display scales.
 - **Mathematical Typeface**: KaTeX font suite with forced LTR rendering (`direction: ltr !important`) and isolated Unicode bidi boundaries to prevent Arabic-mathematical glyph reversal.
-- **Scale**:
-  - Hero display: `clamp(2rem, 5vw, 3.5rem)`, weight 800.
-  - Section headers: `1.25rem - 1.75rem`, weight 700.
-  - Body prose: `1rem`, line-height 1.6, weight 400.
-  - Metadata / Badges: `0.75rem - 0.875rem`, weight 600.
+- Use Amiri for `.font-display` and Outfit for tabular numerals in `.font-num`. Both fall back to Cairo.
+- The shared type scale uses 32px for display, 24px and 19px for headings, 15px for body text, 13px for metadata and 12px for microcopy.
 
 ## Layout
 - **Direction**: Right-to-Left (`rtl`) as root default with bidirectional support for mathematical formulae and code.
@@ -98,18 +102,18 @@ The palette is grounded in authentic academic sapphire and midnight navy, comple
 ## Elevation & Depth
 - **Surface Elevation**: Soft, multi-stop drop shadows with subtle ambient diffusion. No harsh block offsets or gaudy outer glows.
 - **Backdrop Blurs**: Subtle 12px-16px frosted glass for navigation bars and modals (`backdrop-blur-xl`).
-- **Dark Mode Depth**: Micro inner borders (`inset 0 1px 1px rgba(255, 255, 255, 0.08)`) giving cards a luminous physical edge against deep OLED grounds.
+- Dark surfaces use the active palette’s `--border-subtle`, `--surface-highlight` and `--card-shadow` tokens.
 
 ## Shapes
-- **Corner Radii**: 
-  - Standard cards & modals: `1.5rem` (`rounded-3xl` / 24px) for organic friendly feel.
-  - Badges & mini buttons: `0.5rem - 0.75rem` (`rounded-lg` / `rounded-xl`).
-  - Pills: `9999px` (`rounded-full`) strictly for status chips and tags.
+
+- Controls use `--r-control` (8px) and cards use `--r-card` (14px).
+- Tailwind radii from `rounded-sm` through `rounded-lg` are 8px. The `xl` through `3xl` sizes are 14px.
+- Pills use `--r-pill` (999px) or `rounded-full` (9999px).
 
 ## Components
-- **Subject Cards**: Interactive containers showing subject title, doctor badges, and lecture counters. Dual-doctor subjects display toggleable doctor tracks.
-- **Lecture View Modal**: Fullscreen-capable modal with tabs for Audio Podcast, Whiteboard Video, Interactive Quiz, Study Guide, and Flashcards.
-- **Doctor Track Switcher**: Integrated button tabs distinguishing dual instructors (e.g., دكتورة مروة vs دكتور وليد) with distinct pastel badges.
+- **Subject Catalog & Rows**: Clean editorial rows sorted by nearest upcoming exam, with countdown pills (`باقي X ي`), doctor badges, and compact schedule PDF links. Dual-doctor subjects display toggleable doctor tracks.
+- **Lecture Reader (`/lecture?id=X`)**: Dedicated full-page study reader (approved layout) with mobile-scaled editorial titles (`18px` for long Arabic exam titles on mobile without hiding text), resource switcher (Audio, Video via `PortalVideoPlayer` / `media-chrome`, Interactive Quiz, Study Guide, Flashcards, Mind Map), and flat PDF downloads.
+- **Doctor Track Switcher**: Integrated button tabs distinguishing dual instructors (e.g., دكتورة مروة vs دكتور وليد) with distinct badges.
 - **Admin Smart Pipeline Card**: Real-time 5-stage stepper displaying PDF intake, prompt injection, NotebookLM generation, media packaging, and Telegram CDN sync.
 
 ## Do's and Don'ts

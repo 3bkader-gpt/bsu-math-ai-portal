@@ -18,7 +18,7 @@
 
 **Dual-Edition Experience (Boys & Girls) • Egyptian Arabic Audio Podcasts • Blackboard Video Walkthroughs • KaTeX Mathematical Engine • Multi-Doctor Syllabus Tracks**
 
-[🌐 Live Platform](https://bsumath.bond) • [System Architecture](#-system-architecture) • [Dual-Edition Design System](#-dual-edition-design-system) • [12 Official Courses](#-12-official-academic-courses) • [Key Features](#-key-features) • [Quick Start](#-quick-start)
+[🌐 Live Platform](https://bsumath.bond) • [System Architecture](#-system-architecture) • [Key Features](#-key-features) • [Technology Stack](#-technology-stack) • [Quick Start](#-quick-start) • [Documentation](#-documentation)
 
 </div>
 
@@ -119,10 +119,9 @@ flowchart TD
 ### 🇪🇬 Authentic Egyptian Collegiate Voice
 - Prompts are specifically written in encouraging Egyptian university dialect (*"شرح مصري بلدي للزتونة"*), transforming intimidating abstract mathematics into intuitive, relatable problem-solving sessions with university exam-oriented tips.
 
-### 🎨 Impeccable Craftsmanship
-- Audited and verified against [Impeccable.style](https://impeccable.style/) standards with **zero design anti-patterns**.
-- Academic sapphire and midnight OLED palette—no generic AI tri-color gradients or side-tab tells.
-- All browser surfaces (`::selection`, `:focus-visible`, `caret-color`, `text-underline-offset`, scrollbars) are completely themed.
+### 🎨 Warm Editorial 4-Theme Design
+- Four distinct, contrast-tuned themes (`Boys/Girls × Light/Dark`) built on warm paper (`#F6F2E9`/`#FAF5F0`) and deep ink (`#11100E`/`#110D12`) tokens — see [DESIGN.md](DESIGN.md).
+- Mobile-first RTL layout verified across `320px`, `390px`, and `1280px` viewports, with Amiri display typography, Cairo body text, Outfit tabular numerals, and KaTeX math isolation.
 
 ---
 
@@ -155,7 +154,7 @@ $$\|\dot{\mathbf{r}}(u)\| = \sqrt{(-a \sin u)^2 + (a \cos u)^2 + c^2} = \sqrt{a^
 | **Frontend** | **Next.js 16 (App Router)**, React 19, TypeScript | Mobile-first student portal & administrative dashboard |
 | **Styling** | **TailwindCSS v4**, Vanilla CSS Design Tokens | Dark/Light mode, OLED contrast, Impeccable tokens |
 | **Backend API** | **FastAPI**, Starlette, Uvicorn | High-throughput asynchronous REST API & streaming |
-| **Database** | **Supabase PostgreSQL 17**, SQLAlchemy 2.0 | Course metadata, lecture records, asset manifests |
+| **Database** | **Supabase PostgreSQL**, SQLAlchemy (`>=2.0.28,<2.1`) + `psycopg2-binary` | Course metadata, lecture records, RLS-protected replacement drafts, gamification |
 | **CDN & Storage** | **Telegram Bot API**, **Telethon Client** | Free unlimited persistent cloud hosting for audio & video |
 | **AI Synthesis** | **NotebookLM CLI**, Google Gemini | Multi-modal lecture generation & Egyptian prompt injection |
 | **Mathematics** | **KaTeX**, Remark / Rehype Math | High-performance client-side LaTeX typesetting |
@@ -165,10 +164,10 @@ $$\|\dot{\mathbf{r}}(u)\| = \sqrt{(-a \sin u)^2 + (a \cos u)^2 + c^2} = \sqrt{a^
 ## 💻 Quick Start
 
 ### 1. Prerequisites
-- **Python 3.10+**
-- **Node.js 18+** & **npm**
+- **Python 3.12+** and **FFmpeg** on `PATH` (required for media stream validation and transcoding)
+- **Node.js 20.9.0+** and **npm** (Node.js 22 matches CI)
 - Telegram Bot Token & Channel (or local storage fallback)
-- Supabase PostgreSQL (or local SQLite)
+- Supabase PostgreSQL (or local SQLite for isolated tests)
 
 ### 2. Backend Setup
 ```bash
@@ -194,7 +193,7 @@ cp .env.example .env
 
 Edit `.env` with your credentials:
 ```ini
-DATABASE_URL=postgresql+psycopg2://user:password@host:5432/postgres
+DATABASE_URL=postgresql://user:password@host:5432/postgres
 SECRET_KEY=your_jwt_secret_key
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=your_admin_password
@@ -205,6 +204,9 @@ TELEGRAM_CHANNEL_ID=-100xxxxxxxxxx
 ```bash
 # Launch FastAPI backend server
 python run.py
+
+# Run isolated backend test suite (private SQLite sandbox, never touches production DB)
+python -m pytest tests/ -q
 ```
 > API runs at `http://127.0.0.1:8000` • Swagger Docs at `http://127.0.0.1:8000/docs`
 
@@ -218,8 +220,24 @@ npm install
 
 # Start development server
 npm run dev
+
+# Verify TypeScript, unit tests, and production build
+npm run typecheck && npm test && npm run build
 ```
 > Student Portal runs at `http://localhost:3000` • Admin Login at `http://localhost:3000/admin`
+
+---
+
+## 📚 Documentation
+
+| Document | Purpose |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System topology, invariants, worker requirements, and deploy commands |
+| [DESIGN.md](DESIGN.md) | Visual design system, 4-theme tokens, typography, and component rules |
+| [PRODUCT.md](PRODUCT.md) | Product positioning, audience, and core principles |
+| [STATE.md](STATE.md) | Current session state, verified test status, and next step |
+| [AGENTS.md](AGENTS.md) | Session continuity and non-negotiable agent rules |
+| [docs/README.md](docs/README.md) | Reference docs index (database schema/RLS, security audit, changelog, Gemini limits, finals plan) |
 
 ---
 

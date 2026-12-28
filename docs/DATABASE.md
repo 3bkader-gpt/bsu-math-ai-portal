@@ -1,6 +1,6 @@
 # 🗄️ DATABASE.md — Complete Database Reference
 > Source of truth for all Supabase tables, RPCs, views, and policies.
-> Last Updated: 2026-10-21 | Supabase Project: `cjmlnpdtfclzcvehebsv` (eu-central-1)
+> Last Updated: 2026-12-29 | Supabase Project: `cjmlnpdtfclzcvehebsv` (eu-central-1)
 
 ---
 
@@ -223,15 +223,44 @@ This ensures every student has a `profiles` row immediately upon app load, witho
 
 ---
 
+## Atomic Lecture Replacement Staging
+
+### `public.lecture_replacements`
+Added by `supabase/migrations/20261228_lecture_replacements.sql` and managed by `app/services/asset_publication.py`.
+
+| Column | Type | Notes |
+|---|---|---|
+| `lecture_id` | `INTEGER PK` | References `public.lectures(id) ON DELETE CASCADE` |
+| `payload` | `JSON NOT NULL` | Staged draft metadata (`title`, `sources`, `assets`); cleared to `{}` once all 5 assets publish atomically |
+
+**RLS & Role Grants:**
+- `ENABLE ROW LEVEL SECURITY` with **0 client policies**.
+- `REVOKE ALL` from `PUBLIC`, `anon`, and `authenticated`.
+- `GRANT SELECT, INSERT, UPDATE` to `service_role` only (`DELETE` denied).
+- **Rollout order:** Drain/pause workers → apply migration as table owner → upgrade API & workers together → retain table and drafts on rollback.
+
+---
+
 ## Migration Order (Apply in Sequence)
 
 ```
-1. 20261016_add_semester_to_subjects.sql
-2. 20261019_phase2_gamification_schema.sql     ← Core tables
-3. 20261020_add_resume_state.sql               ← Resume columns
-4. 20261020_fix_ingest_events_rpc.sql          ← Patched ingest RPC
-5. 20261020_lockdown_kpi_views.sql             ← Secure KPI views
-6. 20261020_phase2_kpi_views.sql               ← KPI view definitions
-7. 20261020_phase2_leitner_notebook.sql        ← Mistake notebook
-8. 20261020_phase2_security_hardening.sql      ← Final RLS tightening
+1.  20261016_add_semester_to_subjects.sql
+2.  20261019_phase2_gamification_schema.sql        ← Core gamification tables
+3.  20261020_add_resume_state.sql                  ← Resume columns
+4.  20261020_fix_ingest_events_rpc.sql             ← Patched ingest RPC
+5.  20261020_lockdown_kpi_views.sql                ← Secure KPI views
+6.  20261020_phase2_kpi_views.sql                  ← KPI view definitions
+7.  20261020_phase2_leitner_notebook.sql           ← Mistake notebook
+8.  20261020_phase2_security_hardening.sql         ← RLS tightening
+9.  20261023_enable_rls_subjects_lectures.sql      ← RLS on subjects/lectures
+10. 20261024_admin_rpc_sha256_secret.sql           ← Admin RPC secret hardening
+11. 20261024_admin_upsert_lecture_and_security.sql ← Admin lecture upsert RPC
+12. 20261024_fix_ingest_events_leitner_parity.sql  ← Ingest/Leitner parity
+13. 20261024_lectures_storage_least_privilege.sql  ← Storage least privilege
+14. 20261024_split_plane_handoffs.sql              ← Worker handoff table
+15. 20261026_cohort_challenges.sql                 ← Cohort challenges
+16. 20261031_test_account_isolation.sql            ← Test account isolation
+17. 20261105_phase3_activity_events_indexes.sql    ← Activity event indexes
+18. 20261105_phase3_dynamic_subject_metadata.sql   ← Dynamic subject metadata
+19. 20261228_lecture_replacements.sql              ← Atomic replacement drafts + RLS
 ```
