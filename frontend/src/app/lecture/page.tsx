@@ -842,56 +842,35 @@ function LectureContent() {
       {/* Main Lecture Page Body */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-2.5 sm:py-6 space-y-2.5 sm:space-y-5">
         
-        {/* Compact Lecture Header */}
+        {/* Flat Editorial Lecture Header (no boxed card) */}
         <section
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
-            boxShadow: 'var(--card-shadow)',
-          }}
-          className="px-3.5 py-2.5 sm:p-5 rounded-2xl border transition-colors"
+          style={{ borderColor: 'var(--border-subtle)' }}
+          className="pb-2.5 sm:pb-3.5 border-b space-y-1"
         >
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <div className="flex items-center gap-1.5 min-w-0 text-[12px] sm:text-xs font-bold flex-wrap">
-              <span className="truncate" style={{ color: 'var(--accent)' }}>
-                {subjectName || 'المقرر الدراسي'}
-              </span>
-              {lectureBundle.doctor && (
-                <>
-                  <span style={{ color: 'var(--text-muted)' }}>·</span>
-                  <span className="truncate" style={{ color: 'var(--text-muted)' }}>
-                    {lectureBundle.doctor}
-                  </span>
-                </>
-              )}
-              {quizQuestions.length > 0 && (
-                <>
-                  <span style={{ color: 'var(--text-muted)' }}>·</span>
-                  <span className="tabular-nums shrink-0" style={{ color: 'var(--text-muted)' }}>
-                    {quizQuestions.length} سؤال
-                  </span>
-                </>
-              )}
-            </div>
-
-            {lectureBundle.subject_id && getFinalsSubjectById(Number(lectureBundle.subject_id)) && (
-              <Link
-                href={`/subject?id=${lectureBundle.subject_id}&tab=chapters`}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[12px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors hover:border-[var(--border-strong)]"
-                style={{
-                  backgroundColor: 'var(--bg-inset)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--accent)',
-                }}
-              >
-                <span>وضع الفاينال</span>
-                <ChevronLeft className="w-3 h-3 shrink-0" />
-              </Link>
+          <div className="flex items-center gap-1.5 min-w-0 text-[11.5px] sm:text-xs font-bold flex-wrap">
+            <span className="truncate" style={{ color: 'var(--accent)' }}>
+              {subjectName || 'المقرر الدراسي'}
+            </span>
+            {lectureBundle.doctor && (
+              <>
+                <span style={{ color: 'var(--text-muted)' }}>·</span>
+                <span className="truncate" style={{ color: 'var(--text-muted)' }}>
+                  {lectureBundle.doctor}
+                </span>
+              </>
+            )}
+            {quizQuestions.length > 0 && (
+              <>
+                <span style={{ color: 'var(--text-muted)' }}>·</span>
+                <span className="tabular-nums shrink-0" style={{ color: 'var(--text-muted)' }}>
+                  {quizQuestions.length} سؤال
+                </span>
+              </>
             )}
           </div>
 
           <h1
-            className="text-sm sm:text-xl font-extrabold leading-snug line-clamp-2"
+            className="text-[15px] sm:text-xl font-extrabold leading-snug line-clamp-2"
             style={{ color: 'var(--text-primary)' }}
           >
             {subjectName
@@ -900,135 +879,69 @@ function LectureContent() {
           </h1>
         </section>
 
-        {/* Original Materials Bar (الكشكول بخط اليد ومن الكتاب) */}
+        {/* Flat Compact PDF Download Strip (no nested cards, no fire emoji, no filler text) */}
         {sortedOriginalPdfs.length > 0 && (
-          <section
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              boxShadow: 'var(--card-shadow)',
-            }}
-            className="p-3.5 sm:p-5 rounded-2xl border space-y-3 transition-all"
-          >
-            {/* Header: Clean & Integrated */}
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-2.5">
-                <div
-                  className="w-8.5 h-8.5 rounded-xl flex items-center justify-center shrink-0 shadow-xs"
+          <section className="space-y-1.5">
+            {sortedOriginalPdfs.map((pdf) => {
+              const info = getOriginalPdfDetails(pdf, lectureBundle.lecture_num);
+              const isDownloading = downloadingAssetId === pdf.id;
+              const isBook = info.isBook;
+
+              return (
+                <button
+                  key={pdf.id}
+                  type="button"
+                  disabled={downloadingAssetId !== null}
+                  onClick={() => !downloadingAssetId && handleDownloadOriginalFile(info.downloadUrl, info.suggestedFilename, pdf.id)}
                   style={{
-                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                    color: '#10b981',
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-subtle)',
                   }}
+                  className="w-full px-3 py-2 rounded-[8px] border transition-colors flex items-center justify-between gap-2.5 text-right cursor-pointer group hover:border-[var(--border-strong)] disabled:opacity-60"
                 >
-                  <BookOpen className="w-4.5 h-4.5 text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <div>
-                  <h3 className="font-black text-sm sm:text-base flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-                    <span>ملفات المحاضرة الأصلية المعتمدة</span>
-                  </h3>
-                  <p className="text-xs font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                    المصادر الرسمية المرفوعة للمحاضرة للتحميل المباشر والمذاكرة
-                  </p>
-                </div>
-              </div>
-
-              <span className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>
-                {sortedOriginalPdfs.length === 1 ? 'ملف أصلي واحد' : `${sortedOriginalPdfs.length} ملفات أصلية`}
-              </span>
-            </div>
-
-            {/* File Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {sortedOriginalPdfs.map((pdf) => {
-                const info = getOriginalPdfDetails(pdf, lectureBundle.lecture_num);
-                const isDownloading = downloadingAssetId === pdf.id;
-                const isBook = info.isBook;
-
-                return (
-                  <div
-                    key={pdf.id}
-                    onClick={() => !downloadingAssetId && handleDownloadOriginalFile(info.downloadUrl, info.suggestedFilename, pdf.id)}
-                    style={{
-                      backgroundColor: 'var(--bg-surface)',
-                      borderColor: 'var(--border-subtle)',
-                      borderRightColor: isBook ? 'var(--accent)' : 'var(--status-warn)',
-                    }}
-                    className="p-3.5 sm:p-4 rounded-xl border border-r-2 transition-colors flex items-center justify-between gap-3 cursor-pointer group hover:border-[var(--border-strong)]"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      {/* Icon Container */}
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <FileText
+                      className="w-4 h-4 shrink-0"
+                      style={{ color: isBook ? 'var(--accent)' : 'var(--status-warn)' }}
+                    />
+                    <div className="min-w-0 flex-1">
                       <div
-                        style={{
-                          backgroundColor: isBook ? 'var(--accent-soft)' : 'var(--status-warn-bg)',
-                          color: isBook ? 'var(--accent)' : 'var(--status-warn)',
-                        }}
-                        className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-lg"
+                        className="text-[12.5px] sm:text-sm font-bold truncate leading-snug"
+                        style={{ color: 'var(--text-primary)' }}
                       >
-                        {info.badgeEmoji}
+                        {info.title}
                       </div>
-
-                      {/* Details - Single status badge + muted inline metadata */}
-                      <div className="min-w-0 text-right space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span
-                            style={{
-                              backgroundColor: isBook ? 'var(--accent-soft)' : 'var(--status-warn-bg)',
-                              color: isBook ? 'var(--accent)' : 'var(--status-warn)',
-                            }}
-                            className="text-[12px] font-semibold px-2 py-0.5 rounded-full"
-                          >
-                            {info.badgeText}
-                          </span>
-                          {info.formattedSize && (
-                            <span
-                              style={{ color: 'var(--text-muted)' }}
-                              className="text-[13px] font-medium font-num shrink-0"
-                            >
-                              · {info.formattedSize}
-                            </span>
-                          )}
-                        </div>
-                        <h4
-                          className="text-xs sm:text-sm font-black leading-snug line-clamp-2"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          {info.title}
-                        </h4>
-                        {info.subtitle && (
-                          <p
-                            className="text-xs font-bold leading-relaxed line-clamp-1"
-                            style={{ color: 'var(--text-secondary)' }}
-                          >
-                            {info.subtitle}
-                          </p>
+                      <div className="flex items-center gap-1.5 text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                        <span style={{ color: isBook ? 'var(--accent)' : 'var(--status-warn)' }}>
+                          {info.badgeText}
+                        </span>
+                        {info.formattedSize && (
+                          <>
+                            <span>·</span>
+                            <span className="font-num">{info.formattedSize}</span>
+                          </>
                         )}
                       </div>
-                    </div>
-
-                    {/* Dedicated Download Action Button */}
-                    <div className="shrink-0">
-                      <button
-                        type="button"
-                        disabled={downloadingAssetId !== null}
-                        style={{
-                          backgroundColor: isBook ? 'var(--accent)' : 'var(--status-warn)',
-                          color: isBook ? 'var(--accent-fg)' : '#141008',
-                        }}
-                        className="w-10 h-10 rounded-xl flex items-center justify-center transition-opacity cursor-pointer hover:opacity-90 active:opacity-80"
-                        title={`تحميل ${info.title}`}
-                        aria-label={`تحميل ${info.title}`}
-                      >
-                        {isDownloading ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <Download className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-                        )}
-                      </button>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+
+                  <span
+                    style={{
+                      backgroundColor: 'var(--bg-inset)',
+                      color: 'var(--accent)',
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 h-8 rounded-[8px] text-[11.5px] font-bold shrink-0 group-hover:opacity-85"
+                  >
+                    {isDownloading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5" />
+                    )}
+                    <span>PDF</span>
+                  </span>
+                </button>
+              );
+            })}
           </section>
         )}
 
