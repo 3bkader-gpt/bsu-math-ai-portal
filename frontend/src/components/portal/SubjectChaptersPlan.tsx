@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { AlertTriangle, Check, Play } from 'lucide-react';
 import type { FinalsChapter, FinalsSubject } from '@/data/finals-plan';
-import FinalsVideoModal, { type ActiveVideoState } from '@/components/finals/FinalsVideoModal';
 import { trackFinalsActivity } from '@/lib/finalsTelemetry';
 import { formatChapterUnit } from '@/lib/finalsFormatters';
 
@@ -21,7 +21,6 @@ interface SubjectChaptersPlanProps {
 export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProps) {
   const [doneChapters, setDoneChapters] = useState<Record<string, boolean>>({});
   const [doneVideos, setDoneVideos] = useState<Record<string, boolean>>({});
-  const [activeVideo, setActiveVideo] = useState<ActiveVideoState | null>(null);
 
   useEffect(() => {
     try {
@@ -204,24 +203,8 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
                         <Check className="w-3 h-3 stroke-[2.75]" />
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          trackFinalsActivity('finals_video_play', {
-                            subjectId: subject.subjectId,
-                            videoId: vid.id,
-                            title: vid.title,
-                          });
-                          setActiveVideo({
-                            videoId: vid.id,
-                            title: vid.title,
-                            subtitle: `${subject.shortName} · ${vid.channel} (${vid.duration})`,
-                            url: vid.url,
-                            note: vid.note || chapter.trapNote,
-                            chapterId: chapter.id,
-                            isMultiVideoChapter: chapter.videos.length > 1,
-                          });
-                        }}
+                      <Link
+                        href={`/watch?s=${subject.subjectId}&v=${encodeURIComponent(vid.id)}`}
                         className="flex-1 min-w-0 flex items-center justify-between gap-2.5 text-right cursor-pointer"
                       >
                         <div className="min-w-0 space-y-0.5">
@@ -256,7 +239,7 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
                         >
                           <Play className="w-3 h-3 fill-current" />
                         </span>
-                      </button>
+                      </Link>
                     </div>
                   );
                 })}
@@ -265,24 +248,6 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
           );
         })}
       </div>
-
-      <FinalsVideoModal
-        video={activeVideo}
-        isVideoCompleted={Boolean(activeVideo?.videoId && doneVideos[activeVideo.videoId])}
-        isChapterCompleted={Boolean(activeVideo?.chapterId && doneChapters[activeVideo.chapterId])}
-        onToggleVideoComplete={() => {
-          if (!activeVideo?.videoId) return;
-          const ch = subject.chapters.find((c) => c.id === activeVideo.chapterId);
-          toggleVideoDone(activeVideo.videoId, ch);
-        }}
-        onMarkChapterComplete={() => {
-          if (!activeVideo?.chapterId) return;
-          const ch = subject.chapters.find((c) => c.id === activeVideo.chapterId);
-          if (ch && !doneChapters[ch.id]) toggleChapterDone(ch);
-          setActiveVideo(null);
-        }}
-        onClose={() => setActiveVideo(null)}
-      />
     </div>
   );
 }
