@@ -17,10 +17,12 @@
     "idb-keyval": "^6.3.0",
     "katex": "^0.19.0",
     "lucide-react": "^1.55.0",
+    "media-chrome": "^4.19.5",
     "next": "^16.5.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "three": "^0.188.0",
+    "youtube-video-element": "^1.9.1",
     "zustand": "^5.0.15"
   },
   "devDependencies": {

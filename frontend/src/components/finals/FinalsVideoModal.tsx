@@ -10,6 +10,7 @@ import {
   CheckCheck,
 } from 'lucide-react';
 import { extractYoutubeEmbedUrl } from '@/data/finals-plan';
+import PortalVideoPlayer from '@/components/PortalVideoPlayer';
 
 export interface ActiveVideoState {
   videoId?: string;
@@ -125,25 +126,14 @@ export default function FinalsVideoModal({
           </div>
         )}
 
-        {/* 16:9 Responsive Player */}
+        {/* 16:9 Responsive Unified Modern Player */}
         <div className="relative w-full aspect-video bg-black shrink-0">
-          {embedUrl ? (
-            <iframe
-              src={embedUrl}
-              title={video.title}
-              className="w-full h-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
-          ) : isDirectVideo ? (
-            <video
+          {embedUrl || isDirectVideo ? (
+            <PortalVideoPlayer
               key={video.url}
-              controls
-              autoPlay
-              playsInline
-              preload="metadata"
               src={video.url}
-              className="w-full h-full bg-black"
+              title={video.title}
+              autoPlay
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-white p-6 text-center">

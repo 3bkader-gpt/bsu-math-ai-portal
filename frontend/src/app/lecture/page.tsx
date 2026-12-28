@@ -8,6 +8,7 @@ import StudyGuideViewer from '@/components/StudyGuideViewer';
 import FlashcardsViewer from '@/components/FlashcardsViewer';
 import ThemeToggle from '@/components/ThemeToggle';
 import NotificationBell from '@/components/NotificationBell';
+import PortalVideoPlayer from '@/components/PortalVideoPlayer';
 import content from '@/data/content.json';
 import { getFinalsSubjectById } from '@/data/finals-plan';
 import {
@@ -1310,23 +1311,22 @@ function LectureContent() {
                       })}
                     </div>
                   )}
-                  <video
+                  <PortalVideoPlayer
                     key={videoAsset.id}
-                    controls
-                    playsInline
-                    preload="metadata"
                     src={getApiUrl(videoAsset.stream_url)}
-                    className="w-full max-h-[580px] bg-black"
-                    onLoadedMetadata={(e) => {
-                      const dur = e.currentTarget.duration;
+                    title={videoAsset.title}
+                    className="max-h-[580px]"
+                    unsupportedText={content.videoTab.unsupported}
+                    onLoadedMetadata={(videoEl) => {
+                      const dur = videoEl.duration;
                       videoDetectorRef.current?.setDuration(dur);
                       if (initialSeekTimeRef.current !== null && initialSeekTimeRef.current > 0) {
-                        e.currentTarget.currentTime = Math.min(initialSeekTimeRef.current, dur);
+                        videoEl.currentTime = Math.min(initialSeekTimeRef.current, dur);
                         initialSeekTimeRef.current = null;
                       }
                     }}
-                    onTimeUpdate={(e) => {
-                      const cur = e.currentTarget.currentTime;
+                    onTimeUpdate={(videoEl) => {
+                      const cur = videoEl.currentTime;
                       videoDetectorRef.current?.onTimeUpdate(cur);
                       if (lectureBundle) {
                         recordPlaybackProgress(lectureBundle.id, 'video', cur, {
@@ -1346,11 +1346,9 @@ function LectureContent() {
                         setSelectedVideoIndex((prev) => prev + 1);
                       }
                     }}
-                  >
-                    {content.videoTab.unsupported}
-                  </video>
+                  />
                   <div
-                    className="p-5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium border-t border-white/10"
+                    className="px-3.5 py-2.5 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium border-t border-white/10"
                     style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-muted)' }}
                   >
                     <span className="font-bold text-sm sm:text-base" style={{ color: 'var(--text-primary)' }}>
