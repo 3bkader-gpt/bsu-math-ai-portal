@@ -321,9 +321,10 @@ function LectureContent() {
     return () => observer.disconnect();
   }, [activeTab, quizQuestions, userAnswers]);
 
-  // Stall check: unanswered question visible for >= 2 minutes → relief modal.
+  // Stall check: unanswered question visible for >= 2 minutes → subtle non-blocking toast (skipped in exam-night mode).
   useEffect(() => {
     if (activeTab !== 'quiz' || showBurnoutRelief || burnoutShownRef.current) return;
+    if (document.documentElement.dataset.minimalExam === '1') return;
     const id = window.setInterval(() => {
       const now = Date.now();
       for (const [idxStr, start] of Object.entries(questionStartTimesRef.current)) {

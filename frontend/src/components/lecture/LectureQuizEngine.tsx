@@ -1374,6 +1374,7 @@ export default function LectureQuizEngine({
                           setConsecutiveWrong((prev) => {
                             const streak = isCorrect ? 0 : prev + 1;
                             if (
+                              !isMinimalExam &&
                               !burnoutShownRef.current &&
                               shouldShowBurnoutRelief({
                                 consecutiveWrong: streak,

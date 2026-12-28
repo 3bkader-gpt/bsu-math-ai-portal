@@ -1,13 +1,11 @@
 'use client';
 
-import { Headphones, Lightbulb, X } from 'lucide-react';
+import { Lightbulb, X } from 'lucide-react';
 
 /**
- * Phase 3.3 — Compassionate burnout-relief modal.
- *
- * Fired by the Cognitive Guard when the student is stuck (3 consecutive
- * wrong answers OR a 2-minute stall on one question). Offers exactly two
- * dignity-preserving paths: a stronger hint, or a breather. Never shames.
+ * Non-blocking compact assistance toast shown when the student gets
+ * stuck on consecutive wrong answers. Never dims the screen or interrupts
+ * active exam flow.
  */
 export default function BurnoutReliefModal({
   isGirls = false,
@@ -18,83 +16,63 @@ export default function BurnoutReliefModal({
   isGirls?: boolean;
   questionHint: string | null;
   onClose: () => void;
-  /** Opens the full hint ladder for the stuck question (tier 2). */
+  /** Opens the hint for the stuck question. */
   onOpenHint: () => void;
 }) {
   const accent = isGirls ? '#F43F5E' : '#0D9488';
-  const name = isGirls ? 'باشمهندسة' : 'يا هندسة';
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-md overflow-y-auto overscroll-contain animate-in fade-in duration-200"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
+      className="fixed bottom-4 inset-x-3 sm:inset-x-auto sm:right-5 sm:max-w-sm z-[60] animate-in slide-in-from-bottom-4 fade-in duration-200 pointer-events-none"
+      role="status"
+      aria-live="polite"
+      dir="rtl"
     >
       <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[92dvh] overflow-y-auto my-auto rounded-3xl border p-5 sm:p-7 shadow-2xl animate-in zoom-in-95 duration-200"
+        className="pointer-events-auto flex items-center gap-3 rounded-2xl border px-3.5 py-3 shadow-lg"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-prominent)',
           boxShadow: 'var(--card-shadow-hover)',
         }}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          className="float-left p-1.5 rounded-lg cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/5"
-          style={{ color: 'var(--text-muted)' }}
-          aria-label="إغلاق"
-        >
-          <X className="w-4 h-4" />
-        </button>
-
         <div
-          className="w-12 h-12 mx-auto mb-3.5 rounded-2xl flex items-center justify-center"
-          style={{ backgroundColor: `${accent}1a`, color: accent }}
+          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+          style={{ backgroundColor: `${accent}18`, color: accent }}
         >
-          <Headphones className="w-6 h-6" />
+          <Lightbulb className="w-4 h-4" />
         </div>
 
-        <h3 className="text-lg sm:text-xl font-black text-center leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-          المفهوم ده تقيل شوية دلوقتي، {name} 💙
-        </h3>
-        <p className="text-sm sm:text-base font-bold text-center mt-2.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-          ده طبيعي جداً في الرياضيات — والوقفة دي معلومة مفيدة مش عيب.
-          <br />
-          تحب نساعدك إزاي؟
-        </p>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-bold leading-snug" style={{ color: 'var(--text-primary)' }}>
+            السؤال محتاج تلميح سريع؟
+          </p>
+          <p className="text-[11px] leading-snug mt-0.5" style={{ color: 'var(--text-muted)' }}>
+            اتحفظ تلقائياً في دفتر الأخطاء للمراجعة.
+          </p>
+        </div>
 
-        <div className="space-y-2.5 mt-5">
+        <div className="flex items-center gap-1.5 shrink-0">
           {questionHint && (
             <button
               type="button"
               onClick={onOpenHint}
-              className="w-full py-3.5 px-4 rounded-2xl border font-black text-sm sm:text-base transition-all hover:opacity-90 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
-              style={{ backgroundColor: accent, borderColor: accent, color: '#ffffff' }}
+              className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-opacity hover:opacity-90"
+              style={{ backgroundColor: accent, color: '#ffffff' }}
             >
-              <Lightbulb className="w-4.5 h-4.5" />
-              <span>وريني تلميح أقوى 🪜</span>
+              تلميح
             </button>
           )}
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-3.5 px-4 rounded-2xl border font-black text-sm sm:text-base transition-all hover:scale-[1.01] flex items-center justify-center gap-2 cursor-pointer"
-            style={{
-              backgroundColor: 'var(--bg-surface-elevated)',
-              borderColor: 'var(--border-prominent)',
-              color: 'var(--text-primary)',
-            }}
+            className="p-1.5 rounded-lg cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+            style={{ color: 'var(--text-muted)' }}
+            aria-label="إغلاق"
           >
-            <span>هسيبها في دفتر الأخطاء وأرتاح شوية ☕</span>
+            <X className="w-4 h-4" />
           </button>
         </div>
-
-        <p className="text-[12px] sm:text-xs font-bold text-center mt-4" style={{ color: 'var(--text-muted)' }}>
-          السؤال هيتحفظ في دفتر الأخطاء تلقائياً وهيراجعه معاك التكرار المتباعد
-        </p>
       </div>
     </div>
   );
