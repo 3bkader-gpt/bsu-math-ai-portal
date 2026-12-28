@@ -6,7 +6,7 @@
 ## 2. Completed
 - **إدارة المعرفة (`subjectId: 1`) — Full 2026 Finals Refresh (Live & Verified):**
   - Replaced textbook PDF in Supabase Storage (`lectures/finals/books/km_book.pdf`, `HTTP 200`, `1,428,888` bytes / `1.4 ميجا`, 127p 2026 edition, SHA-256 verified) and added `?v=2026` cache-buster in [full-books.ts](file:///d:/الكليه/BOT/frontend/src/data/full-books.ts) (`ba39f07`).
-  - Removed old `asset 724` (`tg_msg: 976`), preserved `lecture 111`, `lecture 19`, and `original_pdf 725` (زتونة PDF).
+  - Removed old `asset 724` (`tg_msg: 976`) and outdated 2025 zatouna (`asset 725` + `finals/sub_1/zatouna.pdf` from Storage & `finals-plan.ts`), preserving `lecture 111`, `lecture 19`, and `assignments.pdf`.
   - Uploaded & verified **4 videos** (`HTTP 206` verified on `/api/stream/<id>`, total **`ساعة و28د`**, **`248.26 MB`** after automatic compact replacements) via Telethon MTProto and updated [finals-plan.ts](file:///d:/الكليه/BOT/frontend/src/data/finals-plan.ts) (`7b7b273` → `d933d2a` → `e716e53` → `512a36c`):
     - `lecture 111` (`num: 2`): `km-2026-part1-compact.mp4` (`asset 737`, `tg_msg: 992`, **`71.58 MB`**, `25:14`, auto-replaced from `121.52 MB`).
     - `lecture 122` (`num: 3`): `km-2026-part2-compact.mp4` (`asset 738`, `tg_msg: 994`, **`69.52 MB`**, `23:30`, auto-replaced from `117.93 MB`).

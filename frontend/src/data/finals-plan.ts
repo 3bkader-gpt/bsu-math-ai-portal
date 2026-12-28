@@ -625,9 +625,8 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     examDate: '2026-12-29',
     category: 'pedagogy',
     totalVideoHours: 'ساعة و28د (4 فيديوهات شاملة)',
-    bookAlerts: ['تصحيح خطأ جدول نموذج SECI في الكتاب ص 38–39 (موضح في الزتونة).'],
+    bookAlerts: ['تم تحديث الكتاب لنسخة 2026 المعتمد وحذف زتونة المنهج القديم.'],
     files: [
-      f('finals/sub_1/zatouna.pdf', 'زتونة إدارة المعرفة (المقرر فقط — د. عزام)', 'zatouna'),
       f('finals/sub_1/assignments.pdf', 'تكليفات إدارة المعرفة الأربعة (د. عزام)', 'sheet'),
     ],
     chapters: [
