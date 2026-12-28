@@ -51,11 +51,18 @@ export const isAssetStorageAvailable = (a: AcademicMediaAsset): boolean => {
   );
 };
 
+const cleanStoredPdfTitle = (rawTitle: string): string => {
+  const withoutExt = rawTitle.replace(/\.pdf$/i, '').trim();
+  if (!withoutExt) return '';
+  // Normalize filename-style underscores to spaces without touching regular text
+  return withoutExt.includes('_')
+    ? withoutExt.replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
+    : withoutExt;
+};
+
 export const getOriginalPdfDetails = (pdf: any, lectureNum?: number): OriginalPdfInfo => {
   const rawTitle = (pdf.title || '').trim();
-  const isBook = /كتاب/i.test(rawTitle);
-  const isQuestions = /مسائل|أسئلة|اسئلة|شيت/i.test(rawTitle);
-  const isLecturePdf = /ملف المحاضرة|محتوى المحاضرة|شرح المحاضرة/i.test(rawTitle);
+  const cleanTitle = cleanStoredPdfTitle(rawTitle);
 
   const sizeMb = pdf.file_size_bytes
     ? (pdf.file_size_bytes / (1024 * 1024)).toFixed(1)
@@ -72,68 +79,11 @@ export const getOriginalPdfDetails = (pdf: any, lectureNum?: number): OriginalPd
       : `${pdf.stream_url || `/api/stream/${pdf.id}`}?download=true`
   );
 
-  if (isQuestions) {
-    const cleanTitle = rawTitle.replace(/\.pdf$/i, '') || 'مسائل وأسئلة المحاضرة';
-    const suggestedFilename = lectureNum
-      ? `المحاضرة ${lectureNum} - مسائل المحاضرة.pdf`
-      : `${cleanTitle}.pdf`;
-
-    return {
-      id: pdf.id,
-      isBook: false,
-      badgeText: 'مسائل وأسئلة',
-      badgeEmoji: '📝',
-      title: cleanTitle,
-      subtitle: 'مسائل وتدريبات المحاضرة للحل والمراجعة',
-      formattedSize,
-      downloadUrl,
-      suggestedFilename,
-    };
-  }
-
-  if (isLecturePdf) {
-    const cleanTitle = rawTitle.replace(/\.pdf$/i, '') || 'ملف المحاضرة';
-    const suggestedFilename = `${cleanTitle}.pdf`;
-
-    return {
-      id: pdf.id,
-      isBook: true,
-      badgeText: 'ملف المحاضرة',
-      badgeEmoji: '📘',
-      title: cleanTitle,
-      subtitle: 'المحتوى الرسمي المعتمد للمحاضرة',
-      formattedSize,
-      downloadUrl,
-      suggestedFilename,
-    };
-  }
-
-  const isZatounaOrExam =
-    rawTitle.includes('زتونة') ||
-    rawTitle.includes('مراجعة') ||
-    rawTitle.includes('امتحان');
-
-  if (isZatounaOrExam) {
-    const cleanTitle = rawTitle.replace(/\.pdf$/i, '').trim() || 'ملخص ومراجعة';
-    const isExam = rawTitle.includes('امتحان') && !rawTitle.includes('زتونة');
-    return {
-      id: pdf.id,
-      isBook: true,
-      badgeText: isExam ? 'امتحان' : 'الزتونة',
-      badgeEmoji: isExam ? '📝' : '🔥',
-      title: cleanTitle,
-      subtitle: isExam ? 'ملف امتحان ومراجعة للحل المباشر' : 'ملخص مركز ومراجعة شاملة للمقرر',
-      formattedSize,
-      downloadUrl,
-      suggestedFilename: `${cleanTitle}.pdf`,
-    };
-  }
-
-  if (isBook) {
-    const bookTopic = rawTitle
-      .replace(/\.pdf$/i, '')
-      .replace(/^كتاب\s*[-–—:]\s*/i, '')
-      .trim();
+  // 1. Explicit textbook prefix ("كتاب - ...") takes precedence over chapter-title words like "أسئلة" or "مسائل"
+  const isExplicitBookPrefix = /^كتاب(?:\s*[-–—:]|\s*$)/i.test(cleanTitle);
+  if (isExplicitBookPrefix) {
+    const bookTopic = cleanTitle.replace(/^كتاب\s*[-–—:]\s*/i, '').trim();
+    const displayTitle = bookTopic || 'جزء المحاضرة من الكتاب';
     const suggestedFilename = lectureNum
       ? `المحاضرة ${lectureNum} - جزء الكتاب (${bookTopic || 'المقرر'}).pdf`
       : `جزء الكتاب - ${bookTopic || 'المقرر'}.pdf`;
@@ -143,29 +93,187 @@ export const getOriginalPdfDetails = (pdf: any, lectureNum?: number): OriginalPd
       isBook: true,
       badgeText: 'من الكتاب المقرر',
       badgeEmoji: '📚',
-      title: 'جزء المحاضرة من الكتاب',
+      title: displayTitle,
       subtitle: bookTopic || 'المحتوى المعتمد من الكتاب الدراسي',
       formattedSize,
       downloadUrl,
       suggestedFilename,
     };
-  } else {
+  }
+
+  // 2. Rescue capsules (e.g. "ورقة إنقاذ: أمثلة الكشكول الحرفية...")
+  if (/إنقاذ|انقاذ|كبسولة/i.test(cleanTitle)) {
+    return {
+      id: pdf.id,
+      isBook: true,
+      badgeText: 'ورقة إنقاذ',
+      badgeEmoji: '⚡',
+      title: cleanTitle,
+      subtitle: 'ملف إنقاذ مركز للمراجعة السريعة قبل الامتحان',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename: `${cleanTitle}.pdf`,
+    };
+  }
+
+  // 3. Official lecture files (e.g. "ملف المحاضرة 1: ...", including zatouna lecture files)
+  if (/^ملف المحاضرة|محتوى المحاضرة|شرح المحاضرة/i.test(cleanTitle)) {
+    return {
+      id: pdf.id,
+      isBook: true,
+      badgeText: 'ملف المحاضرة',
+      badgeEmoji: '📘',
+      title: cleanTitle,
+      subtitle: 'المحتوى الرسمي المعتمد للمحاضرة',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename: `${cleanTitle}.pdf`,
+    };
+  }
+
+  // 4. Explicit leading exercise/problem sheets (checked before "مراجعة" so
+  //    "مسائل وأسئلة المراجعة: ..." stays classified as exercises/questions)
+  if (/^(?:مسائل|أسئلة|اسئلة|شيت|تمارين)/i.test(cleanTitle)) {
     const suggestedFilename = lectureNum
-      ? `المحاضرة ${lectureNum} - كشكول المحاضرة (بخط اليد).pdf`
-      : `كشكول المحاضرة (بخط اليد).pdf`;
+      ? `المحاضرة ${lectureNum} - مسائل المحاضرة.pdf`
+      : `${cleanTitle}.pdf`;
+
+    return {
+      id: pdf.id,
+      isBook: false,
+      badgeText: 'مسائل وتمارين',
+      badgeEmoji: '📝',
+      title: cleanTitle,
+      subtitle: 'مسائل وتدريبات المحاضرة للحل والمراجعة',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename,
+    };
+  }
+
+  // 5. Summaries, revision guides, Zatouna & templates (checked BEFORE exam papers so "ملخص ميدتيرم" stays a summary)
+  if (/زتونة|ملخص|مراجعة|اسطمبة|إسطمبة/i.test(cleanTitle)) {
+    const isZatouna = /زتونة/i.test(cleanTitle);
+    const isTemplate = /اسطمبة|إسطمبة/i.test(cleanTitle);
+    return {
+      id: pdf.id,
+      isBook: true,
+      badgeText: isZatouna ? 'الزتونة' : isTemplate ? 'دليل التحضير' : 'ملخص ومراجعة',
+      badgeEmoji: isZatouna ? '🔥' : isTemplate ? '📋' : '📖',
+      title: cleanTitle,
+      subtitle: isZatouna
+        ? 'ملخص مركز ومراجعة شاملة للمقرر'
+        : isTemplate
+        ? 'نموذج ودليل إرشادي معتمد للمقرر'
+        : 'ملخص ومراجعة مركزة للمقرر',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename: `${cleanTitle}.pdf`,
+    };
+  }
+
+  // 5. Actual exam / quiz papers
+  if (/امتحان|اختبار/i.test(cleanTitle)) {
+    return {
+      id: pdf.id,
+      isBook: true,
+      badgeText: 'امتحان',
+      badgeEmoji: '📝',
+      title: cleanTitle,
+      subtitle: 'ورقة امتحان أو اختبار للحل والمراجعة',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename: `${cleanTitle}.pdf`,
+    };
+  }
+
+  // 6. Professor slides
+  if (/سلايد|slides|عرض تقديمي/i.test(cleanTitle)) {
+    return {
+      id: pdf.id,
+      isBook: true,
+      badgeText: 'سلايدات',
+      badgeEmoji: '🖥️',
+      title: cleanTitle,
+      subtitle: 'شرائح وعرض المحاضرة',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename: `${cleanTitle}.pdf`,
+    };
+  }
+
+  // 7. Whiteboard photos
+  if (/سبورة|\bboard\b/i.test(cleanTitle)) {
+    return {
+      id: pdf.id,
+      isBook: false,
+      badgeText: 'صور السبورة',
+      badgeEmoji: '🖼️',
+      title: cleanTitle,
+      subtitle: 'صور وشرح السبورة أثناء المحاضرة',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename: `${cleanTitle}.pdf`,
+    };
+  }
+
+  // 8. Explicit handwritten notebook OR verified legacy lecN.pdf convention ONLY
+  //    ("كشكول" alone does NOT imply handwritten; checked before general "مسائل/تمارين"
+  //     so "تدوين المسائل بخط اليد" stays classified as handwritten)
+  const isLegacyHandwrittenFilename = /^lec\d+\.pdf$/i.test(rawTitle);
+  const isExplicitHandwritten = /بخط اليد/i.test(cleanTitle);
+  if (isLegacyHandwrittenFilename || isExplicitHandwritten) {
+    const displayTitle = isLegacyHandwrittenFilename ? 'كشكول المحاضرة (بخط اليد)' : cleanTitle;
+    const suggestedFilename = isLegacyHandwrittenFilename
+      ? (lectureNum ? `المحاضرة ${lectureNum} - كشكول المحاضرة (بخط اليد).pdf` : 'كشكول المحاضرة (بخط اليد).pdf')
+      : `${cleanTitle}.pdf`;
 
     return {
       id: pdf.id,
       isBook: false,
       badgeText: 'بخط اليد',
       badgeEmoji: '✍️',
-      title: 'كشكول المحاضرة (بخط اليد)',
+      title: displayTitle,
       subtitle: 'الشرح والتدوين الأصلي أثناء المحاضرة',
       formattedSize,
       downloadUrl,
       suggestedFilename,
     };
   }
+
+  // 9. Exercises / problem sheets (non-leading mentions like "بنك أسئلة ...")
+  if (/مسائل|أسئلة|اسئلة|شيت|تمارين/i.test(cleanTitle)) {
+    const suggestedFilename = lectureNum
+      ? `المحاضرة ${lectureNum} - مسائل المحاضرة.pdf`
+      : `${cleanTitle}.pdf`;
+
+    return {
+      id: pdf.id,
+      isBook: false,
+      badgeText: 'مسائل وتمارين',
+      badgeEmoji: '📝',
+      title: cleanTitle,
+      subtitle: 'مسائل وتدريبات المحاضرة للحل والمراجعة',
+      formattedSize,
+      downloadUrl,
+      suggestedFilename,
+    };
+  }
+
+  // 10. Neutral fallback: preserve meaningful stored title without inventing a handwritten label
+  const fallbackTitle = cleanTitle || (lectureNum ? `ملف المحاضرة ${lectureNum}` : 'ملف مرفق');
+  const isDatedOrNamedLecture = /^محاضرة/i.test(cleanTitle);
+  return {
+    id: pdf.id,
+    isBook: false,
+    badgeText: isDatedOrNamedLecture ? 'ملف المحاضرة' : 'ملف مرفق',
+    badgeEmoji: '📄',
+    title: fallbackTitle,
+    subtitle: 'ملف مرفق للمحاضرة',
+    formattedSize,
+    downloadUrl,
+    suggestedFilename: `${fallbackTitle}.pdf`,
+  };
 };
 
 export const GIRLS_CORRECT_MESSAGES = [
