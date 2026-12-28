@@ -13,7 +13,6 @@ import {
   shouldPromptOnboarding,
   PROFILE_UPDATED_EVENT,
 } from '@/lib/studentProfile';
-import FinalsHomeBanner from '@/components/finals/FinalsHomeBanner';
 import { SmartResumeCard } from '@/modules/gamification/ui/SmartResumeCard';
 import { useGamificationStore } from '@/modules/gamification/store/useGamificationStore';
 import { useSmartHeaderVisibility } from '@/lib/useSmartHeaderVisibility';
@@ -288,12 +287,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Main Content Layout — Bento Mission + Resume Row -> Editorial Subjects Index */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-4 sm:space-y-6" suppressHydrationWarning>
-        <div className="space-y-2.5">
-          <FinalsHomeBanner studentName={hydrated ? studentName : ''} />
-          <SmartResumeCard />
-        </div>
+      {/* Main Content Layout — Quiet Resume Strip -> Editorial Subjects Index */}
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-3.5 sm:space-y-5" suppressHydrationWarning>
+        <SmartResumeCard />
 
         <SubjectsCatalogSection
           subjects={subjects}

@@ -2,12 +2,13 @@
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
+import { Calendar, ChevronLeft } from 'lucide-react';
 import content from '@/data/content.json';
 import { AcademicSubject } from '@/types/academic';
 import { SUBJECT_THEME_STYLES } from '@/lib/subjectMeta';
 import { toLatin } from '@/lib/finalsFormatters';
-import { daysUntil, getCairoDateISO, getFinalsSubjectById } from '@/data/finals-plan';
+import { EXAM_SCHEDULE_PDF_URL, daysUntil, getCairoDateISO, getFinalsSubjectById } from '@/data/finals-plan';
+import { trackFinalsActivity } from '@/lib/finalsTelemetry';
 
 interface SubjectsCatalogSectionProps {
   subjects: AcademicSubject[];
@@ -70,8 +71,31 @@ export default function SubjectsCatalogSection({
           </span>
         </h3>
 
-        {/* Quiet Semester Switcher Tabs (auto-hidden while Semester 2 is empty) */}
-        {term2Count > 0 && (
+        <div className="flex items-center gap-2 shrink-0">
+          <a
+            href={EXAM_SCHEDULE_PDF_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              trackFinalsActivity('finals_pdf_open', {
+                source: 'home_catalog_header',
+                fileKey: 'finals/schedule/exam_schedule_jan_2027.pdf',
+                category: 'schedule',
+              })
+            }
+            className="inline-flex items-center gap-1.5 px-2.5 min-h-[30px] rounded-[8px] border text-[11.5px] sm:text-xs font-semibold transition-colors hover:border-[var(--border-strong)]"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+            <span>الجدول PDF</span>
+          </a>
+
+          {/* Quiet Semester Switcher Tabs (auto-hidden while Semester 2 is empty) */}
+          {term2Count > 0 && (
           <div
             style={{
               backgroundColor: 'var(--bg-inset)',
@@ -110,7 +134,8 @@ export default function SubjectsCatalogSection({
               </span>
             </button>
           </div>
-        )}
+          )}
+        </div>
       </div>
 
       {isLoadingSubjects && filteredSubjects.length === 0 ? (
