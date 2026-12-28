@@ -933,14 +933,14 @@ button:not(:disabled):active,
 
 @media (max-width: 639px) {
   .quiz-arabic-text {
-    font-size: 1rem !important; /* 16px floor for crisp Arabic reading */
-    line-height: 1.85 !important;
+    font-size: 0.96rem !important;
+    line-height: 1.55 !important;
   }
 
   .quiz-option-btn {
-    font-size: 0.9375rem !important; /* 15px floor */
-    line-height: 1.75 !important;
-    min-height: 44px !important;
+    font-size: 0.9rem !important;
+    line-height: 1.45 !important;
+    min-height: 40px !important;
   }
 
   [role="tab"],
