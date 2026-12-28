@@ -15,6 +15,48 @@ export interface QuizQuestion {
   steps?: string[];
 }
 
+export interface QuizDisplaySlots {
+  /** Compact optional pre-answer hint disclosure (exam-night / minimal exams only). */
+  showMinimalHintToggle: boolean;
+  /** Pre-answer progressive 3-tier hint ladder (regular term lectures only). */
+  showRegularHintToggle: boolean;
+  /** Pre-answer worked-example fading block (regular term lectures only; never in minimal exams). */
+  showPreAnswerWorkedSteps: boolean;
+  /** Post-answer / review worked explanation steps (non-empty trimmed steps when revealed). */
+  revealedSteps: string[];
+  /** Post-answer / review reference hint text (shown separately as "مرجع المراجعة" when revealed). */
+  revealedReference: string | null;
+  /** Legacy regular-lecture fallback: when no steps exist on a non-minimal lecture, show hint under explanationTitle. */
+  useLegacyHintAsExplanation: boolean;
+  /** Fallback text when neither steps nor hint exist upon reveal. */
+  showDefaultCorrectOptionFallback: boolean;
+}
+
+export const resolveQuizDisplaySlots = (params: {
+  question: Pick<QuizQuestion, 'hint' | 'steps'>;
+  isMinimalExam: boolean;
+  isAnswered: boolean;
+  showAsRevealed: boolean;
+}): QuizDisplaySlots => {
+  const { question, isMinimalExam, isAnswered, showAsRevealed } = params;
+  const cleanHint = (question.hint || '').trim();
+  const cleanSteps = (question.steps || []).map((s) => s.trim()).filter(Boolean);
+
+  const hasHint = cleanHint.length > 0;
+  const hasSteps = cleanSteps.length > 0;
+
+  return {
+    showMinimalHintToggle: isMinimalExam && hasHint && !showAsRevealed,
+    showRegularHintToggle: !isMinimalExam && hasHint && !isAnswered,
+    showPreAnswerWorkedSteps: !isMinimalExam && hasSteps && !isAnswered,
+    revealedSteps: showAsRevealed ? cleanSteps : [],
+    revealedReference:
+      showAsRevealed && hasHint && (hasSteps || isMinimalExam) ? cleanHint : null,
+    useLegacyHintAsExplanation: showAsRevealed && !isMinimalExam && !hasSteps && hasHint,
+    showDefaultCorrectOptionFallback: showAsRevealed && !hasSteps && !hasHint,
+  };
+};
+
 export interface Flashcard {
   question: string;
   answer: string;

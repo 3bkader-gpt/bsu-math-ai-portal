@@ -33,6 +33,7 @@ import {
   getQuizFeedback,
   getQuizHintPrefix,
   getMascotEmoji,
+  resolveQuizDisplaySlots,
 } from '@/lib/lecture-utils';
 import { trackQuizQuestionAnswered } from '@/modules/telemetry';
 import { isExamNightLecture } from '@/lib/subjectMeta';
@@ -1078,6 +1079,12 @@ export default function LectureQuizEngine({
               const selectedOpt = userAnswers[qIdx];
               const isAnswered = selectedOpt !== undefined;
               const showAsRevealed = isAnswered || (quizMode === 'review' && revealAllAnswers);
+              const slots = resolveQuizDisplaySlots({
+                question: q,
+                isMinimalExam,
+                isAnswered,
+                showAsRevealed,
+              });
               const optionLabels = ['أ', 'ب', 'ج', 'د'];
 
               return (
@@ -1253,11 +1260,9 @@ export default function LectureQuizEngine({
                   );
                 })()}
 
-                {/* Worked-example fading (hidden in exam-night mode so it never spoils exam questions) */}
-                {!isMinimalExam &&
+                {/* Worked-example fading (regular lectures only; hidden in exam-night mode so it never spoils exam questions) */}
+                {slots.showPreAnswerWorkedSteps &&
                   q.steps &&
-                  q.steps.length > 0 &&
-                  !isAnswered &&
                   (() => {
                     const { visible, hidden } = splitFadedSteps(q.steps, q.number);
                     const revealedKey = Number(`9${qIdx}`);
@@ -1329,11 +1334,48 @@ export default function LectureQuizEngine({
                     );
                   })()}
 
-                {/* Hint Box */}
-                {!isMinimalExam &&
+                {/* Exam-night optional compact hint / study reference disclosure (never reveals q.steps) */}
+                {slots.showMinimalHintToggle && (
+                  <div className="space-y-1.5">
+                    <button
+                      type="button"
+                      aria-expanded={Boolean(showHints[qIdx])}
+                      onClick={() =>
+                        setShowHints((prev) => ({ ...prev, [qIdx]: !prev[qIdx] }))
+                      }
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold transition-colors cursor-pointer hover:border-[var(--border-strong)]"
+                      style={{
+                        backgroundColor: showHints[qIdx] ? 'rgba(245, 158, 11, 0.10)' : 'var(--bg-inset)',
+                        borderColor: showHints[qIdx] ? 'var(--accent-amber)' : 'var(--border-subtle)',
+                        color: showHints[qIdx] ? 'var(--accent-amber)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      <Lightbulb className="w-3.5 h-3.5 shrink-0" />
+                      <span>{showHints[qIdx] ? 'إخفاء التلميح' : 'تلميح'}</span>
+                    </button>
+                    {showHints[qIdx] && (
+                      <div
+                        data-testid="minimal-exam-hint"
+                        style={{
+                          backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                          borderRightColor: 'var(--accent-amber)',
+                        }}
+                        className="pr-3 pl-2.5 py-2 rounded-l-lg border-r-2 text-[12.5px] sm:text-sm leading-relaxed animate-in fade-in"
+                      >
+                        <span className="text-[11px] font-bold block mb-0.5" style={{ color: 'var(--accent-amber)' }}>
+                          مرجع المراجعة
+                        </span>
+                        <div className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                          <MathRenderer text={q.hint.trim()} />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Hint Box (regular lectures 3-tier progressive ladder) */}
+                {slots.showRegularHintToggle &&
                   showHints[qIdx] &&
-                  q.hint?.trim() &&
-                  !isAnswered &&
                   (() => {
                     const tier = (hintTier[qIdx] ?? 1) as HintTier;
                     const { tier1, tier2 } = splitHintTiers(q.hint);
@@ -1591,15 +1633,20 @@ export default function LectureQuizEngine({
                 {/* Compact Explanation Strip upon answering or Reveal All in Review Mode */}
                 {showAsRevealed && (
                   <div
+                    data-testid="quiz-explanation-strip"
                     style={{
                       backgroundColor: 'var(--bg-inset)',
                       borderRightColor: 'var(--accent)',
                     }}
-                    className="pr-3 pl-2.5 py-2 sm:py-2.5 rounded-l-lg border-r-2 text-[12.5px] sm:text-sm leading-relaxed space-y-0.5 animate-in fade-in"
+                    className="pr-3 pl-2.5 py-2 sm:py-2.5 rounded-l-lg border-r-2 text-[12.5px] sm:text-sm leading-relaxed space-y-2 animate-in fade-in"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11.5px] font-bold" style={{ color: 'var(--accent)' }}>
-                        {content.quizTab.explanationTitle}
+                        {slots.revealedSteps.length > 0
+                          ? 'شرح الإجابة'
+                          : slots.useLegacyHintAsExplanation || slots.showDefaultCorrectOptionFallback
+                          ? content.quizTab.explanationTitle
+                          : 'مرجع المراجعة'}
                       </span>
                       {isAnswered && selectedOpt !== q.correctIndex && (
                         <button
@@ -1608,6 +1655,12 @@ export default function LectureQuizEngine({
                             const next = { ...userAnswers };
                             delete next[qIdx];
                             setUserAnswers(next);
+                            setShowHints((prev) => {
+                              if (!prev[qIdx]) return prev;
+                              const copy = { ...prev };
+                              delete copy[qIdx];
+                              return copy;
+                            });
                             setAnswerFeedback((prev) => {
                               const copy = { ...prev };
                               delete copy[qIdx];
@@ -1632,13 +1685,62 @@ export default function LectureQuizEngine({
                         </button>
                       )}
                     </div>
-                    <div className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                      {q.hint ? (
-                        <MathRenderer text={q.hint} />
-                      ) : (
+
+                    {slots.revealedSteps.length > 0 && (
+                      <div
+                        data-testid="quiz-worked-steps"
+                        className="font-medium space-y-1.5"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {slots.revealedSteps.length === 1 ? (
+                          <MathRenderer text={slots.revealedSteps[0]} />
+                        ) : (
+                          <ol className="space-y-1.5 list-decimal list-inside">
+                            {slots.revealedSteps.map((step, stepIdx) => (
+                              <li key={stepIdx} className="leading-relaxed">
+                                <MathRenderer text={step} />
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                      </div>
+                    )}
+
+                    {slots.useLegacyHintAsExplanation && (
+                      <div className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                        <MathRenderer text={q.hint.trim()} />
+                      </div>
+                    )}
+
+                    {slots.revealedReference && (
+                      <div
+                        data-testid="quiz-reference-hint"
+                        className={
+                          slots.revealedSteps.length > 0
+                            ? 'pt-1.5 border-t text-xs sm:text-[13px] leading-relaxed flex items-start gap-1.5'
+                            : 'font-medium'
+                        }
+                        style={{
+                          borderColor: 'var(--border-subtle)',
+                          color: slots.revealedSteps.length > 0 ? 'var(--text-secondary)' : 'var(--text-primary)',
+                        }}
+                      >
+                        {slots.revealedSteps.length > 0 && (
+                          <span className="font-bold shrink-0" style={{ color: 'var(--accent-amber)' }}>
+                            مرجع المراجعة:
+                          </span>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <MathRenderer text={slots.revealedReference} />
+                        </div>
+                      </div>
+                    )}
+
+                    {slots.showDefaultCorrectOptionFallback && (
+                      <div className="font-medium" style={{ color: 'var(--text-primary)' }}>
                         <span>{content.quizTab.defaultExplanationFormat.replace('{letter}', optionLabels[q.correctIndex])}</span>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
