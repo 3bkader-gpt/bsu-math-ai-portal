@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   MediaController,
   MediaControlBar,
@@ -16,6 +16,7 @@ import {
   MediaFullscreenButton,
   MediaLoadingIndicator,
 } from 'media-chrome/react';
+import { extractYoutubeEmbedUrl } from '@/data/finals-plan';
 
 export interface PortalVideoPlayerProps {
   src: string;
@@ -29,53 +30,6 @@ export interface PortalVideoPlayerProps {
   unsupportedText?: string;
 }
 
-function classifyMediaUrl(rawUrl: string): {
-  kind: 'youtube-video' | 'youtube-playlist' | 'direct';
-  normalizedSrc: string;
-} {
-  try {
-    const parsed = new URL(rawUrl, typeof window !== 'undefined' ? window.location.origin : 'https://bsumath.bond');
-    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
-
-    if (host === 'youtu.be') {
-      const id = parsed.pathname.slice(1).split('/')[0];
-      if (id) {
-        return { kind: 'youtube-video', normalizedSrc: `https://www.youtube.com/watch?v=${id}` };
-      }
-    }
-
-    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
-      const vId = parsed.searchParams.get('v');
-      if (vId) {
-        return { kind: 'youtube-video', normalizedSrc: `https://www.youtube.com/watch?v=${vId}` };
-      }
-      if (parsed.pathname.startsWith('/shorts/') || parsed.pathname.startsWith('/live/')) {
-        const id = parsed.pathname.split('/')[2];
-        if (id) {
-          return { kind: 'youtube-video', normalizedSrc: `https://www.youtube.com/watch?v=${id}` };
-        }
-      }
-      if (parsed.pathname.startsWith('/embed/') && !parsed.pathname.includes('videoseries')) {
-        const id = parsed.pathname.split('/')[2];
-        if (id) {
-          return { kind: 'youtube-video', normalizedSrc: `https://www.youtube.com/watch?v=${id}` };
-        }
-      }
-      const listId = parsed.searchParams.get('list');
-      if (listId) {
-        return {
-          kind: 'youtube-playlist',
-          normalizedSrc: `https://www.youtube-nocookie.com/embed/videoseries?list=${listId}&rel=0&modestbranding=1`,
-        };
-      }
-    }
-  } catch {
-    // Relative /api/stream/... URLs fall through as direct video
-  }
-
-  return { kind: 'direct', normalizedSrc: rawUrl };
-}
-
 export default function PortalVideoPlayer({
   src,
   title,
@@ -87,32 +41,15 @@ export default function PortalVideoPlayer({
   onEnded,
   unsupportedText = 'المتصفح لا يدعم تشغيل هذا الفيديو.',
 }: PortalVideoPlayerProps) {
-  const { kind, normalizedSrc } = useMemo(() => classifyMediaUrl(src), [src]);
-  const [ytElementReady, setYtElementReady] = useState(false);
+  const youtubeEmbedUrl = useMemo(() => extractYoutubeEmbedUrl(src), [src]);
 
-  // Register <youtube-video> web component strictly on client to keep Next.js SSR safe
-  useEffect(() => {
-    if (kind !== 'youtube-video') return;
-    let cancelled = false;
-    import('youtube-video-element')
-      .then(() => {
-        if (!cancelled) setYtElementReady(true);
-      })
-      .catch(() => {
-        if (!cancelled) setYtElementReady(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [kind]);
-
-  // YouTube playlists keep native playlist drawer via clean nocookie iframe
-  if (kind === 'youtube-playlist') {
+  // YouTube videos/playlists use clean native youtube-nocookie iframe (avoids double overlays with YouTube's forced pause UI)
+  if (youtubeEmbedUrl) {
     return (
       <div className={`relative w-full aspect-video bg-black overflow-hidden ${className}`}>
         <iframe
-          src={normalizedSrc}
-          title={title || 'قائمة تشغيل يوتيوب'}
+          src={youtubeEmbedUrl}
+          title={title || 'فيديو يوتيوب'}
           className="w-full h-full border-0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
@@ -152,38 +89,22 @@ export default function PortalVideoPlayer({
         style={controllerStyle}
         hotkeys="noarrowleft noarrowright"
       >
-        {kind === 'youtube-video' ? (
-          ytElementReady ? (
-            React.createElement('youtube-video', {
-              key: normalizedSrc,
-              slot: 'media',
-              src: normalizedSrc,
-              playsinline: true,
-              autoplay: autoPlay ? true : undefined,
-              crossorigin: 'anonymous',
-              style: { width: '100%', height: '100%', display: 'block' },
-            })
-          ) : (
-            <div slot="media" className="w-full h-full bg-black" />
-          )
-        ) : (
-          <video
-            key={normalizedSrc}
-            slot="media"
-            src={normalizedSrc}
-            playsInline
-            autoPlay={autoPlay}
-            preload="metadata"
-            crossOrigin="anonymous"
-            className="w-full h-full bg-black object-contain"
-            onLoadedMetadata={(e) => onLoadedMetadata?.(e.currentTarget)}
-            onTimeUpdate={(e) => onTimeUpdate?.(e.currentTarget)}
-            onPause={() => onPause?.()}
-            onEnded={() => onEnded?.()}
-          >
-            {unsupportedText}
-          </video>
-        )}
+        <video
+          key={src}
+          slot="media"
+          src={src}
+          playsInline
+          autoPlay={autoPlay}
+          preload="metadata"
+          crossOrigin="anonymous"
+          className="w-full h-full bg-black object-contain"
+          onLoadedMetadata={(e) => onLoadedMetadata?.(e.currentTarget)}
+          onTimeUpdate={(e) => onTimeUpdate?.(e.currentTarget)}
+          onPause={() => onPause?.()}
+          onEnded={() => onEnded?.()}
+        >
+          {unsupportedText}
+        </video>
 
         <MediaLoadingIndicator slot="centered-chrome" noAutohide />
 
@@ -205,7 +126,7 @@ export default function PortalVideoPlayer({
           />
           <MediaMuteButton />
           <MediaVolumeRange className="hidden sm:inline-flex" style={{ maxWidth: '72px' }} />
-          {kind === 'direct' && <MediaPipButton className="hidden sm:inline-flex" />}
+          <MediaPipButton className="hidden sm:inline-flex" />
           <MediaFullscreenButton />
         </MediaControlBar>
       </MediaController>
