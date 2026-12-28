@@ -108,7 +108,7 @@ export function SmartResumeCard() {
           )}
         </div>
         <div
-          className="text-[13px] sm:text-sm font-bold truncate group-hover:underline"
+          className="text-[13px] sm:text-sm font-bold leading-snug line-clamp-2 group-hover:underline"
           style={{ color: 'var(--text-primary)' }}
         >
           {displayName}
