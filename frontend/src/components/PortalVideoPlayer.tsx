@@ -63,13 +63,11 @@ export default function PortalVideoPlayer({
     height: '100%',
     display: 'block',
     backgroundColor: '#000000',
-    '--media-primary-color': '#F2EDE4',
-    '--media-secondary-color': 'rgba(17, 16, 14, 0.72)',
+    '--media-primary-color': '#FFFFFF',
+    '--media-secondary-color': 'rgba(14, 14, 14, 0.88)',
     '--media-control-background': 'transparent',
-    '--media-control-hover-background': 'rgba(255, 255, 255, 0.14)',
-    '--media-control-bar-background':
-      'linear-gradient(to top, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.42) 65%, transparent 100%)',
-    '--media-range-track-background': 'rgba(255, 255, 255, 0.25)',
+    '--media-control-hover-background': 'rgba(255, 255, 255, 0.16)',
+    '--media-range-track-background': 'rgba(255, 255, 255, 0.35)',
     '--media-range-bar-color': 'var(--accent)',
     '--media-range-thumb-background': 'var(--accent)',
     '--media-range-track-height': '4px',
@@ -77,7 +75,7 @@ export default function PortalVideoPlayer({
     '--media-range-thumb-width': '12px',
     '--media-range-thumb-border-radius': '9999px',
     '--media-font-family': 'var(--font-cairo), system-ui, sans-serif',
-    '--media-control-padding': '8px',
+    '--media-control-padding': '7px',
   } as React.CSSProperties;
 
   return (
@@ -111,8 +109,11 @@ export default function PortalVideoPlayer({
         <MediaControlBar
           style={{
             width: '100%',
-            padding: '12px 6px 4px',
+            padding: '4px 6px',
             alignItems: 'center',
+            background: 'rgba(14, 14, 14, 0.88)',
+            backdropFilter: 'blur(8px)',
+            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
           }}
         >
           <MediaPlayButton />
