@@ -12,6 +12,7 @@
     - `lecture 122` (`num: 3`): `km-2026-part2-compact.mp4` (`asset 738`, `tg_msg: 994`, **`69.52 MB`**, `23:30`, auto-replaced from `117.93 MB`).
     - `lecture 123` (`num: 4`): `km-2026-fast-review.mp4` (`asset 739`, `tg_msg: 995`, **`55.13 MB`**, `17:52`).
     - `lecture 112` (`num: 5`): `08_إدارة_المعرفة_حل_امتحان_2024-2025.mp4` (`asset 726`, `tg_msg: 990`, **`52.03 MB`**, `20:55`).
+  - Broadcast notification (`id: 53`) + Web Push (**`19/19` delivered**, URL `/finals/subject?id=1`).
 - **3D Math Labs POC (`/labs`, commit `8a7d271`):**
   - Added lazy-loaded Three.js route (`next/dynamic`, `ssr: false`) for Frenet–Serret (`subjectId: 11`) and Torque (`subjectId: 2`). Kept as-is per user call (no further 3D expansion planned).
 - **التعليم وريادة الأعمال (`subjectId: 4`) — Full 2027 Finals Refresh (still live):**
@@ -26,5 +27,4 @@
 - Pre-existing unrelated local files untouched (`AGENTS.md`, `qa-report-bsumath.bond-2026-12-22.md`, `ui-ux-plan-bsumath-29a6a256.md`, etc.).
 
 ## 4. Exact Next Step
-1. Optional: send broadcast / Web Push notification for **إدارة المعرفة (`subjectId: 1`)** 2026 videos & textbook refresh if Mohamed wants to notify the cohort.
-2. Next exam prep: **ديناميكا (٢) (`subjectId: 6`, exam `12/31`)** — verify videos/exams/textbook readiness.
+1. Next exam prep: **ديناميكا (٢) (`subjectId: 6`, exam `12/31`)** — verify videos/exams/textbook readiness.
