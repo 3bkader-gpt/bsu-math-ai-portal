@@ -625,8 +625,9 @@ export const FINALS_SUBJECTS: FinalsSubject[] = [
     examDate: '2026-12-29',
     category: 'pedagogy',
     totalVideoHours: 'ساعة و28د (4 فيديوهات شاملة)',
-    bookAlerts: ['تم تحديث الكتاب لنسخة 2026 المعتمد وحذف زتونة المنهج القديم.'],
+    bookAlerts: ['تم تحديث الكتاب لنسخة 2026 المعتمد وإضافة ورقة إنقاذ أمثلة الكشكول الحرفية (بدلاً من زتونة المنهج القديم).'],
     files: [
+      f('finals/sub_1/rescue_notebook_2026.pdf', 'ورقة إنقاذ: أمثلة وعبارات الكشكول الحرفية 2026 (د. عزام — 3 صفحات)', 'zatouna'),
       f('finals/sub_1/assignments.pdf', 'تكليفات إدارة المعرفة الأربعة (د. عزام)', 'sheet'),
     ],
     chapters: [
