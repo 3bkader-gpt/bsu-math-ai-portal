@@ -4,6 +4,7 @@ import { Cairo, Outfit, Amiri } from "next/font/google";
 import "./globals.css";
 import { GamificationInitializer } from "@/components/gamification/GamificationInitializer";
 import { GamificationHost } from "@/modules/gamification/ui/GamificationHost";
+import { IssueReportWidget } from "@/components/IssueReportWidget";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -178,6 +179,7 @@ export default function RootLayout({
       <body className="min-h-screen antialiased transition-colors duration-200 overflow-x-clip max-w-[100vw] w-full math-notebook-grid" suppressHydrationWarning>
         <GamificationInitializer />
         <GamificationHost />
+        <IssueReportWidget />
         {children}
         <noscript>
           <section dir="rtl" style={{ padding: "24px", maxWidth: "720px", margin: "0 auto" }}>

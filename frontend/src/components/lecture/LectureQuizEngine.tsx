@@ -37,6 +37,7 @@ import {
 } from '@/lib/lecture-utils';
 import { trackQuizQuestionAnswered } from '@/modules/telemetry';
 import { isExamNightLecture } from '@/lib/subjectMeta';
+import { setActiveIssueContext, clearActiveIssueContext } from '@/lib/issue-report';
 import { supabase } from '@/modules/gamification/supabase/client';
 import { SessionFlowBar, ConfidenceSelector } from '@/modules/gamification/ui';
 import {
@@ -230,6 +231,17 @@ export default function LectureQuizEngine({
       false
     );
   }, [currentQuestionIdx, lectureBundle?.id, lectureBundle?.lecture_num, lectureBundle?.subject_name, lectureBundle?.title, quizQuestions.length]);
+
+  // Keep active question number synced for issue reports (non-sensitive numeric ID only)
+  useEffect(() => {
+    const qNum = quizQuestions[currentQuestionIdx]?.number;
+    if (qNum) {
+      setActiveIssueContext({ pageType: 'quiz', questionNumber: qNum });
+    }
+    return () => {
+      clearActiveIssueContext(['questionNumber']);
+    };
+  }, [currentQuestionIdx, quizQuestions]);
 
   // Keep active question number pill centered inside the horizontal strip (without scrolling the page)
   useEffect(() => {

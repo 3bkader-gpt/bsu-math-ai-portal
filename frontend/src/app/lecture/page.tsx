@@ -48,6 +48,7 @@ import LectureQuizEngine from '@/components/lecture/LectureQuizEngine';
 import MindMapViewer from '@/components/lecture/MindMapViewer';
 import { getStudentProfileLocal, PROFILE_UPDATED_EVENT } from '@/lib/studentProfile';
 import { getApiUrl, getApiBaseUrl } from '@/lib/api';
+import { setActiveIssueContext, clearActiveIssueContext } from '@/lib/issue-report';
 import { getDirectSupabaseBundle, getDirectSupabaseSubjects } from '@/lib/supabase';
 import { AcademicLectureBundle, AcademicMediaAsset } from '@/types/academic';
 import {
@@ -234,6 +235,19 @@ function LectureContent() {
 
   // Active Tab with immediate transition logging
   const [activeTab, setActiveTabState] = useState<'audio' | 'video' | 'quiz' | 'guide' | 'flashcards' | 'mindmap'>('audio');
+
+  // Keep non-sensitive issue-report context synced with current lecture/tab
+  useEffect(() => {
+    if (!lectureBundle?.id) return;
+    setActiveIssueContext({
+      pageType: activeTab === 'quiz' ? 'quiz' : 'lecture',
+      subjectId: lectureBundle.subject_id,
+      lectureId: lectureBundle.id,
+    });
+    return () => {
+      clearActiveIssueContext(['pageType', 'subjectId', 'lectureId', 'questionNumber', 'assetId']);
+    };
+  }, [lectureBundle?.id, lectureBundle?.subject_id, activeTab]);
   const [initialCardIndex, setInitialCardIndex] = useState(0);
   const setActiveTab = (tab: 'audio' | 'video' | 'quiz' | 'guide' | 'flashcards' | 'mindmap') => {
     if (tab !== 'audio' && audioRef.current) {

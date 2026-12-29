@@ -6,7 +6,7 @@ from app.config import settings
 from app.db.database import engine, Base, SessionLocal
 from app.services.prompt_service import sync_subjects_from_filesystem
 from app.services.auth_service import init_admin_user
-from app.routes import lectures, upload, stream, auth, diagnostics, study_guides, notifications, stats, exam_grader, exam_diagnosis
+from app.routes import lectures, upload, stream, auth, diagnostics, study_guides, notifications, stats, exam_grader, exam_diagnosis, issue_reports
 
 from contextlib import asynccontextmanager
 
@@ -100,6 +100,7 @@ app.include_router(notifications.router)
 app.include_router(stats.router)
 app.include_router(exam_grader.router)
 app.include_router(exam_diagnosis.router)
+app.include_router(issue_reports.router)
 
 @app.api_route("/", methods=["GET", "HEAD"])
 def health_check():

@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     TELEGRAM_API_ID: int = int(os.getenv("TELEGRAM_API_ID", "0"))
     TELEGRAM_API_HASH: str = os.getenv("TELEGRAM_API_HASH", "")
     TELETHON_SESSION_STRING: str = os.getenv("TELETHON_SESSION_STRING", "")
+
+    # Dedicated Student Issue-Report Telegram Bot (completely isolated from storage bot)
+    REPORT_TELEGRAM_BOT_TOKEN: str = os.getenv("REPORT_TELEGRAM_BOT_TOKEN", "")
+    REPORT_TELEGRAM_CHAT_ID: str = os.getenv("REPORT_TELEGRAM_CHAT_ID", "")
+    APP_GIT_SHA: str = os.getenv("APP_GIT_SHA", "")
+
     ALLOWED_ORIGINS: str = os.getenv("ALLOWED_ORIGINS", "*")
     
     # Supabase Settings
