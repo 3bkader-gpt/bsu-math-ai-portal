@@ -70,6 +70,31 @@ function saveCachedState(state: GamificationState): void {
   }
 }
 
+export const DIAGNOSIS_TELEMETRY_SYNC_EVENTS = new Set<AppEvent['type']>([
+  'exam.diagnosis_impression',
+  'exam.diagnosis_clicked',
+  'exam.diagnosis_started',
+  'exam.diagnosis_completed',
+  'exam.diagnosis_failed',
+]);
+
+/**
+ * Determines whether an AppEvent should be enqueued into the persistent
+ * IndexedDB outbox for server ingestion via `ingest_events`.
+ *
+ * Diagnosis funnel events are explicitly allowed for analytics without
+ * being classified as completed activities or awarding gamification XP.
+ */
+export function shouldSyncEventToServer(event: AppEvent): boolean {
+  return (
+    isCompletedActivity(event) ||
+    event.type === 'quiz.perfect_score' ||
+    event.type === 'quiz.question_answered' ||
+    event.type === 'quiz.mistake_reviewed' ||
+    DIAGNOSIS_TELEMETRY_SYNC_EVENTS.has(event.type)
+  );
+}
+
 export const useGamificationStore = create<GamificationStoreState>(
   (set, get) => ({
     ...createInitialGamificationState(null),
@@ -95,12 +120,8 @@ export const useGamificationStore = create<GamificationStoreState>(
         effectBus.emit(eff.type as any, eff as any);
       });
 
-      // 4. Enqueue event into persistent IndexedDB outbox for verified milestones and quiz question telemetry
-      const shouldSyncToServer =
-        isCompletedActivity(event) ||
-        event.type === 'quiz.perfect_score' ||
-        event.type === 'quiz.question_answered' ||
-        event.type === 'quiz.mistake_reviewed';
+      // 4. Enqueue event into persistent IndexedDB outbox for verified milestones, quiz telemetry, and diagnosis funnel
+      const shouldSyncToServer = shouldSyncEventToServer(event);
 
       if (shouldSyncToServer) {
         set({
