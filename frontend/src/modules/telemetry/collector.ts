@@ -145,6 +145,129 @@ export function trackQuizPerfectScore(
 }
 
 /**
+ * Emits eligible impression when the "تحليل نقاط ضعفي" CTA is actually visible
+ * on the completed exam results screen (deduplicated per attempt by caller).
+ */
+export function trackExamDiagnosisImpression(params: {
+  lectureId: number;
+  subjectId: number | null;
+  attemptId: string;
+  totalQuestions: number;
+  wrongCount: number;
+  isMinimalExam: boolean;
+}) {
+  return emitTelemetryEvent(
+    'exam.diagnosis_impression',
+    {
+      lectureId: params.lectureId,
+      subjectId: params.subjectId,
+      attemptId: params.attemptId,
+      totalQuestions: params.totalQuestions,
+      wrongCount: params.wrongCount,
+      isMinimalExam: params.isMinimalExam,
+      surface: 'quiz_results',
+    },
+    params.lectureId
+  );
+}
+
+/**
+ * Emits click event on the "تحليل نقاط ضعفي" CTA.
+ */
+export function trackExamDiagnosisClicked(params: {
+  lectureId: number;
+  subjectId: number | null;
+  attemptId: string;
+  totalQuestions: number;
+  wrongCount: number;
+  isRetry: boolean;
+}) {
+  return emitTelemetryEvent(
+    'exam.diagnosis_clicked',
+    {
+      lectureId: params.lectureId,
+      subjectId: params.subjectId,
+      attemptId: params.attemptId,
+      totalQuestions: params.totalQuestions,
+      wrongCount: params.wrongCount,
+      isRetry: params.isRetry,
+    },
+    params.lectureId
+  );
+}
+
+/**
+ * Emits event when the diagnosis API request actually starts.
+ */
+export function trackExamDiagnosisStarted(params: {
+  lectureId: number;
+  subjectId: number | null;
+  attemptId: string;
+  wrongCount: number;
+}) {
+  return emitTelemetryEvent(
+    'exam.diagnosis_started',
+    {
+      lectureId: params.lectureId,
+      subjectId: params.subjectId,
+      attemptId: params.attemptId,
+      wrongCount: params.wrongCount,
+    },
+    params.lectureId
+  );
+}
+
+/**
+ * Emits completion metrics when a grounded AI weakness analysis is received.
+ */
+export function trackExamDiagnosisCompleted(params: {
+  lectureId: number;
+  subjectId: number | null;
+  attemptId: string;
+  durationMs: number;
+  weakPointCount: number;
+  grounded: boolean;
+  cached: boolean;
+}) {
+  return emitTelemetryEvent(
+    'exam.diagnosis_completed',
+    {
+      lectureId: params.lectureId,
+      subjectId: params.subjectId,
+      attemptId: params.attemptId,
+      durationMs: Math.max(0, Math.round(params.durationMs)),
+      weakPointCount: params.weakPointCount,
+      grounded: params.grounded,
+      cached: params.cached,
+    },
+    params.lectureId
+  );
+}
+
+/**
+ * Emits failure category and duration when diagnosis request fails.
+ */
+export function trackExamDiagnosisFailed(params: {
+  lectureId: number;
+  subjectId: number | null;
+  attemptId: string;
+  durationMs: number;
+  errorCategory: 'network' | 'rate_limited' | 'server_error' | 'client_error' | 'invalid_response' | 'unknown';
+}) {
+  return emitTelemetryEvent(
+    'exam.diagnosis_failed',
+    {
+      lectureId: params.lectureId,
+      subjectId: params.subjectId,
+      attemptId: params.attemptId,
+      durationMs: Math.max(0, Math.round(params.durationMs)),
+      errorCategory: params.errorCategory,
+    },
+    params.lectureId
+  );
+}
+
+/**
  * Emits flashcard flip interaction.
  */
 export function trackFlashcardFlipped(lectureId: number, cardIndex: number) {

@@ -35,7 +35,21 @@ import {
   getMascotEmoji,
   resolveQuizDisplaySlots,
 } from '@/lib/lecture-utils';
-import { trackQuizQuestionAnswered } from '@/modules/telemetry';
+import {
+  trackQuizQuestionAnswered,
+  trackExamDiagnosisImpression,
+  trackExamDiagnosisClicked,
+  trackExamDiagnosisStarted,
+  trackExamDiagnosisCompleted,
+  trackExamDiagnosisFailed,
+} from '@/modules/telemetry';
+import {
+  createDiagnosisAttemptId,
+  classifyDiagnosisError,
+  isDiagnosisCtaEligible,
+  createDiagnosisImpressionGuard,
+  safeEmitDiagnosisEvent,
+} from '@/lib/diagnosis-telemetry';
 import { isExamNightLecture } from '@/lib/subjectMeta';
 import { setActiveIssueContext, clearActiveIssueContext } from '@/lib/issue-report';
 import { supabase } from '@/modules/gamification/supabase/client';
@@ -385,6 +399,7 @@ export default function LectureQuizEngine({
     setWrongOnlyFilter(false);
     setDiagnosis(null);
     setDiagnosisError(null);
+    diagnosisAttemptIdRef.current = createDiagnosisAttemptId();
     hasSavedThisRunRef.current = false;
     questionStartTimesRef.current = {};
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -394,11 +409,75 @@ export default function LectureQuizEngine({
   const [diagnosis, setDiagnosis] = useState<ExamDiagnosisResult | null>(null);
   const [isDiagnosing, setIsDiagnosing] = useState(false);
   const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
+  const diagnosisCtaRef = useRef<HTMLButtonElement | null>(null);
+  const diagnosisAttemptIdRef = useRef<string>(createDiagnosisAttemptId());
+  const diagnosisImpressionGuardRef = useRef(createDiagnosisImpressionGuard());
 
   useEffect(() => {
     setDiagnosis(null);
     setDiagnosisError(null);
+    diagnosisAttemptIdRef.current = createDiagnosisAttemptId();
   }, [lectureBundle?.id]);
+
+  // Track eligible "تحليل نقاط ضعفي" CTA impression once per attempt when actually visible
+  const answeredCountForDiagnosis = Object.keys(userAnswers).length;
+  const wrongCountForDiagnosis = quizQuestions.reduce(
+    (acc, item, idx) =>
+      userAnswers[idx] !== undefined && userAnswers[idx] !== item.correctIndex ? acc + 1 : acc,
+    0
+  );
+  const diagnosisEligible = isDiagnosisCtaEligible({
+    totalQuestions: quizQuestions.length,
+    answeredCount: answeredCountForDiagnosis,
+    wrongCount: wrongCountForDiagnosis,
+  });
+
+  useEffect(() => {
+    if (!diagnosisEligible || !lectureBundle?.id) return;
+    const lectureId = lectureBundle.id;
+    const subjectId = lectureBundle.subject_id ?? null;
+    const attemptId = diagnosisAttemptIdRef.current;
+    if (diagnosisImpressionGuardRef.current.hasEmitted(lectureId, attemptId)) return;
+
+    const emitOnce = () => {
+      if (!diagnosisImpressionGuardRef.current.shouldEmit(lectureId, attemptId)) return;
+      safeEmitDiagnosisEvent(() => {
+        trackExamDiagnosisImpression({
+          lectureId,
+          subjectId,
+          attemptId,
+          totalQuestions: quizQuestions.length,
+          wrongCount: wrongCountForDiagnosis,
+          isMinimalExam,
+        });
+      });
+    };
+
+    const el = diagnosisCtaRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      emitOnce();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          emitOnce();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [
+    diagnosisEligible,
+    lectureBundle?.id,
+    lectureBundle?.subject_id,
+    quizQuestions.length,
+    wrongCountForDiagnosis,
+    isMinimalExam,
+  ]);
 
   const handleDiagnoseWeaknesses = async () => {
     if (isDiagnosing || quizQuestions.length === 0) return;
@@ -414,29 +493,95 @@ export default function LectureQuizEngine({
       }));
     if (wrongQuestions.length === 0) return;
 
+    const lectureId = lectureBundle?.id ?? 0;
+    const subjectId = lectureBundle?.subject_id ?? null;
+    const attemptId = diagnosisAttemptIdRef.current;
+    const isRetry = Boolean(diagnosis || diagnosisError);
+
+    if (lectureId > 0) {
+      safeEmitDiagnosisEvent(() => {
+        trackExamDiagnosisClicked({
+          lectureId,
+          subjectId,
+          attemptId,
+          totalQuestions: quizQuestions.length,
+          wrongCount: wrongQuestions.length,
+          isRetry,
+        });
+      });
+    }
+
     const correctCount = quizQuestions.length - wrongQuestions.length;
+    const startedAt = Date.now();
     setIsDiagnosing(true);
     setDiagnosisError(null);
-    try {
-      const resp = await fetch(`${API_BASE_URL}/api/exam/diagnose`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subjectId: lectureBundle?.subject_id ?? null,
-          lectureId: lectureBundle?.id ?? null,
-          lectureTitle: lectureBundle?.title ?? '',
-          totalQuestions: quizQuestions.length,
-          correctCount,
-          wrongQuestions,
-        }),
+
+    if (lectureId > 0) {
+      safeEmitDiagnosisEvent(() => {
+        trackExamDiagnosisStarted({
+          lectureId,
+          subjectId,
+          attemptId,
+          wrongCount: wrongQuestions.length,
+        });
       });
+    }
+
+    let responseStatus: number | null = null;
+    let isNetworkError = false;
+    try {
+      let resp: Response;
+      try {
+        resp = await fetch(`${API_BASE_URL}/api/exam/diagnose`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subjectId,
+            lectureId: lectureBundle?.id ?? null,
+            lectureTitle: lectureBundle?.title ?? '',
+            totalQuestions: quizQuestions.length,
+            correctCount,
+            wrongQuestions,
+          }),
+        });
+      } catch (netErr) {
+        isNetworkError = true;
+        throw netErr;
+      }
+
+      responseStatus = resp.status;
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
         throw new Error(data?.detail || 'تعذر تحليل الأخطاء حالياً، جرّب تاني بعد لحظة.');
       }
-      setDiagnosis(data as ExamDiagnosisResult);
+      const parsed = data as ExamDiagnosisResult;
+      setDiagnosis(parsed);
+      if (lectureId > 0) {
+        safeEmitDiagnosisEvent(() => {
+          trackExamDiagnosisCompleted({
+            lectureId,
+            subjectId,
+            attemptId,
+            durationMs: Date.now() - startedAt,
+            weakPointCount: Array.isArray(parsed.weakPoints) ? parsed.weakPoints.length : 0,
+            grounded: Boolean(parsed.grounded),
+            cached: Boolean(parsed.cached),
+          });
+        });
+      }
     } catch (err: any) {
       setDiagnosisError(err?.message || 'تعذر الاتصال بخدمة التحليل حالياً.');
+      if (lectureId > 0) {
+        safeEmitDiagnosisEvent(() => {
+          trackExamDiagnosisFailed({
+            lectureId,
+            subjectId,
+            attemptId,
+            durationMs: Date.now() - startedAt,
+            errorCategory: classifyDiagnosisError(responseStatus, isNetworkError),
+          });
+        });
+      }
     } finally {
       setIsDiagnosing(false);
     }
@@ -1865,18 +2010,47 @@ export default function LectureQuizEngine({
                   </p>
                 )}
 
-                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleResetQuiz}
-                    className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
-                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                    <span>إعادة الامتحان</span>
-                  </button>
+                <div className="space-y-2 pt-1">
                   {firstWrongIdx >= 0 && (
-                    <>
+                    <div className="space-y-1">
+                      <button
+                        ref={diagnosisCtaRef}
+                        type="button"
+                        data-testid="exam-diagnosis-cta"
+                        onClick={handleDiagnoseWeaknesses}
+                        disabled={isDiagnosing}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 min-h-[46px] rounded-xl text-sm font-extrabold cursor-pointer transition-opacity disabled:opacity-60 hover:opacity-95 shadow-xs"
+                        style={{
+                          backgroundColor: 'var(--accent)',
+                          color: 'var(--accent-fg)',
+                        }}
+                      >
+                        <Sparkles className="w-4 h-4 shrink-0" />
+                        <span>{isDiagnosing ? 'جاري التحليل...' : diagnosis ? 'إعادة تحليل نقاط ضعفي' : 'تحليل نقاط ضعفي'}</span>
+                      </button>
+                      {!diagnosis && !isDiagnosing && (
+                        <p className="text-[11.5px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                          تحديد ذكي لأهم نقط ضعفك من الكتاب والكشكول في ثواني
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleResetQuiz}
+                      className="inline-flex items-center gap-1.5 px-4 min-h-[42px] rounded-xl border text-xs sm:text-sm font-bold cursor-pointer"
+                      style={{
+                        backgroundColor: firstWrongIdx >= 0 ? 'var(--bg-inset)' : 'var(--accent)',
+                        borderColor: firstWrongIdx >= 0 ? 'var(--border-subtle)' : 'var(--accent)',
+                        color: firstWrongIdx >= 0 ? 'var(--text-primary)' : 'var(--accent-fg)',
+                      }}
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      <span>إعادة الامتحان</span>
+                    </button>
+                    {firstWrongIdx >= 0 && (
                       <button
                         type="button"
                         onClick={() => {
@@ -1885,7 +2059,7 @@ export default function LectureQuizEngine({
                           setRevealAllAnswers(true);
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 min-h-[42px] rounded-xl border text-xs sm:text-sm font-bold cursor-pointer"
                         style={{
                           backgroundColor: 'var(--bg-inset)',
                           borderColor: 'var(--border-subtle)',
@@ -1894,22 +2068,8 @@ export default function LectureQuizEngine({
                       >
                         <span>مراجعة الأخطاء ({finalWrong})</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={handleDiagnoseWeaknesses}
-                        disabled={isDiagnosing}
-                        className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold cursor-pointer transition-opacity disabled:opacity-60"
-                        style={{
-                          backgroundColor: 'color-mix(in srgb, var(--accent) 12%, transparent)',
-                          borderColor: 'color-mix(in srgb, var(--accent) 35%, var(--border-subtle))',
-                          color: 'var(--accent)',
-                        }}
-                      >
-                        <Sparkles className="w-4 h-4" />
-                        <span>{isDiagnosing ? 'جاري التحليل...' : diagnosis ? 'إعادة التحليل' : 'حلّل نقاط ضعفي'}</span>
-                      </button>
-                    </>
-                  )}
+                    )}
+                  </div>
                 </div>
 
                 {/* Compact AI Weakness Diagnosis Panel */}

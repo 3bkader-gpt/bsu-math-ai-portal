@@ -57,6 +57,45 @@ export interface RawAppEvents {
     isCorrect?: boolean;
     durationMs: number;
   };
+  'exam.diagnosis_impression': {
+    lectureId: number;
+    subjectId: number | null;
+    attemptId: string;
+    totalQuestions: number;
+    wrongCount: number;
+    isMinimalExam: boolean;
+    surface: 'quiz_results';
+  };
+  'exam.diagnosis_clicked': {
+    lectureId: number;
+    subjectId: number | null;
+    attemptId: string;
+    totalQuestions: number;
+    wrongCount: number;
+    isRetry: boolean;
+  };
+  'exam.diagnosis_started': {
+    lectureId: number;
+    subjectId: number | null;
+    attemptId: string;
+    wrongCount: number;
+  };
+  'exam.diagnosis_completed': {
+    lectureId: number;
+    subjectId: number | null;
+    attemptId: string;
+    durationMs: number;
+    weakPointCount: number;
+    grounded: boolean;
+    cached: boolean;
+  };
+  'exam.diagnosis_failed': {
+    lectureId: number;
+    subjectId: number | null;
+    attemptId: string;
+    durationMs: number;
+    errorCategory: 'network' | 'rate_limited' | 'server_error' | 'client_error' | 'invalid_response' | 'unknown';
+  };
   'flashcard.flipped': {
     lectureId: number;
     cardIndex: number;
