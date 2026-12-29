@@ -12,6 +12,21 @@ export interface OutboxRecord {
 
 const OUTBOX_KEY = 'bsu_gamification_outbox_queue';
 let customStore: UseStore | null = null;
+let outboxMutationChain: Promise<unknown> = Promise.resolve();
+
+/**
+ * Serializes read-modify-write mutations against the IndexedDB outbox array so
+ * same-tick emissions (e.g. `exam.diagnosis_clicked` + `exam.diagnosis_started`)
+ * or concurrent flushes never overwrite each other.
+ */
+function serializeOutboxMutation<T>(fn: () => Promise<T>): Promise<T> {
+  const next = outboxMutationChain.then(fn, fn);
+  outboxMutationChain = next.then(
+    () => undefined,
+    () => undefined
+  );
+  return next;
+}
 
 function getStore(): UseStore | undefined {
   if (typeof window === 'undefined') return undefined;
@@ -24,22 +39,24 @@ function getStore(): UseStore | undefined {
 /**
  * Appends an event to the persistent IndexedDB outbox queue.
  */
-export async function enqueueOutboxEvent(
+export function enqueueOutboxEvent(
   record: OutboxRecord
 ): Promise<void> {
-  const store = getStore();
-  if (!store) return;
+  return serializeOutboxMutation(async () => {
+    const store = getStore();
+    if (!store) return;
 
-  try {
-    const queue = (await get<OutboxRecord[]>(OUTBOX_KEY, store)) || [];
-    // Prevent duplicate enqueues by ID
-    if (!queue.some((item) => item.id === record.id)) {
-      queue.push(record);
-      await set(OUTBOX_KEY, queue, store);
+    try {
+      const queue = (await get<OutboxRecord[]>(OUTBOX_KEY, store)) || [];
+      // Prevent duplicate enqueues by ID
+      if (!queue.some((item) => item.id === record.id)) {
+        queue.push(record);
+        await set(OUTBOX_KEY, queue, store);
+      }
+    } catch (err) {
+      console.error('[IDB Outbox] Error enqueuing event:', err);
     }
-  } catch (err) {
-    console.error('[IDB Outbox] Error enqueuing event:', err);
-  }
+  });
 }
 
 export const MAX_OUTBOX_RETRIES = 5;
@@ -81,44 +98,48 @@ export async function getOutboxEvents(
 /**
  * Removes successfully synced events from the queue by their IDs.
  */
-export async function removeOutboxEvents(
+export function removeOutboxEvents(
   ids: string[]
 ): Promise<void> {
-  const store = getStore();
-  if (!store || ids.length === 0) return;
+  return serializeOutboxMutation(async () => {
+    const store = getStore();
+    if (!store || ids.length === 0) return;
 
-  try {
-    const idSet = new Set(ids);
-    const queue = (await get<OutboxRecord[]>(OUTBOX_KEY, store)) || [];
-    const remaining = queue.filter((item) => !idSet.has(item.id));
-    await set(OUTBOX_KEY, remaining, store);
-  } catch (err) {
-    console.error('[IDB Outbox] Error removing events:', err);
-  }
+    try {
+      const idSet = new Set(ids);
+      const queue = (await get<OutboxRecord[]>(OUTBOX_KEY, store)) || [];
+      const remaining = queue.filter((item) => !idSet.has(item.id));
+      await set(OUTBOX_KEY, remaining, store);
+    } catch (err) {
+      console.error('[IDB Outbox] Error removing events:', err);
+    }
+  });
 }
 
 /**
  * Increments the retry count for events that failed to sync.
  */
-export async function incrementRetryCount(
+export function incrementRetryCount(
   ids: string[]
 ): Promise<void> {
-  const store = getStore();
-  if (!store || ids.length === 0) return;
+  return serializeOutboxMutation(async () => {
+    const store = getStore();
+    if (!store || ids.length === 0) return;
 
-  try {
-    const idSet = new Set(ids);
-    const queue = (await get<OutboxRecord[]>(OUTBOX_KEY, store)) || [];
-    const updated = queue.map((item) => {
-      if (idSet.has(item.id)) {
-        return { ...item, retryCount: item.retryCount + 1 };
-      }
-      return item;
-    });
-    await set(OUTBOX_KEY, updated, store);
-  } catch (err) {
-    console.error('[IDB Outbox] Error updating retry counts:', err);
-  }
+    try {
+      const idSet = new Set(ids);
+      const queue = (await get<OutboxRecord[]>(OUTBOX_KEY, store)) || [];
+      const updated = queue.map((item) => {
+        if (idSet.has(item.id)) {
+          return { ...item, retryCount: item.retryCount + 1 };
+        }
+        return item;
+      });
+      await set(OUTBOX_KEY, updated, store);
+    } catch (err) {
+      console.error('[IDB Outbox] Error updating retry counts:', err);
+    }
+  });
 }
 
 /**
