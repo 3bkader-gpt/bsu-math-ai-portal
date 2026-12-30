@@ -139,7 +139,7 @@ export default function ActiveSubjectLecturesSection({
       if (hasExamNight) {
         setActiveSection('exam-night');
         autoSwitchedForRef.current = subKey;
-      } else if (hasSpecialtyVideos) {
+      } else if (!isLoadingLectures && hasSpecialtyVideos) {
         setActiveSection('chapters');
         autoSwitchedForRef.current = subKey;
       } else if (!isLoadingLectures && allNonFailedLectures.length > 0) {
@@ -275,7 +275,7 @@ export default function ActiveSubjectLecturesSection({
         )}
         <h1 className="font-display font-bold text-[36px] sm:text-[46px] leading-[1.4] text-balance mt-3 [overflow-wrap:anywhere]">{activeSubject.name}</h1>
         <p className="text-[14px] text-[var(--text-secondary)]">{activeSubject.canonicalDoctor || finalsSub?.doctor}</p>
-        {firstVideo && finalsSub && (
+        {firstVideo && finalsSub && visibleSection === 'chapters' && (
           <Link href={`/watch?s=${finalsSub.subjectId}&v=${encodeURIComponent(firstVideo.id)}`}
             className="inline-flex mt-4 lg:mt-6 items-center gap-4 min-h-[48px] px-5 rounded-lg text-[16px] font-bold bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]">
             شاهد أول شرح <ArrowLeft size={19} />
