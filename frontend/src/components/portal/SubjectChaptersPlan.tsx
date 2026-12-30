@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Check, Play } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, Play } from 'lucide-react';
 import type { FinalsChapter, FinalsSubject } from '@/data/finals-plan';
 import { trackFinalsActivity } from '@/lib/finalsTelemetry';
 import { formatChapterUnit } from '@/lib/finalsFormatters';
@@ -21,6 +21,11 @@ interface SubjectChaptersPlanProps {
 export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProps) {
   const [doneChapters, setDoneChapters] = useState<Record<string, boolean>>({});
   const [doneVideos, setDoneVideos] = useState<Record<string, boolean>>({});
+  const [collapsedChapters, setCollapsedChapters] = useState<Record<string, boolean>>({});
+
+  const toggleChapterCollapsed = (chapterId: string) => {
+    setCollapsedChapters((prev) => ({ ...prev, [chapterId]: !prev[chapterId] }));
+  };
 
   useEffect(() => {
     try {
@@ -124,20 +129,21 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
       <div className="space-y-5">
         {chaptersWithVideos.map((chapter) => {
           const isChDone = Boolean(doneChapters[chapter.id]);
+          const isCollapsed = Boolean(collapsedChapters[chapter.id]);
           const chWatched = chapter.videos.filter((v) => Boolean(doneVideos[v.id])).length;
 
           return (
             <div key={chapter.id} className="space-y-2">
-              {/* Quiet Chapter Header with 1-tap complete circle */}
-              <div className="flex items-center justify-between gap-2 px-0.5">
+              {/* Interactive Chapter Header: 1-tap complete circle + accordion toggle */}
+              <div className="flex items-center gap-2 px-0.5">
                 <button
                   type="button"
                   onClick={() => toggleChapterDone(chapter)}
-                  className="group flex items-center gap-2 min-w-0 text-right cursor-pointer"
+                  className="w-9 h-9 -mr-1.5 rounded-full flex items-center justify-center shrink-0 cursor-pointer touch-manipulation"
                   aria-label={isChDone ? `إلغاء إنهاء ${chapter.title}` : `تحديد ${chapter.title} كمكتمل`}
                 >
                   <span
-                    className="w-4.5 h-4.5 rounded-full flex items-center justify-center shrink-0 border transition-colors"
+                    className="w-4.5 h-4.5 rounded-full flex items-center justify-center border transition-colors"
                     style={{
                       backgroundColor: isChDone ? 'var(--status-done)' : 'transparent',
                       borderColor: isChDone ? 'var(--status-done)' : 'var(--border-strong)',
@@ -146,6 +152,14 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
                   >
                     {isChDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                   </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toggleChapterCollapsed(chapter.id)}
+                  aria-expanded={!isCollapsed}
+                  className="group flex-1 min-w-0 min-h-[40px] flex items-center justify-between gap-2 text-right cursor-pointer touch-manipulation rounded-lg px-1.5 -mx-1.5 hover:bg-[var(--bg-inset)]/60 transition-colors"
+                >
                   <h4
                     className={`text-[12.5px] sm:text-[13px] font-bold leading-snug transition-opacity ${
                       isChDone ? 'opacity-50 line-through' : 'group-hover:opacity-80'
@@ -154,18 +168,24 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
                   >
                     {chapter.title}
                   </h4>
-                </button>
 
-                <span
-                  className="text-[11px] font-semibold tabular-nums shrink-0"
-                  style={{ color: isChDone ? 'var(--status-done)' : 'var(--text-muted)' }}
-                >
-                  {chapter.pages ? `${chapter.pages} · ` : ''}
-                  {chWatched}/{chapter.videos.length}
-                </span>
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    <span
+                      className="text-[11px] font-semibold tabular-nums"
+                      style={{ color: isChDone ? 'var(--status-done)' : 'var(--text-muted)' }}
+                    >
+                      {chapter.pages ? `${chapter.pages} · ` : ''}
+                      {chWatched}/{chapter.videos.length}
+                    </span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}`}
+                      style={{ color: 'var(--text-muted)' }}
+                    />
+                  </span>
+                </button>
               </div>
 
-              {chapter.trapNote && (
+              {!isCollapsed && chapter.trapNote && (
                 <div
                   className="text-[11.5px] px-2.5 py-1.5 rounded-[8px] flex items-start gap-1.5 font-semibold"
                   style={{
@@ -179,6 +199,7 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
               )}
 
               {/* Subtle flat video list with hairline dividers */}
+              {!isCollapsed && (
               <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
                 {chapter.videos.map((vid) => {
                   const vidDone = Boolean(doneVideos[vid.id]);
@@ -244,6 +265,7 @@ export default function SubjectChaptersPlan({ subject }: SubjectChaptersPlanProp
                   );
                 })}
               </div>
+              )}
             </div>
           );
         })}

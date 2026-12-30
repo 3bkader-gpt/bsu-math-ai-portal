@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Loader2, Play } from 'lucide-react';
 import {
   MediaController,
   MediaControlBar,
@@ -44,6 +45,33 @@ export default function PortalVideoPlayer({
   unsupportedText = 'المتصفح لا يدعم تشغيل هذا الفيديو.',
 }: PortalVideoPlayerProps) {
   const youtubeEmbedUrl = useMemo(() => extractYoutubeEmbedUrl(src), [src]);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
+
+  useEffect(() => {
+    setIsPlaying(false);
+    setIsBuffering(false);
+    setHasStarted(false);
+  }, [src]);
+
+  const handleTogglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused || v.ended) {
+      setHasStarted(true);
+      if (v.readyState < 3) setIsBuffering(true);
+      const p = v.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          setIsBuffering(false);
+        });
+      }
+    } else {
+      v.pause();
+    }
+  };
 
   // YouTube videos/playlists use clean native youtube-nocookie iframe (avoids double overlays with YouTube's forced pause UI)
   if (youtubeEmbedUrl) {
@@ -91,6 +119,7 @@ export default function PortalVideoPlayer({
         hotkeys="noarrowleft noarrowright"
       >
         <video
+          ref={videoRef}
           key={src}
           slot="media"
           src={src}
@@ -98,16 +127,57 @@ export default function PortalVideoPlayer({
           autoPlay={autoPlay}
           preload="metadata"
           crossOrigin={lectureReader ? undefined : 'anonymous'}
-          className="w-full h-full bg-black object-contain"
+          className="w-full h-full bg-black object-contain cursor-pointer touch-manipulation"
+          onClick={handleTogglePlay}
           onLoadedMetadata={(e) => onLoadedMetadata?.(e.currentTarget)}
           onTimeUpdate={(e) => onTimeUpdate?.(e.currentTarget)}
-          onPause={() => onPause?.()}
-          onEnded={() => onEnded?.()}
+          onWaiting={() => setIsBuffering(true)}
+          onCanPlay={() => setIsBuffering(false)}
+          onPlaying={() => {
+            setHasStarted(true);
+            setIsPlaying(true);
+            setIsBuffering(false);
+          }}
+          onPause={() => {
+            setIsPlaying(false);
+            setIsBuffering(false);
+            onPause?.();
+          }}
+          onEnded={() => {
+            setIsPlaying(false);
+            setIsBuffering(false);
+            onEnded?.();
+          }}
+          onError={() => {
+            setIsPlaying(false);
+            setIsBuffering(false);
+          }}
         >
           {unsupportedText}
         </video>
 
-        <MediaLoadingIndicator slot="centered-chrome" noAutohide />
+        {isBuffering ? (
+          <div
+            slot="centered-chrome"
+            className="pointer-events-none flex flex-col items-center justify-center gap-2 rounded-2xl bg-black/70 px-4 py-3 text-white backdrop-blur-sm"
+            aria-live="polite"
+          >
+            <Loader2 className="w-8 h-8 animate-spin" />
+            <span className="text-xs font-bold" dir="rtl">جاري تحميل الفيديو...</span>
+          </div>
+        ) : !isPlaying ? (
+          <button
+            type="button"
+            slot="centered-chrome"
+            onClick={handleTogglePlay}
+            aria-label={hasStarted ? 'متابعة تشغيل الفيديو' : 'تشغيل الفيديو'}
+            className="flex items-center justify-center w-16 h-16 rounded-full bg-black/65 hover:bg-black/80 active:scale-95 text-white border border-white/25 backdrop-blur-sm transition-transform cursor-pointer touch-manipulation shadow-lg"
+          >
+            <Play className="w-7 h-7 fill-white translate-x-0.5" />
+          </button>
+        ) : (
+          <MediaLoadingIndicator slot="centered-chrome" noAutohide />
+        )}
 
         <MediaControlBar
           className={lectureReader ? 'flex-wrap justify-between [&>*]:min-h-[44px] [&>*]:min-w-[44px] max-sm:[&_media-time-display]:order-first max-sm:[&_media-time-range]:order-first max-sm:[&_media-time-range]:!basis-[calc(100%-104px)]' : undefined}

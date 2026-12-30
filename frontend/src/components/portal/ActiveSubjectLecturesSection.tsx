@@ -269,7 +269,7 @@ export default function ActiveSubjectLecturesSection({
           </div>
         )}
         <h1 className="font-display font-bold text-[36px] sm:text-[46px] leading-[1.4] text-balance mt-3 [overflow-wrap:anywhere]">{activeSubject.name}</h1>
-        <p className="text-[14px] text-[var(--text-secondary)]">{activeSubject.canonicalDoctor || finalsSub?.doctor}</p>
+        <p className="text-[13px] text-[var(--text-muted)] select-none pointer-events-none">{activeSubject.canonicalDoctor || finalsSub?.doctor}</p>
         {firstVideo && finalsSub && visibleSection === 'chapters' && (
           <Link href={`/watch?s=${finalsSub.subjectId}&v=${encodeURIComponent(firstVideo.id)}`}
             className="inline-flex mt-4 lg:mt-6 items-center gap-4 min-h-[48px] px-5 rounded-lg text-[16px] font-bold bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]">
@@ -338,7 +338,7 @@ export default function ActiveSubjectLecturesSection({
         )}
       </aside>
 
-      <div className="min-w-0 space-y-3">
+      <div className="min-w-0 space-y-3 min-h-[360px]">
         {availableTabs.length > 0 && (
           <div className="flex items-stretch gap-3 sm:gap-8 border-b border-[var(--border-strong)]" role="tablist" aria-label="أقسام المادة">
             {availableTabs.map(tab => (
@@ -391,7 +391,7 @@ export default function ActiveSubjectLecturesSection({
       ) : isLoadingLectures && allNonFailedLectures.length === 0 ? (
         <div className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="py-4 px-3 animate-pulse flex items-center gap-3.5">
+            <div key={n} className="min-h-[72px] py-4 px-3 animate-pulse flex items-center gap-3.5">
               <div className="w-6 h-4 rounded bg-gray-500/15 shrink-0" />
               <div className="flex-1 space-y-2">
                 <div className="h-4 w-2/3 rounded bg-gray-500/15" />
