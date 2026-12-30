@@ -72,7 +72,7 @@ export default function ActiveSubjectLecturesSection({
   const [quizHistoryMap, setQuizHistoryMap] = useState<
     Record<string, { lastScore: number; bestScore: number; total: number; attempts: number }>
   >({});
-  const autoSwitchedForRef = useRef<string | null>(null);
+  const userSelectedTabRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
@@ -113,39 +113,34 @@ export default function ActiveSubjectLecturesSection({
   // Smart default + deep-link support (?tab=chapters or ?mode=full from legacy /finals/subject redirects)
   useEffect(() => {
     const subKey = String(activeSubject?.id ?? '');
-    if (!subKey) return;
-    if (autoSwitchedForRef.current !== subKey) {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const tabParam = params.get('tab');
-        const modeParam = params.get('mode');
-        if ((tabParam === 'chapters' || tabParam === 'videos' || modeParam === 'full') && hasSpecialtyVideos) {
-          setActiveSection('chapters');
-          autoSwitchedForRef.current = subKey;
-          return;
-        }
-        if ((tabParam === 'exam-night' || modeParam === 'rescue') && hasExamNight) {
-          setActiveSection('exam-night');
-          autoSwitchedForRef.current = subKey;
-          return;
-        }
-        if (tabParam === 'term' && hasTerm) {
-          setActiveSection('term');
-          autoSwitchedForRef.current = subKey;
-          return;
-        }
-      } catch {}
-
-      if (hasExamNight) {
-        setActiveSection('exam-night');
-        autoSwitchedForRef.current = subKey;
-      } else if (!isLoadingLectures && hasSpecialtyVideos) {
+    if (!subKey || userSelectedTabRef.current === subKey) return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      const modeParam = params.get('mode');
+      if ((tabParam === 'chapters' || tabParam === 'videos' || modeParam === 'full') && hasSpecialtyVideos) {
         setActiveSection('chapters');
-        autoSwitchedForRef.current = subKey;
-      } else if (!isLoadingLectures && allNonFailedLectures.length > 0) {
-        setActiveSection('term');
-        autoSwitchedForRef.current = subKey;
+        userSelectedTabRef.current = subKey;
+        return;
       }
+      if ((tabParam === 'exam-night' || modeParam === 'rescue') && hasExamNight) {
+        setActiveSection('exam-night');
+        userSelectedTabRef.current = subKey;
+        return;
+      }
+      if (tabParam === 'term' && hasTerm) {
+        setActiveSection('term');
+        userSelectedTabRef.current = subKey;
+        return;
+      }
+    } catch {}
+
+    if (hasExamNight) {
+      setActiveSection('exam-night');
+    } else if (!isLoadingLectures && hasSpecialtyVideos) {
+      setActiveSection('chapters');
+    } else if (!isLoadingLectures && allNonFailedLectures.length > 0) {
+      setActiveSection('term');
     }
   }, [activeSubject?.id, hasExamNight, hasSpecialtyVideos, hasTerm, allNonFailedLectures.length, isLoadingLectures]);
 
@@ -348,7 +343,10 @@ export default function ActiveSubjectLecturesSection({
           <div className="flex items-stretch gap-3 sm:gap-8 border-b border-[var(--border-strong)]" role="tablist" aria-label="أقسام المادة">
             {availableTabs.map(tab => (
               <button type="button" key={tab} role="tab" aria-selected={tab === visibleSection}
-                onClick={() => setActiveSection(tab)}
+                onClick={() => {
+                  userSelectedTabRef.current = String(activeSubject?.id ?? '');
+                  setActiveSection(tab);
+                }}
                 className="min-h-[48px] inline-flex items-center justify-center gap-1.5 border-b-[3px] border-transparent text-[14px] sm:text-[17px] font-bold text-[var(--text-muted)] aria-selected:text-[var(--accent)] aria-selected:border-[var(--accent)]">
                 {tab === 'exam-night' ? 'ليالي الامتحان' : tab === 'chapters' ? 'شروحات يوتيوب' : 'الترم'}
                 <span className="font-num text-[13px]">{tab === 'exam-night' ? examNightLectures.length + (activeSubject.id === 3 ? 2 : 0) : tab === 'term' ? allTermLectures.length : specialtyVideoCount}</span>
