@@ -1,4 +1,5 @@
 'use client';
+import NumberTheoryExamMap from './NumberTheoryExamMap';
 import StudentPoll from '@/components/StudentPoll';
 
 import { navigateRtlTabs } from '@/lib/rtl-tabs';
@@ -341,6 +342,7 @@ export default function ActiveSubjectLecturesSection({
       </aside>
 
       <div className="min-w-0 space-y-3 min-h-[360px]">
+        {Number(activeSubject.id) === 10 && <NumberTheoryExamMap />}
         <StudentPoll subject={Number(activeSubject.id)} />
         {availableTabs.length > 0 && (
           <div className="flex flex-wrap items-stretch gap-x-3 sm:gap-x-8 border-b border-[var(--border-strong)]" role="tablist" aria-label="أقسام المادة"
