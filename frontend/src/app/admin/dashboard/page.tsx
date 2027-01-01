@@ -4,17 +4,24 @@ import { PollAdmin } from '@/components/StudentPoll';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  Sparkles,
+  House,
+  ChartNoAxesColumn,
+  Bell,
+  ListChecks,
+  Settings,
+  Menu,
+  X,
+  PanelRightClose,
+  Upload,
+  ChevronLeft,
+  RefreshCw,
   BookOpen,
-  Headphones,
-  CheckCircle2,
   LogOut,
   ExternalLink,
-  Cloud,
   GraduationCap,
-  Activity,
   Flag,
 } from 'lucide-react';
+import { getApiUrl } from '@/lib/api';
 import ThemeToggle from '@/components/ThemeToggle';
 import AdminDiagnosticsModal from '@/components/admin/AdminDiagnosticsModal';
 import AdminIssueReportsModal from '@/components/admin/AdminIssueReportsModal';
@@ -82,332 +89,436 @@ export default function AdminDashboardPage() {
   } = useAdminDiagnostics(token);
 
   const [showReportsModal, setShowReportsModal] = useState(false);
-  const [newReportsCount, setNewReportsCount] = useState(0);
-
-  useEffect(() => {
+  const [newReportsCount, setNewReportsCount] = useState<number | null>(null);
+  const [section, setSection] = useState('home');
+  const [compact, setCompact] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const [visitedPolls, setVisitedPolls] = useState(false);
+  const [polls, setPolls] = useState<
+    {
+      id: number;
+      title: string;
+      options: string[];
+      counts: number[];
+      total: number;
+      active: boolean;
+      notified: boolean;
+      delivery?: number[];
+    }[]
+  >([]);
+  const [problem, setProblem] = useState('');
+  const [sending, setSending] = useState(false);
+  const [search, setSearch] = useState('');
+  const current = polls.find((p) => p.active) ?? polls[0];
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  const daily = cohortAnalytics?.dauList?.find((r: { day: string }) => String(r.day).slice(0, 10) === today);
+  const people = (cohortAnalytics?.profilesList ?? []) as {
+    id: string;
+    nickname: string;
+    level: number;
+    total_xp: number;
+    current_streak: number;
+  }[];
+  const actions = [
+    { id: 'home', label: 'الرئيسية', icon: House },
+    { id: 'content', label: 'إدارة المحتوى', icon: BookOpen },
+    { id: 'students', label: 'الطلبة', icon: GraduationCap },
+    { id: 'analytics', label: 'التحليلات', icon: ChartNoAxesColumn },
+    { id: 'polls', label: 'قولنا عاوز ايه', icon: ListChecks },
+    { id: 'reports', label: 'البلاغات', icon: Flag },
+    { id: 'notifications', label: 'الإشعارات', icon: Bell },
+    { id: 'system', label: 'النظام', icon: Settings },
+  ];
+  async function refresh() {
     if (!token) return;
-    fetchAdminIssueReports(token, 'new')
-      .then((res) => setNewReportsCount(res.counts.new))
-      .catch(() => {
-        // Non-blocking badge fetch
+    setProblem('');
+    void fetchCohortAnalytics();
+    try {
+      const res = await fetch(getApiUrl('/api/polls/admin'), {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
       });
+      if (!res.ok) throw Error();
+      setPolls(await res.json());
+    } catch {
+      setProblem('تعذر تحميل الاستفتاءات. اضغط تحديث للمحاولة مرة تانية.');
+    }
+    fetchAdminIssueReports(token, 'new')
+      .then((r) => setNewReportsCount(r.counts.new))
+      .catch(() => setNewReportsCount(null));
+  }
+  useEffect(() => {
+    void refresh();
   }, [token]);
-
-  return (
-    <div
-      className="min-h-screen flex flex-col transition-colors selection:bg-teal-500/25 selection:text-teal-200"
-      style={{
-        backgroundColor: 'var(--bg-page)',
-        color: 'var(--text-primary)',
-      }}
-    >
-      {/* Top Glass Navigation Bar */}
-      <header
-        className="sticky top-0 z-50 border-b backdrop-blur-xl transition-colors"
-        style={{
-          backgroundColor: 'var(--bg-surface-translucent)',
-          borderColor: 'var(--border-subtle)',
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 min-h-[3.75rem] sm:min-h-[4.5rem] py-1.5 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-4">
-          {/* Logo & Platform Info */}
-          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
-            <div
-              className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shadow-lg shrink-0"
-              style={{ backgroundColor: 'var(--accent-primary)', color: '#ffffff' }}
+  useEffect(() => {
+    if (!mobile) return;
+    function close(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMobile(false);
+    }
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [mobile]);
+  function go(id: string) {
+    setMobile(false);
+    if (id === 'reports') {
+      setShowReportsModal(true);
+      return;
+    }
+    if (id === 'analytics' || id === 'system') {
+      setDiagnosticsTab(id === 'analytics' ? 'cohort' : 'overview');
+      setShowDiagnosticsModal(true);
+      if (id === 'analytics') void fetchCohortAnalytics();
+      else void fetchDiagnostics();
+      return;
+    }
+    if (id === 'polls') setVisitedPolls(true);
+    if (id === 'home' || id === 'notifications' || id === 'students') void refresh();
+    setSection(id);
+    window.scrollTo(0, 0);
+  }
+  async function notify(id: number) {
+    if (!token || sending || !confirm('تبعت إشعار الاستفتاء لكل المشتركين مرة واحدة؟')) return;
+    setSending(true);
+    try {
+      const res = await fetch(getApiUrl('/api/polls/admin/' + id + '/notify'), {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!res.ok) throw Error();
+      await refresh();
+    } catch {
+      setProblem('تعذر تأكيد الإرسال. حدّث البيانات قبل المحاولة تاني.');
+    } finally {
+      setSending(false);
+    }
+  }
+  const nav = (mini: boolean) => (
+    <nav aria-label="أقسام الإدارة" className="space-y-1">
+      {actions.map(({ id, label, icon: Icon }) => (
+        <button
+          key={id}
+          title={label}
+          aria-label={label}
+          aria-current={section === id ? 'page' : undefined}
+          onClick={() => go(id)}
+          className={
+            'relative flex items-center gap-3 rounded-lg w-full min-h-12 px-3 font-bold text-[15px] cursor-pointer transition-colors hover:bg-[var(--bg-inset)] aria-[current=page]:bg-[var(--accent-soft)] aria-[current=page]:text-[var(--accent)] ' +
+            (mini ? 'justify-center' : '')
+          }
+        >
+          <Icon size={19} />
+          {!mini && label}
+          {id === 'reports' && !!newReportsCount && (
+            <span
+              className={
+                'rounded-full text-xs px-2 py-1 bg-[var(--status-urgent-bg)] text-[var(--status-urgent)] ' +
+                (mini ? 'absolute top-0 left-0' : 'ms-auto')
+              }
             >
-              <Sparkles className="w-4 h-4 sm:w-6 sm:h-6" />
-            </div>
-            <div className="min-w-0">
-              <h1
-                className="font-black text-xs xs:text-sm sm:text-xl lg:text-2xl tracking-tight leading-tight"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                <span className="hidden sm:inline">لوحة الإدارة والرفع الذكي</span>
-                <span className="sm:hidden">لوحة الإدارة</span>
-              </h1>
-              <p
-                className="text-xs sm:text-sm hidden md:block font-bold mt-0.5 truncate"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                قسم الرياضيات | جامعة بني سويف
-              </p>
-            </div>
-          </div>
-
-          {/* Top Action Buttons & Theme Switcher */}
-          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+              {newReportsCount}
+            </span>
+          )}
+        </button>
+      ))}
+    </nav>
+  );
+  const iconBtn =
+    'inline-flex items-center justify-center size-11 rounded-lg hover:bg-[var(--bg-inset)] cursor-pointer';
+  const button =
+    'inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-lg font-bold text-sm bg-[var(--bg-inset)] hover:underline cursor-pointer';
+  const surface = 'rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6';
+  const muted = 'text-sm text-[var(--text-muted)]';
+  const activeTitle = actions.find((a) => a.id === section)?.label;
+  return (
+    <div dir="rtl" className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
+      <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="mx-auto max-w-[1480px] px-3 sm:px-6 min-h-16 flex items-center gap-2">
+          <button
+            aria-label="أقسام الإدارة"
+            aria-expanded={mobile}
+            className={iconBtn + ' lg:hidden'}
+            onClick={() => setMobile(!mobile)}
+          >
+            {mobile ? <X /> : <Menu />}
+          </button>
+          <BookOpen className="hidden lg:block text-[var(--accent)]" size={24} />
+          <strong className="font-display text-2xl sm:text-[28px]">لوحة الإدارة</strong>
+          <div className="ms-auto flex items-center gap-1">
             <ThemeToggle />
-
             <Link
               href="/"
               target="_blank"
-              title="بوابة الطلاب"
-              className="inline-flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-black border transition-all sm:hover:scale-[1.02] shadow-sm shrink-0"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
+              aria-label="بوابة الطلاب"
+              className={iconBtn + ' sm:w-auto sm:px-3 gap-2 text-sm font-bold'}
             >
-              <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-500 shrink-0" />
-              <span className="hidden lg:inline">بوابة الطلاب</span>
+              <ExternalLink size={17} />
+              <span className="hidden sm:inline">بوابة الطلاب</span>
             </Link>
-
-            <button
-              onClick={() => setShowReportsModal(true)}
-              title="بلاغات وملاحظات الطلاب"
-              className="inline-flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-black border transition-all sm:hover:scale-[1.02] shadow-sm shrink-0 cursor-pointer"
-              style={{
-                backgroundColor: newReportsCount > 0 ? 'rgba(244, 63, 94, 0.14)' : 'var(--bg-surface)',
-                borderColor: newReportsCount > 0 ? 'rgba(244, 63, 94, 0.4)' : 'var(--border-subtle)',
-                color: newReportsCount > 0 ? '#f43f5e' : 'var(--text-primary)',
-              }}
-            >
-              <Flag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="hidden sm:inline">البلاغات</span>
-              {newReportsCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] leading-none bg-rose-500 text-white tabular-nums">
-                  {newReportsCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => {
-                setDiagnosticsTab('cohort');
-                setShowDiagnosticsModal(true);
-                fetchCohortAnalytics();
-              }}
-              title="تحليلات ونبض نشاط الدفعة المباشر"
-              className="inline-flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-black border transition-all sm:hover:scale-[1.02] shadow-sm shrink-0 cursor-pointer"
-              style={{
-                backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                borderColor: 'rgba(16, 185, 129, 0.4)',
-                color: '#10b981',
-              }}
-            >
-              <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-emerald-500" />
-              <span className="hidden sm:inline">نبض الدفعة 🎓</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setShowDiagnosticsModal(true);
-                fetchDiagnostics();
-              }}
-              title="سجلات وفحص النظام والمصادر"
-              className="inline-flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-black border transition-all sm:hover:scale-[1.02] shadow-sm shrink-0 cursor-pointer"
-              style={{
-                backgroundColor: 'var(--accent-primary)',
-                borderColor: 'var(--accent-primary)',
-                color: '#ffffff',
-              }}
-            >
-              <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="hidden sm:inline">سجلات وفحص النظام 📊</span>
-            </button>
-
-            <button
-              onClick={handleLogout}
-              title="تسجيل الخروج"
-              className="p-1.5 sm:p-2.5 rounded-xl border transition-all hover:text-rose-500 hover:border-rose-400 cursor-pointer shadow-sm shrink-0"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <button title="تسجيل الخروج" aria-label="تسجيل الخروج" onClick={handleLogout} className={iconBtn}>
+              <LogOut size={18} />
             </button>
           </div>
         </div>
+        {mobile && <div className="lg:hidden p-3 border-t border-[var(--border-subtle)]">{nav(false)}</div>}
       </header>
-
-      {/* Main Content Dashboard */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <PollAdmin token={token} />
-        {/* KPI Quick Stats Row */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 sm:gap-6">
-          <div
-            className="p-5 sm:p-6 rounded-3xl border transition-all relative overflow-hidden group shadow-sm hover:shadow-md"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              boxShadow: 'var(--card-shadow)',
-            }}
+      <div className="mx-auto flex max-w-[1480px] items-start">
+        <aside
+          className={
+            'hidden lg:block sticky top-0 shrink-0 border-e border-[var(--border-subtle)] px-3 py-5 min-h-[calc(100vh-4rem)] ' +
+            (compact ? 'w-20' : 'w-60')
+          }
+        >
+          {nav(compact)}
+          <button
+            className={iconBtn + ' mt-5'}
+            aria-label={compact ? 'توسيع القائمة' : 'طي القائمة'}
+            title={compact ? 'توسيع القائمة' : 'طي القائمة'}
+            onClick={() => setCompact(!compact)}
           >
-            <div className="flex items-center justify-between mb-2">
-              <span
-                className="text-sm sm:text-base font-black uppercase tracking-wider"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                المواد المسجلة
-              </span>
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center shadow-xs"
-                style={{
-                  backgroundColor: 'var(--bg-surface-elevated)',
-                  color: 'var(--accent-primary)',
-                }}
-              >
-                <BookOpen className="w-5 h-5" />
+            <PanelRightClose size={18} className={compact ? 'rotate-180' : ''} />
+          </button>
+        </aside>
+        <main className="flex-1 min-w-0 p-4 sm:p-7 lg:p-9 space-y-6">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="font-display text-[31px] sm:text-[38px] font-bold">
+              {section === 'home' ? 'نظرة عامة' : activeTitle}
+            </h1>
+            {section !== 'polls' && (
+              <button className={button} onClick={() => refresh()}>
+                <RefreshCw size={15} className={isLoadingCohort ? 'animate-spin' : ''} />
+                تحديث
+              </button>
+            )}
+          </div>
+          {problem && (section === 'home' || section === 'notifications') && <p role="alert">{problem}</p>}
+          {section === 'home' && (
+            <>
+              <div className={surface + ' grid grid-cols-2 sm:grid-cols-4 gap-y-5'}>
+                {[
+                  ['نشطين النهارده', daily?.active_students_dau, 'students'],
+                  ['بلاغات جديدة', newReportsCount, 'reports'],
+                  ['المواد', subjects.length || null, 'content'],
+                  [
+                    'المحاضرات',
+                    subjects.length ? subjects.reduce((n, s) => n + s.lecture_count, 0) : null,
+                    'content',
+                  ],
+                ].map(([label, value, id], i) => (
+                  <button
+                    key={label}
+                    onClick={() => go(id)}
+                    className={
+                      'text-right px-3 cursor-pointer hover:underline border-[var(--border-subtle)] ' +
+                      (i % 2 ? 'border-s' : i ? 'sm:border-s' : '')
+                    }
+                  >
+                    <span className={muted}>{label}</span>
+                    <strong
+                      className={
+                        'block mt-2 font-num text-3xl ' +
+                        (i === 1 && value ? 'text-[var(--status-urgent)]' : '')
+                      }
+                    >
+                      {value ?? '—'}
+                    </strong>
+                  </button>
+                ))}
               </div>
+              <div className="grid xl:grid-cols-[1.3fr_1fr] gap-5">
+                <section className={surface}>
+                  <h2 className="font-bold text-xl mb-3">متابعة اليوم</h2>
+                  {[
+                    {
+                      label:
+                        newReportsCount === null
+                          ? 'متابعة البلاغات'
+                          : newReportsCount
+                            ? newReportsCount + ' بلاغ جديد محتاج مراجعة'
+                            : 'مفيش بلاغات جديدة',
+                      id: 'reports',
+                      icon: Flag,
+                    },
+                    {
+                      label: isUploading
+                        ? 'جاري رفع الملفات'
+                        : trackedLecture
+                          ? trackedLecture.title +
+                            ' · ' +
+                            (trackedLecture.status === 'completed'
+                              ? 'جاهزة'
+                              : trackedLecture.status === 'failed'
+                                ? 'فشل التجهيز'
+                                : 'جاري التجهيز')
+                          : 'رفع محاضرة جديدة',
+                      id: 'content',
+                      icon: Upload,
+                    },
+                    { label: 'شوف نشاط الدفعة', id: 'analytics', icon: ChartNoAxesColumn },
+                  ].map(({ label, id, icon: Icon }) => (
+                    <button
+                      key={id}
+                      onClick={() => go(id)}
+                      className="w-full text-right flex items-center gap-3 border-t border-[var(--border-subtle)] py-4 hover:text-[var(--accent)] cursor-pointer font-semibold"
+                    >
+                      <Icon size={18} className="shrink-0 text-[var(--accent)]" />
+                      {label}
+                      <ChevronLeft size={16} className="ms-auto shrink-0" />
+                    </button>
+                  ))}
+                </section>
+                <section className={surface}>
+                  <h2 className="font-bold text-xl mb-3">قولنا عاوز ايه</h2>
+                  {current && (
+                    <>
+                      <p className="font-semibold">{current.title}</p>
+                      <p className={muted + ' my-2'}>
+                        {current.active ? 'مفتوح' : 'مقفول'} · {current.total} مشارك
+                      </p>
+                      {current.options
+                        .map((label, i) => ({ label, n: current.counts[i] }))
+                        .sort((a, b) => b.n - a.n)
+                        .slice(0, 3)
+                        .map(({ label, n }) => (
+                          <div key={label} className="my-3 text-sm">
+                            <div className="flex justify-between gap-2">
+                              <span>{label}</span>
+                              <b>{n}</b>
+                            </div>
+                            <div className="h-1.5 rounded-full mt-2 bg-[var(--bg-inset)]">
+                              <div
+                                className="h-full bg-[var(--accent)] rounded-full"
+                                style={{ width: (100 * n) / Math.max(1, current.total) + '%' }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                    </>
+                  )}
+                  <button className={button + ' mt-2'} onClick={() => go('polls')}>
+                    إدارة الاستفتاءات
+                    <ChevronLeft size={16} />
+                  </button>
+                </section>
+              </div>
+            </>
+          )}
+          {section === 'students' && (
+            <section className={surface}>
+              <p className="font-bold mb-4">
+                {cohortAnalytics?.totalProfilesCount ?? '—'} حساب ·{' '}
+                {cohortAnalytics?.todayProfilesCount ?? '—'} حساب جديد النهارده
+              </p>
+              <input
+                type="search"
+                aria-label="البحث في أحدث الحسابات"
+                placeholder="دوّر بالاسم في أحدث الحسابات"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="p-3 rounded-lg bg-[var(--bg-inset)] w-full mb-3"
+              />
+              {people
+                .filter((v) => (v.nickname || '').includes(search.trim()))
+                .map((v) => (
+                  <div
+                    key={v.id}
+                    className="flex flex-wrap gap-3 justify-between py-3 border-b border-[var(--border-subtle)]"
+                  >
+                    <strong>{v.nickname || 'طالب'}</strong>
+                    <span className={muted}>
+                      مستوى {v.level} · {v.total_xp} نقطة · {v.current_streak} يوم متواصل
+                    </span>
+                  </div>
+                ))}
+              {!isLoadingCohort && !people.some((v) => (v.nickname || '').includes(search.trim())) && (
+                <p>مفيش نتائج</p>
+              )}
+              <button className={button + ' mt-4'} onClick={() => go('analytics')}>
+                تفاصيل النشاط والتقدم
+              </button>
+            </section>
+          )}
+          {section === 'notifications' && (
+            <section className={surface}>
+              <h2 className="font-bold text-xl mb-2">إشعارات الاستفتاءات</h2>
+              <p className={muted}>
+                كل استفتاء مفتوح له إشعار واحد. الأعداد بتوضح قبول خدمة الإرسال، مش عدد اللي فتحوا الإشعار.
+              </p>
+              {!polls.length && (
+                <button className={button + ' mt-3'} onClick={() => go('polls')}>
+                  إنشاء استفتاء
+                </button>
+              )}
+              {polls.map((p) => (
+                <div
+                  key={p.id}
+                  className="flex items-center flex-wrap gap-3 justify-between py-4 border-b border-[var(--border-subtle)]"
+                >
+                  <strong>{p.title}</strong>
+                  {p.delivery ? (
+                    <span>
+                      تم قبول {p.delivery[0]} من {p.delivery[1]}
+                    </span>
+                  ) : p.notified ? (
+                    'تم طلب الإرسال'
+                  ) : p.active ? (
+                    <button className={button} disabled={sending} onClick={() => notify(p.id)}>
+                      إرسال للمشتركين
+                    </button>
+                  ) : (
+                    'الاستفتاء مقفول'
+                  )}
+                </div>
+              ))}
+            </section>
+          )}
+          {visitedPolls && (
+            <div hidden={section !== 'polls'}>
+              <PollAdmin token={token} />
             </div>
-            <div
-              className="text-3xl sm:text-4xl font-black tracking-tight"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {subjects.length}
-            </div>
-            <div
-              className="text-xs sm:text-sm mt-2 flex items-center gap-1.5 font-black"
-              style={{ color: 'var(--accent-primary)' }}
-            >
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>جاهزة ومربوطة بالبرومبتس</span>
+          )}
+          <div hidden={section !== 'content'} className="space-y-5">
+            {/* Live Active Job Tracking Card */}
+            <AdminTrackedLectureCard trackedLecture={trackedLecture} />
+
+            {/* Two-Column Studio */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start w-full max-w-full min-w-0">
+              <AdminSmartUploaderForm
+                subjects={subjects}
+                selectedSubjectId={selectedSubjectId}
+                setSelectedSubjectId={setSelectedSubjectId}
+                selectedSubject={selectedSubject}
+                selectedDoctor={selectedDoctor}
+                setSelectedDoctor={setSelectedDoctor}
+                subjectLectures={subjectLectures}
+                lectureNum={lectureNum}
+                setLectureNum={setLectureNum}
+                lectureTitle={lectureTitle}
+                setLectureTitle={setLectureTitle}
+                selectedFiles={selectedFiles}
+                isUploading={isUploading}
+                uploadError={uploadError}
+                fileInputRef={fileInputRef}
+                handleFileChange={handleFileChange}
+                handleDrop={handleDrop}
+                handleRemoveFile={handleRemoveFile}
+                handleClearAllFiles={handleClearAllFiles}
+                handleUploadSubmit={handleUploadSubmit}
+              />
+
+              <AdminSubjectLecturesExplorer
+                selectedSubject={selectedSubject}
+                subjectLectures={subjectLectures}
+                onSelectTrackingLecture={setActiveTrackingId}
+              />
             </div>
           </div>
-
-          <div
-            className="p-5 sm:p-6 rounded-3xl border transition-all relative overflow-hidden group shadow-sm hover:shadow-md"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              boxShadow: 'var(--card-shadow)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span
-                className="text-sm sm:text-base font-black uppercase tracking-wider"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                المحاضرات الجاهزة
-              </span>
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-cyan-500 shadow-xs"
-                style={{ backgroundColor: 'var(--bg-surface-elevated)' }}
-              >
-                <GraduationCap className="w-5 h-5" />
-              </div>
-            </div>
-            <div
-              className="text-3xl sm:text-4xl font-black tracking-tight"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {subjects.reduce((sum, s) => sum + s.lecture_count, 0)}
-            </div>
-            <div className="text-xs sm:text-sm text-cyan-600 dark:text-cyan-300 mt-2 flex items-center gap-1.5 font-black">
-              <GraduationCap className="w-4 h-4 shrink-0" />
-              <span>باقة متكاملة متاحة للطلاب</span>
-            </div>
-          </div>
-
-          <div
-            className="p-5 sm:p-6 rounded-3xl border transition-all relative overflow-hidden group shadow-sm hover:shadow-md"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              boxShadow: 'var(--card-shadow)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span
-                className="text-sm sm:text-base font-black uppercase tracking-wider"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                سعة التخزين
-              </span>
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-sky-500 shadow-xs"
-                style={{ backgroundColor: 'var(--bg-surface-elevated)' }}
-              >
-                <Cloud className="w-5 h-5" />
-              </div>
-            </div>
-            <div
-              className="text-3xl sm:text-4xl font-black tracking-tight"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              ∞ لا نهائي
-            </div>
-            <div className="text-xs sm:text-sm text-sky-600 dark:text-sky-300 mt-2 flex items-center gap-1.5 font-black">
-              <Cloud className="w-4 h-4 shrink-0" />
-              <span>سحابة تليجرام CDN (حتى 2GB)</span>
-            </div>
-          </div>
-
-          <div
-            className="p-5 sm:p-6 rounded-3xl border transition-all relative overflow-hidden group shadow-sm hover:shadow-md"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              boxShadow: 'var(--card-shadow)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span
-                className="text-sm sm:text-base font-black uppercase tracking-wider"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                محرك الذكاء
-              </span>
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-emerald-500 shadow-xs"
-                style={{ backgroundColor: 'var(--bg-surface-elevated)' }}
-              >
-                <Headphones className="w-5 h-5" />
-              </div>
-            </div>
-            <div
-              className="text-2xl sm:text-3xl font-black tracking-tight truncate"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              المصرية 🇪🇬
-            </div>
-            <div className="text-xs sm:text-sm text-emerald-600 dark:text-emerald-300 mt-2 flex items-center gap-1.5 font-black">
-              <Headphones className="w-4 h-4 shrink-0" />
-              <span>بودكاست وفيديو وكويز</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Live Active Job Tracking Card */}
-        <AdminTrackedLectureCard trackedLecture={trackedLecture} />
-
-        {/* Two-Column Studio */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start w-full max-w-full min-w-0">
-          <AdminSmartUploaderForm
-            subjects={subjects}
-            selectedSubjectId={selectedSubjectId}
-            setSelectedSubjectId={setSelectedSubjectId}
-            selectedSubject={selectedSubject}
-            selectedDoctor={selectedDoctor}
-            setSelectedDoctor={setSelectedDoctor}
-            subjectLectures={subjectLectures}
-            lectureNum={lectureNum}
-            setLectureNum={setLectureNum}
-            lectureTitle={lectureTitle}
-            setLectureTitle={setLectureTitle}
-            selectedFiles={selectedFiles}
-            isUploading={isUploading}
-            uploadError={uploadError}
-            fileInputRef={fileInputRef}
-            handleFileChange={handleFileChange}
-            handleDrop={handleDrop}
-            handleRemoveFile={handleRemoveFile}
-            handleClearAllFiles={handleClearAllFiles}
-            handleUploadSubmit={handleUploadSubmit}
-          />
-
-          <AdminSubjectLecturesExplorer
-            selectedSubject={selectedSubject}
-            subjectLectures={subjectLectures}
-            onSelectTrackingLecture={setActiveTrackingId}
-          />
-        </div>
-      </main>
-
+        </main>
+      </div>
       <AdminDiagnosticsModal
         showDiagnosticsModal={showDiagnosticsModal}
         setShowDiagnosticsModal={setShowDiagnosticsModal}

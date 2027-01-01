@@ -44,8 +44,7 @@ async function api(path: string, body?: unknown, token?: string) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const result = await res.json();
-  if (!res.ok)
-    throw new Error(typeof result.detail === 'string' ? result.detail : 'راجع البيانات وجرب تاني');
+  if (!res.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'راجع البيانات وجرب تاني');
   return result;
 }
 
@@ -198,9 +197,7 @@ function BallotForm({ initial, direct }: { initial: Poll; direct: boolean }) {
                           } else
                             setDraft({
                               ...draft,
-                              choices: checked
-                                ? draft.choices.filter((x) => x !== i)
-                                : [...draft.choices, i],
+                              choices: checked ? draft.choices.filter((x) => x !== i) : [...draft.choices, i],
                             });
                         }}
                       />
@@ -235,9 +232,7 @@ function BallotForm({ initial, direct }: { initial: Poll; direct: boolean }) {
           ) : (
             <>
               <p role="status" className="font-bold text-[var(--accent)]">
-                {p.active
-                  ? 'تمام اختيارك اتسجل وهنبدأ بالحاجات اللي اغلب الدفعه محتاجاها'
-                  : 'التصويت اتقفل'}
+                {p.active ? 'تمام اختيارك اتسجل وهنبدأ بالحاجات اللي اغلب الدفعه محتاجاها' : 'التصويت اتقفل'}
               </p>
               {p.active && (
                 <div className="flex gap-2 flex-wrap">
@@ -254,6 +249,9 @@ function BallotForm({ initial, direct }: { initial: Poll; direct: boolean }) {
                 <fieldset>
                   <legend className="font-bold mb-2">{p.question} (اختياري)</legend>
                   <div className="flex gap-2 flex-wrap">
+                    {p.question && (
+                      <h3 className="font-bold pt-4 border-t border-[var(--border-subtle)]">{p.question}</h3>
+                    )}{' '}
                     {p.obstacles.map((v, i) => (
                       <button
                         key={i}
@@ -349,14 +347,12 @@ export function PollAdmin({ token }: { token?: string | null }) {
     }
   }
   const lines = (s: string) => s.split('\n');
+  useEffect(() => {
+    if (token) void run();
+  }, [token]);
   return (
-    <details
-      className={panel}
-      onToggle={(e) => {
-        if (e.currentTarget.open) void run();
-      }}
-    >
-      <summary className="font-bold cursor-pointer">قولنا عاوز ايه · إدارة الاستفتاءات</summary>
+    <section className={panel}>
+      {' '}
       <fieldset disabled={busy} className="space-y-3 mt-4">
         <div className="flex gap-2 flex-wrap">
           <select
@@ -375,61 +371,62 @@ export function PollAdmin({ token }: { token?: string | null }) {
             تحديث النتائج
           </button>
         </div>
-        <label className="block">
-          رقم المادة في رابط المنصة
-          <input
-            className={field}
-            type="number"
-            min={1}
-            disabled={!!p.total}
-            value={p.subject}
-            onChange={(e) => set({ ...p, subject: +e.target.value })}
-          />
-        </label>
-        <label className="block">
-          العنوان
-          <input
-            className={field}
-            value={p.title}
-            onChange={(e) => set({ ...p, title: e.target.value })}
-          />
-        </label>
-        <label className="block">
-          الوصف
-          <textarea
-            className={field}
-            value={p.description}
-            onChange={(e) => set({ ...p, description: e.target.value })}
-          />
-        </label>
-        <label className="block">
-          الاختيارات · كل اختيار في سطر، وخانة الاقتراح بتتضاف تلقائي
-          <textarea
-            rows={6}
-            className={field}
-            disabled={!!p.total}
-            value={p.options.join('\n')}
-            onChange={(e) => set({ ...p, options: lines(e.target.value) })}
-          />
-        </label>
-        <label className="block">
-          السؤال الاختياري
-          <input
-            className={field}
-            disabled={!!p.total}
-            value={p.question}
-            onChange={(e) => set({ ...p, question: e.target.value })}
-          />
-        </label>
-        <label className="block">
-          إجاباته · كل إجابة في سطر
-          <textarea
-            className={field}
-            disabled={!!p.total}
-            value={p.obstacles.join('\n')}
-            onChange={(e) => set({ ...p, obstacles: e.target.value ? lines(e.target.value) : [] })}
-          />
-        </label>
+        <details key={p.id} open={!p.id} className="py-3 border-y border-[var(--border-subtle)] space-y-3">
+          <summary className="font-bold text-[var(--accent)] cursor-pointer">
+            {p.id ? 'تعديل بيانات الاستفتاء' : 'بيانات الاستفتاء الجديد'}
+          </summary>{' '}
+          <label className="block">
+            رقم المادة في رابط المنصة
+            <input
+              className={field}
+              type="number"
+              min={1}
+              disabled={!!p.total}
+              value={p.subject}
+              onChange={(e) => set({ ...p, subject: +e.target.value })}
+            />
+          </label>
+          <label className="block">
+            العنوان
+            <input className={field} value={p.title} onChange={(e) => set({ ...p, title: e.target.value })} />
+          </label>
+          <label className="block">
+            الوصف
+            <textarea
+              className={field}
+              value={p.description}
+              onChange={(e) => set({ ...p, description: e.target.value })}
+            />
+          </label>
+          <label className="block">
+            الاختيارات · كل اختيار في سطر، وخانة الاقتراح بتتضاف تلقائي
+            <textarea
+              rows={6}
+              className={field}
+              disabled={!!p.total}
+              value={p.options.join('\n')}
+              onChange={(e) => set({ ...p, options: lines(e.target.value) })}
+            />
+          </label>
+          <label className="block">
+            السؤال الاختياري
+            <input
+              className={field}
+              disabled={!!p.total}
+              value={p.question}
+              onChange={(e) => set({ ...p, question: e.target.value })}
+            />
+          </label>
+          <label className="block">
+            إجاباته · كل إجابة في سطر
+            <textarea
+              className={field}
+              disabled={!!p.total}
+              value={p.obstacles.join('\n')}
+              onChange={(e) => set({ ...p, obstacles: e.target.value ? lines(e.target.value) : [] })}
+            />
+          </label>
+        </details>{' '}
         <h3 className="font-bold">{p.total} مشارك · حالة الطلبات</h3>
         {p.options.map((v, i) => (
           <label className="flex flex-wrap items-center justify-between gap-2" key={i}>
@@ -476,6 +473,9 @@ export function PollAdmin({ token }: { token?: string | null }) {
             خدمة الإشعارات قبلت {p.delivery[0]} من {p.delivery[1]}
           </p>
         )}
+        {p.question && (
+          <h3 className="font-bold pt-4 border-t border-[var(--border-subtle)]">{p.question}</h3>
+        )}{' '}
         {p.obstacles.map((v, i) => (
           <p key={i}>
             {v} · {p.difficulties[i] || 0}
@@ -488,6 +488,6 @@ export function PollAdmin({ token }: { token?: string | null }) {
           </p>
         ))}
       </fieldset>
-    </details>
+    </section>
   );
 }
