@@ -9,12 +9,12 @@ Release the verified Arabic study UI through the existing Cloudflare Pages main-
 - Lecture navigation, audio, guide width and footer in `frontend/src/app/lecture/page.tsx`. Video controls in `frontend/src/components/PortalVideoPlayer.tsx` (PortalVideoPlayer).
 - Quiz layout, focus and answer feedback in `frontend/src/components/lecture/LectureQuizEngine.tsx` (LectureQuizEngine). Shared navigateRtlTabs in `frontend/src/lib/rtl-tabs.ts` also used by `frontend/src/components/portal/ActiveSubjectLecturesSection.tsx`.
 - Guide levels, cards, map and calculator in `frontend/src/components/StudyGuideViewer.tsx`, `frontend/src/components/FlashcardsViewer.tsx`, `frontend/src/components/lecture/MindMapViewer.tsx` and `frontend/src/components/MathScratchpadModal.tsx`.
-- Reporting in `frontend/src/app/layout.tsx`, `frontend/src/components/IssueReportWidget.tsx` and `frontend/src/components/MobileNavDrawer.tsx`. The trigger only floats above 1599px. Notifications in `frontend/src/components/NotificationBell.tsx`.
+- Reporting in `frontend/src/app/layout.tsx`, `frontend/src/components/IssueReportWidget.tsx` and `frontend/src/components/MobileNavDrawer.tsx`. The trigger stays in normal flow at all widths. A floating fallback still clipped the home link at 1600px with responsive root font sizing. Notifications in `frontend/src/components/NotificationBell.tsx`.
 - Local production export verified against subject 10 and lecture 89. Compared all four themes at 390, 820 and 1280 CSS pixels, with extra narrow checks at 320 and 360. Typecheck passed, Vitest 188/188 in 27 files, Next export 18/18.
 - Prior maintenance context remains in `8822879:STATE.md`. Retain lecture replacements, original PDFs, progress and quiz data.
 
 ## In progress / blockers
-No local blockers. Check the GitHub Cloudflare Pages result for the current main SHA before considering a manual release. Do not issue a second deployment.
+Initial release `0baed29` (Pages `822805ad`) verified live in guest mode including audio, video, review, guide, and reporting. Follow-up footer geometry verified at 320, 390, 820, 1280, 1599, 1600 and 1920px with all frontend checks passing. Check the GitHub Cloudflare Pages result for the current main SHA before considering a manual release. Do not issue a second deployment.
 
 ## Exact next step
 Confirm the latest Pages SHA on bsumath.bond in guest mode. Check /subject?id=10 → /lecture?id=89, playback, quiz, guide, report and home link. For rollback use the previous Pages deployment above.

@@ -129,26 +129,26 @@ export function IssueReportWidget() {
 
   return (
     <>
-      <div className="bg-[var(--bg-canvas)] pb-[calc(env(safe-area-inset-bottom)+1rem)] min-[1600px]:p-0">
-        {/* Float only when the outer margin can hold the entire control. */}
-      <button
-        id="issue-report-trigger"
-        ref={triggerBtnRef}
-        type="button"
-        onClick={handleOpen}
-        aria-label="بلّغ عن مشكلة"
-        data-testid="issue-report-trigger"
-        dir="rtl"
-        className="flex mx-auto min-[1600px]:fixed min-[1600px]:left-5 min-[1600px]:bottom-[calc(env(safe-area-inset-bottom)+14px)] min-[1600px]:z-40 items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 rounded-full border hover:underline text-xs sm:text-[13px] font-bold transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-strong)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <Flag className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-        <span>بلّغ عن مشكلة</span>
-      </button>
+      {/* Keep the trigger in flow at every zoom level. The study menu also opens it. */}
+      <div className="bg-[var(--bg-canvas)] pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+        <button
+          id="issue-report-trigger"
+          ref={triggerBtnRef}
+          type="button"
+          onClick={handleOpen}
+          aria-label="بلّغ عن مشكلة"
+          data-testid="issue-report-trigger"
+          dir="rtl"
+          className="flex mx-auto items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 rounded-full border hover:underline text-xs sm:text-[13px] font-bold transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-strong)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <Flag className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+          <span>بلّغ عن مشكلة</span>
+        </button>
       </div>
 
       {/* Compact RTL Bottom-Sheet (mobile) / Modal Card (desktop) */}
