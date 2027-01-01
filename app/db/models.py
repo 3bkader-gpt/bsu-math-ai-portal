@@ -97,3 +97,26 @@ class PushSubscription(Base):
     student_name: Mapped[Optional[str]] = mapped_column(String(150), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
+
+class IssueReport(Base):
+    __tablename__ = "issue_reports"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    report_code: Mapped[str] = mapped_column(String(24), unique=True, index=True, nullable=False)
+    claim_token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    category: Mapped[str] = mapped_column(String(32), nullable=False)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    contact: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    page_type: Mapped[str] = mapped_column(String(32), nullable=False, default="other")
+    subject_id: Mapped[Optional[int]] = mapped_column(nullable=True, index=True)
+    lecture_id: Mapped[Optional[int]] = mapped_column(nullable=True, index=True)
+    question_number: Mapped[Optional[int]] = mapped_column(nullable=True)
+    asset_id: Mapped[Optional[int]] = mapped_column(nullable=True)
+    device_summary: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    app_revision: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="new", index=True)
+    admin_reply: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    replied_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, onupdate=utc_now)
+

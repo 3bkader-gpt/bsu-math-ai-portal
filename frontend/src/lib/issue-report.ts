@@ -11,6 +11,18 @@
 import { getApiUrl } from '@/lib/api';
 
 export type IssueReportCategory = 'video_broken' | 'quiz_error' | 'pdf_issue' | 'other';
+export type IssueReportStatus = 'new' | 'reviewing' | 'resolved' | 'dismissed';
+
+export const ISSUE_STATUS_LABELS: Record<IssueReportStatus, string> = {
+  new: 'جديد',
+  reviewing: 'جاري المراجعة',
+  resolved: 'تم الحل',
+  dismissed: 'مغلق',
+};
+
+export const MAX_ISSUE_CONTACT_CHARS = 120;
+const SAVED_REPORTS_STORAGE_KEY = 'bsu_my_issue_reports_v2';
+const MAX_SAVED_REPORTS = 20;
 
 export type IssueReportPageType =
   | 'home'
@@ -73,6 +85,7 @@ export interface IssueReportContext {
 export interface IssueReportSubmission {
   category: IssueReportCategory;
   description: string;
+  contact?: string;
   page_type: IssueReportPageType;
   subject_id?: number;
   lecture_id?: number;
@@ -88,6 +101,61 @@ export interface IssueReportResult {
   delivered: boolean;
   duplicate?: boolean;
   message: string;
+  report_code?: string | null;
+  claim_token?: string | null;
+}
+
+export interface SavedIssueReportRef {
+  report_code: string;
+  claim_token: string;
+  created_at: string;
+}
+
+export interface TrackedIssueReport {
+  report_code: string;
+  category: IssueReportCategory;
+  category_label: string;
+  description: string;
+  subject_id: number | null;
+  lecture_id: number | null;
+  status: IssueReportStatus;
+  status_label: string;
+  admin_reply: string;
+  has_contact: boolean;
+  created_at: string | null;
+  replied_at: string | null;
+  updated_at: string | null;
+}
+
+export interface AdminIssueReport {
+  id: number;
+  report_code: string;
+  category: IssueReportCategory;
+  category_label: string;
+  description: string;
+  contact: string;
+  page_type: IssueReportPageType;
+  page_type_label: string;
+  subject_id: number | null;
+  lecture_id: number | null;
+  question_number: number | null;
+  asset_id: number | null;
+  device_summary: string;
+  app_revision: string;
+  status: IssueReportStatus;
+  status_label: string;
+  admin_reply: string;
+  created_at: string | null;
+  replied_at: string | null;
+  updated_at: string | null;
+}
+
+export interface AdminIssueReportCounts {
+  total: number;
+  new: number;
+  reviewing: number;
+  resolved: number;
+  dismissed: number;
 }
 
 let activeContextSnapshot: ActiveIssueContext = {};
@@ -226,7 +294,14 @@ export async function submitIssueReport(
     throw new Error('تعذّر الاتصال بالسيرفر — تم الاحتفاظ بكلامك، جرّب الإرسال تاني.');
   }
 
-  let data: { delivered?: boolean; duplicate?: boolean; message?: string; detail?: string } = {};
+  let data: {
+    delivered?: boolean;
+    duplicate?: boolean;
+    message?: string;
+    detail?: string;
+    report_code?: string | null;
+    claim_token?: string | null;
+  } = {};
   try {
     data = await res.json();
   } catch {
@@ -247,5 +322,115 @@ export async function submitIssueReport(
     delivered: true,
     duplicate: Boolean(data.duplicate),
     message: data.message || 'تم إرسال البلاغ',
+    report_code: data.report_code ?? null,
+    claim_token: data.claim_token ?? null,
   };
+}
+
+export function loadSavedIssueReports(): SavedIssueReportRef[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(SAVED_REPORTS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is SavedIssueReportRef =>
+          Boolean(
+            item &&
+              typeof item.report_code === 'string' &&
+              typeof item.claim_token === 'string' &&
+              item.report_code.trim() &&
+              item.claim_token.trim()
+          )
+      )
+      .slice(0, MAX_SAVED_REPORTS);
+  } catch {
+    return [];
+  }
+}
+
+export function saveIssueReportRef(ref: SavedIssueReportRef): SavedIssueReportRef[] {
+  if (typeof window === 'undefined') return [ref];
+  const existing = loadSavedIssueReports().filter(
+    (item) => item.report_code !== ref.report_code
+  );
+  const next = [ref, ...existing].slice(0, MAX_SAVED_REPORTS);
+  try {
+    window.localStorage.setItem(SAVED_REPORTS_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return next;
+}
+
+export async function trackIssueReports(
+  refs: SavedIssueReportRef[],
+  fetchImpl: typeof fetch = fetch
+): Promise<TrackedIssueReport[]> {
+  if (!refs.length) return [];
+  const url = getApiUrl('/api/reports/track');
+  const res = await fetchImpl(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      items: refs.slice(0, MAX_SAVED_REPORTS).map((r) => ({
+        report_code: r.report_code,
+        claim_token: r.claim_token,
+      })),
+    }),
+  });
+  if (!res.ok) {
+    throw new Error('تعذّر تحميل حالة البلاغات حالياً.');
+  }
+  const data = (await res.json().catch(() => ({}))) as { reports?: TrackedIssueReport[] };
+  return Array.isArray(data.reports) ? data.reports : [];
+}
+
+export async function fetchAdminIssueReports(
+  token: string,
+  statusFilter: IssueReportStatus | 'all' = 'all',
+  fetchImpl: typeof fetch = fetch
+): Promise<{ reports: AdminIssueReport[]; counts: AdminIssueReportCounts }> {
+  const qs = statusFilter && statusFilter !== 'all' ? `?status=${encodeURIComponent(statusFilter)}` : '';
+  const url = getApiUrl(`/api/reports/admin${qs}`);
+  const res = await fetchImpl(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { detail?: string };
+    throw new Error(err.detail || 'تعذّر تحميل البلاغات.');
+  }
+  const data = (await res.json()) as {
+    reports?: AdminIssueReport[];
+    counts?: AdminIssueReportCounts;
+  };
+  return {
+    reports: Array.isArray(data.reports) ? data.reports : [],
+    counts: data.counts ?? { total: 0, new: 0, reviewing: 0, resolved: 0, dismissed: 0 },
+  };
+}
+
+export async function updateAdminIssueReport(
+  token: string,
+  reportId: number,
+  patch: { status?: IssueReportStatus; admin_reply?: string },
+  fetchImpl: typeof fetch = fetch
+): Promise<AdminIssueReport> {
+  const url = getApiUrl(`/api/reports/admin/${reportId}`);
+  const res = await fetchImpl(url, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { detail?: string };
+    throw new Error(err.detail || 'تعذّر حفظ التحديث.');
+  }
+  const data = (await res.json()) as { report: AdminIssueReport };
+  return data.report;
 }

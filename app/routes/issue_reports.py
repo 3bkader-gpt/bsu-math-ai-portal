@@ -19,28 +19,36 @@ Security & privacy invariants:
 from __future__ import annotations
 
 import hashlib
+import hmac
 import logging
 import os
 import re
+import secrets
 import subprocess
 import threading
 import time
 from collections import OrderedDict, deque
 from datetime import datetime, timedelta, timezone
-from typing import Deque, Dict, Literal, Optional, Tuple
+from typing import Deque, Dict, List, Literal, Optional, Tuple
 from urllib.parse import urlparse
 
 import requests
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import func
+from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.db.database import get_db
+from app.db.models import IssueReport, User
 from app.routes.exam_grader import _get_client_ip, _hash_ip
+from app.services.auth_service import get_current_user
 
 logger = logging.getLogger("issue_reports")
 router = APIRouter(prefix="/api/reports", tags=["issue-reports"])
 
 ReportCategory = Literal["video_broken", "quiz_error", "pdf_issue", "other"]
+ReportStatus = Literal["new", "reviewing", "resolved", "dismissed"]
 ReportPageType = Literal[
     "home",
     "subject",
@@ -60,6 +68,13 @@ CATEGORY_LABELS_AR: Dict[str, str] = {
     "other": "مشكلة تانية",
 }
 
+STATUS_LABELS_AR: Dict[str, str] = {
+    "new": "جديد",
+    "reviewing": "جاري المراجعة",
+    "resolved": "تم الحل",
+    "dismissed": "مغلق",
+}
+
 PAGE_TYPE_LABELS_AR: Dict[str, str] = {
     "home": "الصفحة الرئيسية",
     "subject": "صفحة المادة",
@@ -73,9 +88,14 @@ PAGE_TYPE_LABELS_AR: Dict[str, str] = {
 }
 
 MAX_DESCRIPTION_CHARS = 500
+MAX_CONTACT_CHARS = 120
+MAX_ADMIN_REPLY_CHARS = 1000
 MAX_DEVICE_CHARS = 80
 MAX_REVISION_CHARS = 32
 MAX_CLIENT_REPORT_ID_CHARS = 64
+MAX_TRACK_BATCH = 20
+_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+_REPORT_CODE_RE = re.compile(r"^RPT-[A-Z0-9]{4,12}$")
 
 # Bounded rate-limit & deduplication settings
 RATE_WINDOW_SECONDS = int(os.environ.get("REPORT_RATE_WINDOW_SECONDS", "900"))  # 15 min
@@ -184,6 +204,7 @@ class IssueReportPayload(BaseModel):
 
     category: ReportCategory
     description: Optional[str] = Field(default="", max_length=MAX_DESCRIPTION_CHARS)
+    contact: Optional[str] = Field(default="", max_length=MAX_CONTACT_CHARS)
     page_type: ReportPageType = "other"
     subject_id: Optional[int] = Field(default=None, ge=1, le=100000)
     lecture_id: Optional[int] = Field(default=None, ge=1, le=1000000)
@@ -199,6 +220,11 @@ class IssueReportPayload(BaseModel):
     @classmethod
     def _validate_description(cls, v: Optional[str]) -> str:
         return _sanitize_text(v, MAX_DESCRIPTION_CHARS)
+
+    @field_validator("contact")
+    @classmethod
+    def _validate_contact(cls, v: Optional[str]) -> str:
+        return _sanitize_text(v, MAX_CONTACT_CHARS).replace("\n", " ")
 
     @field_validator("device_summary")
     @classmethod
@@ -222,6 +248,99 @@ class IssueReportPayload(BaseModel):
         if not _SAFE_ID_RE.match(cleaned):
             raise ValueError("Invalid client_report_id format")
         return cleaned
+
+
+class TrackReportItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    report_code: str = Field(min_length=6, max_length=24)
+    claim_token: str = Field(min_length=16, max_length=128)
+
+
+class TrackReportsPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: List[TrackReportItem] = Field(default_factory=list, max_length=MAX_TRACK_BATCH)
+
+
+class AdminReportUpdatePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: Optional[ReportStatus] = None
+    admin_reply: Optional[str] = Field(default=None, max_length=MAX_ADMIN_REPLY_CHARS)
+
+    @field_validator("admin_reply")
+    @classmethod
+    def _validate_admin_reply(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        return _sanitize_text(v, MAX_ADMIN_REPLY_CHARS)
+
+
+def _generate_report_code() -> str:
+    suffix = "".join(secrets.choice(_CODE_ALPHABET) for _ in range(6))
+    return f"RPT-{suffix}"
+
+
+def _hash_claim_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _iso_utc(dt: Optional[datetime]) -> Optional[str]:
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc).isoformat()
+    return dt.astimezone(timezone.utc).isoformat()
+
+
+def _serialize_tracked_report(row: IssueReport) -> dict:
+    return {
+        "report_code": row.report_code,
+        "category": row.category,
+        "category_label": CATEGORY_LABELS_AR.get(row.category, row.category),
+        "description": row.description or "",
+        "subject_id": row.subject_id,
+        "lecture_id": row.lecture_id,
+        "status": row.status,
+        "status_label": STATUS_LABELS_AR.get(row.status, row.status),
+        "admin_reply": row.admin_reply or "",
+        "has_contact": bool(row.contact and row.contact.strip()),
+        "created_at": _iso_utc(row.created_at),
+        "replied_at": _iso_utc(row.replied_at),
+        "updated_at": _iso_utc(row.updated_at),
+    }
+
+
+def _serialize_admin_report(row: IssueReport) -> dict:
+    return {
+        "id": row.id,
+        "report_code": row.report_code,
+        "category": row.category,
+        "category_label": CATEGORY_LABELS_AR.get(row.category, row.category),
+        "description": row.description or "",
+        "contact": row.contact or "",
+        "page_type": row.page_type,
+        "page_type_label": PAGE_TYPE_LABELS_AR.get(row.page_type, row.page_type),
+        "subject_id": row.subject_id,
+        "lecture_id": row.lecture_id,
+        "question_number": row.question_number,
+        "asset_id": row.asset_id,
+        "device_summary": row.device_summary or "",
+        "app_revision": row.app_revision or "",
+        "status": row.status,
+        "status_label": STATUS_LABELS_AR.get(row.status, row.status),
+        "admin_reply": row.admin_reply or "",
+        "created_at": _iso_utc(row.created_at),
+        "replied_at": _iso_utc(row.replied_at),
+        "updated_at": _iso_utc(row.updated_at),
+    }
+
+
+def _require_admin(current_user: User = Depends(get_current_user)) -> User:
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required.")
+    return current_user
 
 
 def _build_dedup_key(client_hash: str, payload: IssueReportPayload) -> str:
@@ -299,7 +418,11 @@ def _check_and_consume_rate_limit(client_hash: str, now: float) -> Optional[int]
         return None
 
 
-def _format_telegram_message(payload: IssueReportPayload, now_utc: datetime) -> str:
+def _format_telegram_message(
+    payload: IssueReportPayload,
+    now_utc: datetime,
+    report_code: Optional[str] = None,
+) -> str:
     egypt_tz = timezone(timedelta(hours=2))
     ts_egypt = now_utc.astimezone(egypt_tz).strftime("%Y-%m-%d %H:%M:%S (UTC+2)")
     cat_ar = CATEGORY_LABELS_AR.get(payload.category, payload.category)
@@ -319,12 +442,18 @@ def _format_telegram_message(payload: IssueReportPayload, now_utc: datetime) -> 
     if payload.app_revision:
         rev_parts.append(f"frontend:{payload.app_revision}")
 
+    header = "🚨 بلاغ مشكلة — منصة المنهج"
+    if report_code:
+        header = f"{header} ({report_code})"
+
     lines = [
-        "🚨 بلاغ مشكلة — منصة المنهج",
+        header,
         f"التصنيف: {cat_ar} ({payload.category})",
         f"الوقت: {ts_egypt}",
         " | ".join(context_parts),
     ]
+    if payload.contact:
+        lines.append(f"تواصل اختياري: {payload.contact}")
     if payload.device_summary:
         lines.append(f"الجهاز/المتصفح: {payload.device_summary}")
     lines.append(f"الإصدار: {' / '.join(rev_parts)}")
@@ -386,7 +515,11 @@ def _reset_state_for_tests() -> None:
 
 
 @router.post("/issue")
-def submit_issue_report(payload: IssueReportPayload, request: Request):
+def submit_issue_report(
+    payload: IssueReportPayload,
+    request: Request,
+    db: Session = Depends(get_db),
+):
     # 1. Origin / Referer abuse protection
     origin = _extract_origin_header(request)
     if not _is_origin_allowed(origin):
@@ -432,9 +565,13 @@ def submit_issue_report(payload: IssueReportPayload, request: Request):
             headers={"Retry-After": str(retry_after)},
         )
 
-    # 6. Deliver to private Telegram chat and confirm before returning success
+    # 6. Generate ticket code & anonymous claim token (only hash is stored)
+    report_code = _generate_report_code()
+    claim_token = secrets.token_urlsafe(24)
+
+    # 7. Deliver to private Telegram chat and confirm before returning success
     now_utc = datetime.fromtimestamp(now, tz=timezone.utc)
-    message_text = _format_telegram_message(payload, now_utc)
+    message_text = _format_telegram_message(payload, now_utc, report_code=report_code)
     try:
         _send_to_telegram(bot_token, chat_id, message_text)
     except RuntimeError:
@@ -446,8 +583,136 @@ def submit_issue_report(payload: IssueReportPayload, request: Request):
     # Record deduplication ONLY after confirmed Telegram delivery
     _record_delivered(dedup_key, now)
 
+    # 8. Best-effort persistence for tracking/admin replies (never blocks delivery)
+    persisted = False
+    try:
+        for _ in range(3):
+            exists = db.query(IssueReport.id).filter(IssueReport.report_code == report_code).first()
+            if not exists:
+                break
+            report_code = _generate_report_code()
+        record = IssueReport(
+            report_code=report_code,
+            claim_token_hash=_hash_claim_token(claim_token),
+            category=payload.category,
+            description=payload.description or None,
+            contact=payload.contact or None,
+            page_type=payload.page_type,
+            subject_id=payload.subject_id,
+            lecture_id=payload.lecture_id,
+            question_number=payload.question_number,
+            asset_id=payload.asset_id,
+            device_summary=payload.device_summary or None,
+            app_revision=payload.app_revision or None,
+            status="new",
+        )
+        db.add(record)
+        db.commit()
+        persisted = True
+    except Exception as exc:
+        db.rollback()
+        logger.warning("Issue report DB persistence failed (%s); Telegram delivery succeeded.", type(exc).__name__)
+
     return {
         "delivered": True,
         "duplicate": False,
         "message": "تم إرسال البلاغ بنجاح.",
+        "report_code": report_code if persisted else None,
+        "claim_token": claim_token if persisted else None,
+    }
+
+
+@router.post("/track")
+def track_issue_reports(payload: TrackReportsPayload, db: Session = Depends(get_db)):
+    if not payload.items:
+        return {"reports": []}
+
+    valid_pairs: Dict[str, str] = {}
+    for item in payload.items:
+        code = item.report_code.strip().upper()
+        if not _REPORT_CODE_RE.match(code):
+            continue
+        valid_pairs[code] = item.claim_token.strip()
+
+    if not valid_pairs:
+        return {"reports": []}
+
+    rows = (
+        db.query(IssueReport)
+        .filter(IssueReport.report_code.in_(list(valid_pairs.keys())))
+        .order_by(IssueReport.created_at.desc())
+        .all()
+    )
+
+    verified = []
+    for row in rows:
+        provided = valid_pairs.get(row.report_code, "")
+        if provided and hmac.compare_digest(row.claim_token_hash, _hash_claim_token(provided)):
+            verified.append(_serialize_tracked_report(row))
+
+    return {"reports": verified}
+
+
+@router.get("/admin")
+def list_admin_issue_reports(
+    status: str = Query(default="all"),
+    limit: int = Query(default=100, ge=1, le=200),
+    _admin: User = Depends(_require_admin),
+    db: Session = Depends(get_db),
+):
+    allowed_statuses = {"new", "reviewing", "resolved", "dismissed"}
+    query = db.query(IssueReport)
+    if status != "all":
+        if status not in allowed_statuses:
+            raise HTTPException(status_code=400, detail="Invalid status filter.")
+        query = query.filter(IssueReport.status == status)
+
+    rows = query.order_by(IssueReport.created_at.desc()).limit(limit).all()
+
+    count_rows = (
+        db.query(IssueReport.status, func.count(IssueReport.id))
+        .group_by(IssueReport.status)
+        .all()
+    )
+    counts = {"new": 0, "reviewing": 0, "resolved": 0, "dismissed": 0}
+    for st, cnt in count_rows:
+        if st in counts:
+            counts[st] = int(cnt)
+    counts["total"] = sum(counts.values())
+
+    return {
+        "reports": [_serialize_admin_report(r) for r in rows],
+        "counts": counts,
+    }
+
+
+@router.patch("/admin/{report_id}")
+def update_admin_issue_report(
+    report_id: int,
+    payload: AdminReportUpdatePayload,
+    _admin: User = Depends(_require_admin),
+    db: Session = Depends(get_db),
+):
+    row = db.query(IssueReport).filter(IssueReport.id == report_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Report not found.")
+
+    if payload.status is not None:
+        row.status = payload.status
+
+    if payload.admin_reply is not None:
+        prev_reply = (row.admin_reply or "").strip()
+        row.admin_reply = payload.admin_reply or None
+        if payload.admin_reply and payload.admin_reply != prev_reply:
+            row.replied_at = datetime.now(timezone.utc)
+        elif not payload.admin_reply:
+            row.replied_at = None
+
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+
+    return {
+        "status": "success",
+        "report": _serialize_admin_report(row),
     }

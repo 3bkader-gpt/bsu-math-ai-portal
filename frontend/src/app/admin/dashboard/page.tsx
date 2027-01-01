@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Sparkles,
@@ -11,14 +12,17 @@ import {
   Cloud,
   GraduationCap,
   Activity,
+  Flag,
 } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import AdminDiagnosticsModal from '@/components/admin/AdminDiagnosticsModal';
+import AdminIssueReportsModal from '@/components/admin/AdminIssueReportsModal';
 import AdminTrackedLectureCard from '@/components/admin/AdminTrackedLectureCard';
 import AdminSmartUploaderForm from '@/components/admin/AdminSmartUploaderForm';
 import AdminSubjectLecturesExplorer from '@/components/admin/AdminSubjectLecturesExplorer';
 import { useLectureUploadPipeline } from '@/hooks/useLectureUploadPipeline';
 import { useAdminDiagnostics } from '@/hooks/useAdminDiagnostics';
+import { fetchAdminIssueReports } from '@/lib/issue-report';
 
 export default function AdminDashboardPage() {
   const {
@@ -75,6 +79,18 @@ export default function AdminDashboardPage() {
     handleClearLogs,
     handleCopyReport,
   } = useAdminDiagnostics(token);
+
+  const [showReportsModal, setShowReportsModal] = useState(false);
+  const [newReportsCount, setNewReportsCount] = useState(0);
+
+  useEffect(() => {
+    if (!token) return;
+    fetchAdminIssueReports(token, 'new')
+      .then((res) => setNewReportsCount(res.counts.new))
+      .catch(() => {
+        // Non-blocking badge fetch
+      });
+  }, [token]);
 
   return (
     <div
@@ -136,6 +152,25 @@ export default function AdminDashboardPage() {
               <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-500 shrink-0" />
               <span className="hidden lg:inline">بوابة الطلاب</span>
             </Link>
+
+            <button
+              onClick={() => setShowReportsModal(true)}
+              title="بلاغات وملاحظات الطلاب"
+              className="inline-flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-black border transition-all sm:hover:scale-[1.02] shadow-sm shrink-0 cursor-pointer"
+              style={{
+                backgroundColor: newReportsCount > 0 ? 'rgba(244, 63, 94, 0.14)' : 'var(--bg-surface)',
+                borderColor: newReportsCount > 0 ? 'rgba(244, 63, 94, 0.4)' : 'var(--border-subtle)',
+                color: newReportsCount > 0 ? '#f43f5e' : 'var(--text-primary)',
+              }}
+            >
+              <Flag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span className="hidden sm:inline">البلاغات</span>
+              {newReportsCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] leading-none bg-rose-500 text-white tabular-nums">
+                  {newReportsCount}
+                </span>
+              )}
+            </button>
 
             <button
               onClick={() => {
@@ -397,6 +432,12 @@ export default function AdminDashboardPage() {
         fetchCohortAnalytics={fetchCohortAnalytics}
         handleClearLogs={handleClearLogs}
         handleCopyReport={handleCopyReport}
+      />
+      <AdminIssueReportsModal
+        open={showReportsModal}
+        onClose={() => setShowReportsModal(false)}
+        token={token}
+        onNewCountChange={setNewReportsCount}
       />
     </div>
   );

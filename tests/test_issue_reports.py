@@ -213,3 +213,86 @@ def test_missing_report_secrets_never_fall_back_to_storage_bot(monkeypatch):
         )
     assert res.status_code == 503
     assert mock_post.call_count == 0
+
+
+def test_v2_report_persists_anonymous_tracking_and_admin_reply():
+    from app.db.models import User
+    from app.services.auth_service import get_current_user
+
+    client = TestClient(app)
+    with patch("app.routes.issue_reports.requests.post", return_value=_mock_tg_ok()) as mock_post:
+        res = client.post(
+            "/api/reports/issue",
+            headers={"Origin": "https://bsumath.bond"},
+            json={
+                "category": "pdf_issue",
+                "description": "المحاضرة الرابعة ناقصها ملف بخط الإيد",
+                "contact": "@student_test",
+                "page_type": "lecture",
+                "subject_id": 9,
+                "lecture_id": 44,
+                "client_report_id": "v2-track-test-1",
+            },
+        )
+
+    assert res.status_code == 200
+    created = res.json()
+    assert created["delivered"] is True
+    assert created["report_code"].startswith("RPT-")
+    assert isinstance(created["claim_token"], str) and len(created["claim_token"]) >= 16
+
+    tg_text = mock_post.call_args.kwargs["json"]["text"]
+    assert created["report_code"] in tg_text
+    assert "@student_test" in tg_text
+
+    # Student tracks with wrong token -> empty list
+    bad_track = client.post(
+        "/api/reports/track",
+        json={"items": [{"report_code": created["report_code"], "claim_token": "wrong-token-value-123456"}]},
+    )
+    assert bad_track.status_code == 200
+    assert bad_track.json()["reports"] == []
+
+    # Admin endpoints reject unauthenticated callers
+    assert client.get("/api/reports/admin").status_code in (401, 403)
+
+    # Admin endpoints reject non-admin callers
+    app.dependency_overrides[get_current_user] = lambda: User(id=50, username="student", role="student")
+    try:
+        assert client.get("/api/reports/admin").status_code == 403
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
+
+    # Admin lists and replies
+    app.dependency_overrides[get_current_user] = lambda: User(id=1, username="admin", role="admin")
+    try:
+        listed = client.get("/api/reports/admin")
+        assert listed.status_code == 200
+        reports = listed.json()["reports"]
+        target = next(r for r in reports if r["report_code"] == created["report_code"])
+        assert "claim_token_hash" not in target
+        assert target["contact"] == "@student_test"
+
+        patched = client.patch(
+            f"/api/reports/admin/{target['id']}",
+            json={"status": "resolved", "admin_reply": "الملف مش متوفر حالياً، لو وصلنا هنرفعه فوراً."},
+        )
+        assert patched.status_code == 200
+        assert patched.json()["report"]["status"] == "resolved"
+        assert "الملف مش متوفر حالياً" in patched.json()["report"]["admin_reply"]
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
+
+    # Student sees reply anonymously via claim_token
+    good_track = client.post(
+        "/api/reports/track",
+        json={"items": [{"report_code": created["report_code"], "claim_token": created["claim_token"]}]},
+    )
+    assert good_track.status_code == 200
+    tracked = good_track.json()["reports"]
+    assert len(tracked) == 1
+    assert tracked[0]["status"] == "resolved"
+    assert tracked[0]["status_label"] == "تم الحل"
+    assert "الملف مش متوفر حالياً" in tracked[0]["admin_reply"]
+    assert "contact" not in tracked[0]
+    assert "claim_token_hash" not in tracked[0]
