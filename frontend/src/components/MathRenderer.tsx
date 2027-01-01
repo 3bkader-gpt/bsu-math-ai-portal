@@ -108,7 +108,7 @@ export function RawMathRenderer({ text, className = '', block = false }: MathRen
           />
         );
       } catch {
-        return <code className="text-amber-500 font-mono text-sm">{text}</code>;
+        return <code className="text-[var(--status-warn)] font-mono text-sm">{text}</code>;
       }
     }
 
@@ -192,14 +192,14 @@ export function RawMathRenderer({ text, className = '', block = false }: MathRen
                   unicodeBidi: 'isolate',
                   color: 'var(--math-formula-color, inherit)',
                 }}
-                className="inline px-1 font-semibold transition-colors"
+                className="inline-block align-middle max-w-full overflow-x-auto overflow-y-hidden px-1 py-0.5 font-semibold transition-colors"
                 dangerouslySetInnerHTML={{ __html: html }}
               />
             );
           }
         } catch {
           parts.push(
-            <span key={`${prefix}-err-${keyCounter++}`} className="text-amber-500 font-mono text-xs">
+            <span key={`${prefix}-err-${keyCounter++}`} className="text-[var(--status-warn)] font-mono text-xs">
               {raw}
             </span>
           );
@@ -289,7 +289,7 @@ export function RawMathRenderer({ text, className = '', block = false }: MathRen
               />
             );
           } catch {
-            elements.push(<span key={`err-${keyCounter++}`} className="text-amber-500">{token}</span>);
+            elements.push(<span key={`err-${keyCounter++}`} className="text-[var(--status-warn)]">{token}</span>);
           }
         }
       } else if (token.startsWith('$') && token.endsWith('$')) {
@@ -311,12 +311,12 @@ export function RawMathRenderer({ text, className = '', block = false }: MathRen
                   unicodeBidi: 'isolate',
                   color: 'var(--math-formula-color, inherit)',
                 }}
-                className="inline px-1 font-semibold transition-colors"
+                className="inline-block align-middle max-w-full overflow-x-auto overflow-y-hidden px-1 py-0.5 font-semibold transition-colors"
                 dangerouslySetInnerHTML={{ __html: html }}
               />
             );
           } catch {
-            elements.push(<span key={`err-${keyCounter++}`} className="text-amber-500">{token}</span>);
+            elements.push(<span key={`err-${keyCounter++}`} className="text-[var(--status-warn)]">{token}</span>);
           }
         }
       } else if (token.startsWith('**') && token.endsWith('**')) {

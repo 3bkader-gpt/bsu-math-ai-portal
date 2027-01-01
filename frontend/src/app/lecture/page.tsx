@@ -774,7 +774,7 @@ function LectureContent() {
           style={{
             backgroundColor: 'var(--accent-primary)',
             borderColor: 'var(--accent-primary)',
-            color: isGirls && isDark ? '#0D0811' : (!isGirls && isDark ? '#0B0F14' : '#ffffff'),
+            color: 'var(--accent-fg)',
           }}
         >
           <ArrowRight className="w-4 h-4" />
@@ -874,9 +874,9 @@ function LectureContent() {
             const isLongTitle = displayTitle.length > 48;
             return (
               <h1
-                className={`font-display mt-1 font-bold [overflow-wrap:anywhere] ${
+                className={`font-display mt-1 font-bold text-balance [overflow-wrap:anywhere] ${
                   isLongTitle
-                    ? 'text-[18px] leading-[1.35] sm:text-[28px] sm:leading-[1.4] lg:text-[32px] lg:leading-[1.45]'
+                    ? 'text-[21px] leading-[1.5] sm:text-[28px] sm:leading-[1.4] lg:text-[32px] lg:leading-[1.45]'
                     : 'text-[22px] leading-[1.4] sm:text-[30px] sm:leading-[1.45] lg:text-[32px]'
                 }`}
                 style={{ color: 'var(--text-primary)' }}
@@ -925,7 +925,7 @@ function LectureContent() {
                       aria-label={item.label}
                       type="button"
                       onClick={() => setActiveTab(item.id)}
-                      className="flex grow basis-1/3 lg:basis-auto items-center justify-center lg:justify-start gap-1.5 lg:gap-3 min-h-[46px] lg:min-h-[52px] lg:px-3 text-[13px] lg:text-[15px] font-bold cursor-pointer aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent)] text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                      className="flex grow basis-1/3 md:basis-1/6 lg:basis-auto items-center justify-center lg:justify-start gap-1.5 lg:gap-3 min-h-[46px] lg:min-h-[52px] lg:px-3 text-[13px] lg:text-[15px] font-bold cursor-pointer rounded-lg transition-colors hover:bg-[var(--bg-inset)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:shadow-[inset_0_-3px_var(--accent)] lg:aria-pressed:shadow-[inset_-3px_0_var(--accent)] aria-pressed:text-[var(--accent)] text-[var(--text-secondary)] hover:text-[var(--accent)]"
                     >
                       <IconComp
                         className="w-4 h-4 shrink-0"
@@ -1043,7 +1043,7 @@ function LectureContent() {
                     borderColor: 'var(--border-subtle)',
                     boxShadow: 'var(--card-shadow)',
                   }}
-                  className="px-3 sm:px-9 py-6 sm:py-10 rounded-[14px] border text-center space-y-5 relative !shadow-none"
+                  className="px-4 sm:px-8 py-5 sm:py-7 rounded-[14px] border text-center space-y-3 sm:space-y-4 relative !shadow-none"
                 >
                   <audio
                     ref={audioRef}
@@ -1090,7 +1090,7 @@ function LectureContent() {
 
 
                   <div className="flex flex-col items-center gap-1">
-                    <h3 className="font-display text-[26px] sm:text-[36px] font-bold leading-snug max-w-xl mx-auto" style={{ color: 'var(--text-primary)' }}>
+                    <h3 className="font-display text-[24px] sm:text-[30px] font-bold leading-snug max-w-xl mx-auto" style={{ color: 'var(--text-primary)' }}>
                       {audioAsset.title}
                     </h3>
 
@@ -1127,14 +1127,17 @@ function LectureContent() {
                   </div>
 
                   {/* Controls: -10s, Play/Pause, +10s */}
-                  <div className="flex items-center justify-center gap-6 sm:gap-8">
+                  <div dir="ltr" className="flex items-center justify-center gap-5 sm:gap-8">
                     <button
                       onClick={() => seekRelative(-10)}
                       title={content.audioTab.rewindTitle}
                       className="p-4 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
                       style={{ color: 'var(--text-muted)' }}
                     >
-                      <RotateCcw className="w-7 h-7" />
+                      <span className="relative grid place-items-center" aria-hidden="true">
+                        <RotateCcw className="w-8 h-8" strokeWidth={1.5} />
+                        <span className="absolute font-num font-bold text-xs">10</span>
+                      </span>
                     </button>
 
                     <button
@@ -1142,9 +1145,9 @@ function LectureContent() {
                       aria-label={isPlaying ? "إيقاف مؤقت" : "تشغيل الصوت"}
                       style={{
                         backgroundColor: 'var(--accent-primary)',
-                        color: isGirls && isDark ? '#0D0811' : (!isGirls && isDark ? '#0B0F14' : '#ffffff'),
+                        color: 'var(--accent-fg)',
                       }}
-                      className="w-[70px] h-[70px] rounded-full flex items-center justify-center cursor-pointer"
+                      className="w-16 h-16 hover:brightness-110 rounded-full flex items-center justify-center cursor-pointer"
                     >
                       {isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 translate-x-0.5" />}
                     </button>
@@ -1155,25 +1158,30 @@ function LectureContent() {
                       className="p-4 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
                       style={{ color: 'var(--text-muted)' }}
                     >
-                      <RotateCw className="w-7 h-7" />
+                      <span className="relative grid place-items-center" aria-hidden="true">
+                        <RotateCw className="w-8 h-8" strokeWidth={1.5} />
+                        <span className="absolute font-num font-bold text-xs">10</span>
+                      </span>
                     </button>
                   </div>
 
                   {/* Speed Controls */}
                   <div
-                    className="pt-4 border-t flex flex-wrap items-center justify-center gap-1 sm:gap-3"
+                    className="pt-3 border-t flex flex-wrap items-center justify-center gap-1 sm:gap-2 flex-row-reverse"
                     style={{ borderColor: 'var(--border-subtle)' }}
                   >
-                    <span className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
+                    <span className="sr-only sm:not-sr-only sm:text-sm sm:font-bold" style={{ color: 'var(--text-muted)' }}>
                       {content.audioTab.speedLabel}
                     </span>
                     {[0.75, 1, 1.25, 1.5, 2].map((s) => (
                       <button
                         key={s}
+                        dir="ltr"
+                        aria-label={`سرعة التشغيل ${s}×`}
                         onClick={() => handleSpeedChange(s)}
                         style={{
                           backgroundColor: playbackSpeed === s ? 'var(--accent-primary)' : 'var(--bg-surface-elevated)',
-                          color: playbackSpeed === s ? (isGirls && isDark ? '#0D0811' : (!isGirls && isDark ? '#0B0F14' : '#ffffff')) : 'var(--text-secondary)',
+                          color: playbackSpeed === s ? 'var(--accent-fg)' : 'var(--text-secondary)',
                           borderColor: 'var(--border-subtle)',
                         }}
                         aria-pressed={playbackSpeed === s}
@@ -1428,7 +1436,7 @@ function LectureContent() {
                     style={{
                       backgroundColor: 'var(--accent-primary)',
                       borderColor: 'var(--accent-primary)',
-                      color: isGirls && isDark ? '#0D0811' : (!isGirls && isDark ? '#0B0F14' : '#ffffff'),
+                      color: 'var(--accent-fg)',
                     }}
                   >
                     {downloadingAssetId === 'study-guide' ? (
@@ -1441,14 +1449,8 @@ function LectureContent() {
                 </div>
               )}
 
-              {/* Study Guide Content Card */}
               <div
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                  boxShadow: 'var(--card-shadow)',
-                }}
-                className="min-w-0 !shadow-none !bg-transparent [&_h1]:!font-display [&_h1]:!text-[26px] [&_h1]:!leading-[1.5] sm:[&_h1]:!text-[32px] [&_p]:!text-[17px] [&_p]:!leading-[1.95] leading-[1.95] text-[17px] sm:text-[19px] [overflow-wrap:anywhere]"
+                className="mx-auto w-full max-w-[72ch] leading-[1.95] text-[17px] sm:text-[18px] [overflow-wrap:anywhere]"
               >
                 <StudyGuideViewer
                   content={guideText}
@@ -1608,7 +1610,7 @@ function LectureContent() {
           borderColor: 'var(--border-subtle)',
           backgroundColor: 'var(--bg-canvas)',
         }}
-        className="mt-16 border-t py-6 px-4 text-center transition-colors"
+        className="mt-8 border-t py-4 px-4 text-center transition-colors"
       >
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
           <DeveloperCreditsPill
@@ -1618,10 +1620,10 @@ function LectureContent() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 font-bold hover:underline"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold hover:underline"
             style={{ color: 'var(--accent-primary)' }}
           >
-            <span>← العودة للرئيسية</span>
+            <span>العودة للرئيسية</span><span aria-hidden="true">←</span>
           </Link>
         </div>
       </footer>

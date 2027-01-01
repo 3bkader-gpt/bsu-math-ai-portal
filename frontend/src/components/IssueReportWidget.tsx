@@ -129,15 +129,17 @@ export function IssueReportWidget() {
 
   return (
     <>
-      {/* Subtle floating trigger — accessible from every student-facing page */}
+      <div className="bg-[var(--bg-canvas)] pb-[calc(env(safe-area-inset-bottom)+1rem)] min-[1600px]:p-0">
+        {/* Float only when the outer margin can hold the entire control. */}
       <button
+        id="issue-report-trigger"
         ref={triggerBtnRef}
         type="button"
         onClick={handleOpen}
         aria-label="بلّغ عن مشكلة"
         data-testid="issue-report-trigger"
         dir="rtl"
-        className="fixed left-3 sm:left-5 bottom-[calc(env(safe-area-inset-bottom)+14px)] z-40 inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 rounded-full border shadow-md backdrop-blur-md text-xs sm:text-[13px] font-bold transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
+        className="flex mx-auto min-[1600px]:fixed min-[1600px]:left-5 min-[1600px]:bottom-[calc(env(safe-area-inset-bottom)+14px)] min-[1600px]:z-40 items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 rounded-full border hover:underline text-xs sm:text-[13px] font-bold transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-strong)',
@@ -147,6 +149,7 @@ export function IssueReportWidget() {
         <Flag className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
         <span>بلّغ عن مشكلة</span>
       </button>
+      </div>
 
       {/* Compact RTL Bottom-Sheet (mobile) / Modal Card (desktop) */}
       {open && (
@@ -165,7 +168,7 @@ export function IssueReportWidget() {
             aria-labelledby="issue-report-title"
             dir="rtl"
             data-testid="issue-report-dialog"
-            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border shadow-2xl p-4 sm:p-5 pb-[calc(env(safe-area-inset-bottom)+16px)] sm:pb-5 space-y-4 animate-in slide-in-from-bottom-4 sm:zoom-in-95"
+            className="w-full max-h-[95dvh] overflow-y-auto overscroll-contain sm:max-w-md rounded-t-2xl sm:rounded-2xl border shadow-2xl p-4 sm:p-5 pb-[calc(env(safe-area-inset-bottom)+16px)] sm:pb-5 space-y-4 animate-in slide-in-from-bottom-4 sm:zoom-in-95"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-strong)',
@@ -296,7 +299,7 @@ export function IssueReportWidget() {
                     onChange={(e) => handleDescriptionChange(e.target.value)}
                     placeholder={activeCategoryMeta.placeholder}
                     disabled={submitting}
-                    className="w-full rounded-xl border px-3 py-2.5 text-sm leading-relaxed resize-none focus:outline-none focus:ring-2"
+                    className="w-full rounded-xl border px-3 py-2.5 text-base leading-relaxed resize-none"
                     style={{
                       backgroundColor: 'var(--bg-inset)',
                       borderColor: 'var(--border-strong)',

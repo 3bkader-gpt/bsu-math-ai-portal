@@ -179,8 +179,8 @@ export default function RootLayout({
       <body className="min-h-screen antialiased transition-colors duration-200 overflow-x-clip max-w-[100vw] w-full math-notebook-grid" suppressHydrationWarning>
         <GamificationInitializer />
         <GamificationHost />
-        <IssueReportWidget />
         {children}
+        <IssueReportWidget />
         <noscript>
           <section dir="rtl" style={{ padding: "24px", maxWidth: "720px", margin: "0 auto" }}>
             <h1>منصة المنهج — كلية التربية جامعة بني سويف (شعبة رياضيات)</h1>

@@ -49,7 +49,7 @@ function formatRelativeTime(dateString: string): string {
   }
 }
 
-export default function NotificationBell({ isGirls = false, isDark = true }: NotificationBellProps) {
+export default function NotificationBell({ isGirls = false }: NotificationBellProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -150,7 +150,14 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
   const glowShadow = 'none';
 
   return (
-    <div className="relative inline-block" ref={dropdownRef}>
+    <div className="relative inline-block" ref={dropdownRef}
+      onKeyDown={(event) => {
+        if (isOpen && event.key === 'Escape') {
+          setIsOpen(false);
+          dropdownRef.current?.querySelector('button')?.focus();
+        }
+      }}
+    >
       {/* Bell Button */}
       <button
         type="button"
@@ -162,10 +169,11 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
         }}
         title="إشعارات المحاضرات الجديدة 🔔"
         aria-label="إشعارات المنصة"
+        aria-expanded={isOpen}
       >
         <Bell
           className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 ${
-            unreadCount > 0 ? 'animate-bounce text-amber-500' : ''
+            unreadCount > 0 ? 'text-[var(--accent)]' : ''
           }`}
         />
 
@@ -186,7 +194,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
       {/* Dropdown Menu */}
       {isOpen && (
         <div
-          className="fixed inset-x-2 top-16 sm:absolute sm:inset-x-auto sm:left-0 sm:top-12 z-50 w-auto sm:w-[380px] max-w-[96vw] rounded-2xl border shadow-2xl backdrop-blur-xl overflow-hidden transition-all duration-300 animate-in fade-in zoom-in-95"
+          className="fixed inset-x-2 top-16 sm:absolute sm:inset-x-auto sm:left-0 sm:top-12 z-50 w-auto sm:w-[380px] max-w-[96vw] rounded-2xl border shadow-2xl max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain transition-all duration-300 animate-in fade-in zoom-in-95"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-strong)',
@@ -194,12 +202,12 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
           }}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/5">
+          <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border-subtle)]">
             <div className="flex items-center gap-2">
-              <span className="text-lg">📢</span>
+              <Bell className="w-4 h-4 shrink-0 text-[var(--accent)]" />
               <span className="font-bold text-sm">أحدث المحاضرات والتنبيهات</span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 text-[12px] font-extrabold rounded-md bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                <span className="px-1.5 py-0.5 text-[12px] font-extrabold rounded-md bg-[var(--accent-soft)] text-[var(--accent)] whitespace-nowrap">
                   {unreadCount} جديد
                 </span>
               )}
@@ -209,7 +217,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
                 <button
                   type="button"
                   onClick={markAllAsRead}
-                  className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors px-2 py-1 rounded-lg hover:bg-white/10"
+                  className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center gap-1 transition-colors px-2 py-1 rounded-lg hover:bg-white/10"
                   title="تعليم الكل كمقروء"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
@@ -219,7 +227,8 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1 rounded-lg hover:bg-white/10 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="إغلاق الإشعارات"
+                className="p-2 rounded-lg hover:bg-[var(--bg-inset)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -229,7 +238,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
           {/* Web Push Prompt Banner (if not already enabled) */}
           {pushStatus !== 'granted' && isPushNotificationSupported() && (
             <div
-              className="p-3 mx-3 my-2 rounded-xl border flex items-center justify-between gap-3 bg-gradient-to-r from-amber-500/10 via-teal-500/10 to-rose-500/10"
+              className="p-3 mx-3 my-2 rounded-xl border flex items-center justify-between gap-3 bg-[var(--bg-inset)]"
               style={{ borderColor: 'var(--border-interactive)' }}
             >
               <div className="flex items-start gap-2.5">
@@ -238,7 +247,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
                   <p className="text-xs font-bold leading-snug">
                     فعّل إشعارات الموبايل والكمبيوتر
                   </p>
-                  <p className="text-[12px] text-muted-foreground leading-tight mt-0.5">
+                  <p className="text-[12px] text-[var(--text-muted)] leading-tight mt-0.5">
                     علشان يوصلك روقان كل محاضرة فور نزولها حتى والموقع مقفول!
                   </p>
                 </div>
@@ -247,8 +256,8 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
                 type="button"
                 onClick={handleEnablePush}
                 disabled={subscribing}
-                className="px-3 py-1.5 text-xs font-bold rounded-lg text-white shadow-xs hover:scale-105 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
-                style={{ backgroundColor: primaryAccent }}
+                className="px-3 min-h-10 text-xs font-bold rounded-lg shadow-xs hover:scale-105 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                style={{ backgroundColor: primaryAccent, color: 'var(--accent-fg)' }}
               >
                 {subscribing ? 'جاري...' : 'تفعيل ✨'}
               </button>
@@ -256,12 +265,12 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
           )}
 
           {/* Notifications Scroll List */}
-          <div className="max-h-[360px] overflow-y-auto divide-y divide-white/5 scrollbar-thin">
+          <div className="max-h-[360px] overflow-y-auto divide-y divide-[var(--border-subtle)] scrollbar-thin">
             {notifications.length === 0 ? (
               <div className="py-10 text-center px-4">
                 <span className="text-3xl block mb-2">🌸</span>
                 <p className="text-sm font-bold">لا توجد إشعارات حالياً</p>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs text-[var(--text-muted)] mt-1">
                   كل المحاضرات محدثة وجاهزة، ادخل ذاكر بروقان!
                 </p>
               </div>
@@ -284,15 +293,15 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
                         } catch {}
                       }
                     }}
-                    className={`flex items-start gap-3 p-3.5 transition-all duration-200 cursor-pointer hover:bg-white/5 relative ${
-                      isUnread ? 'bg-amber-500/5' : 'opacity-90'
+                    className={`flex items-start gap-3 p-3.5 transition-colors cursor-pointer hover:bg-[var(--bg-inset)] relative ${
+                      isUnread ? 'bg-[var(--accent-soft)]' : ''
                     }`}
                   >
                     {/* Unread indicator dot */}
                     {isUnread && (
                       <span
-                        className="absolute right-1.5 top-5 w-2 h-2 rounded-full animate-ping"
-                        style={{ backgroundColor: isGirls ? '#F43F5E' : '#0D9488' }}
+                        className="absolute right-1.5 top-5 w-2 h-2 rounded-full"
+                        style={{ backgroundColor: primaryAccent }}
                       />
                     )}
 
@@ -310,24 +319,24 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
                     {/* Content */}
                     <div className="flex-1 min-w-0 pr-1">
                       <div className="flex items-start justify-between gap-2 mb-1">
-                        <span className={`font-extrabold text-xs text-foreground leading-snug ${isExpanded ? '' : 'truncate'}`}>
+                        <button type="button" aria-expanded={isExpanded} className={`text-right font-bold text-sm text-[var(--text-primary)] leading-relaxed hover:underline ${isExpanded ? '' : 'truncate'}`}>
                           {item.title}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground whitespace-nowrap font-medium shrink-0 pt-0.5">
+                        </button>
+                        <span className="text-xs text-[var(--text-muted)] whitespace-nowrap font-medium shrink-0 pt-0.5">
                           {formatRelativeTime(item.created_at)}
                         </span>
                       </div>
-                      <p className={`text-xs text-muted-foreground leading-relaxed whitespace-pre-line ${isExpanded ? '' : 'line-clamp-2'}`}>
+                      <p className={`text-[13px] text-[var(--text-secondary)] leading-[1.7] whitespace-pre-line ${isExpanded ? '' : 'line-clamp-2'}`}>
                         {item.message}
                       </p>
-                      <div className="flex items-center gap-2 mt-2">
+                      <div className="flex flex-wrap items-center gap-2 mt-2">
                         {item.doctor && (
-                          <span className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-foreground/80">
+                          <span className="inline-flex items-center text-xs font-bold px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[var(--text-secondary)]">
                             👨‍🏫 {item.doctor}
                           </span>
                         )}
                         {isLong && (
-                          <span className="text-[11px] font-bold text-muted-foreground hover:text-foreground">
+                          <span className="text-[11px] font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)]">
                             {isExpanded ? 'إخفاء' : 'اقرأ الكل'}
                           </span>
                         )}
@@ -337,7 +346,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
                             e.stopPropagation();
                             handleNotificationClick(item);
                           }}
-                          className="inline-flex items-center gap-1 text-[12px] font-bold text-teal-500 hover:underline mr-auto cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[12px] font-bold text-[var(--accent)] hover:underline mr-auto cursor-pointer"
                         >
                           <span>افتح المحاضرة</span>
                           <ExternalLink className="w-3 h-3" />
@@ -352,7 +361,7 @@ export default function NotificationBell({ isGirls = false, isDark = true }: Not
 
           {/* Footer */}
           <div className="p-2.5 text-center border-t border-white/10 bg-white/5">
-            <span className="text-[12px] text-muted-foreground">
+            <span className="text-[12px] text-[var(--text-muted)]">
               منصة تانية رياضيات • كلية التربية جامعة بني سويف 💖
             </span>
           </div>

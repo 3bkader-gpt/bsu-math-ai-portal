@@ -26,7 +26,6 @@ export default function MathScratchpadModal({
   isOpen,
   onClose,
   isDark = true,
-  isGirls = false,
 }: MathScratchpadModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
@@ -39,6 +38,14 @@ export default function MathScratchpadModal({
   const [isCalcOpen, setIsCalcOpen] = useState(false);
   const [calcInput, setCalcInput] = useState<string>('');
   const [calcResult, setCalcResult] = useState<string>('');
+
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, [isOpen]);
 
   // Setup Canvas Size and Initial State
   useEffect(() => {
@@ -244,15 +251,20 @@ export default function MathScratchpadModal({
     : ['#0F1F1F', '#0F625B', '#047857', '#B03E5B', '#B45309'];
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200"
+    <dialog
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="المسودة الرياضية التفاعلية"
+      onCancel={onClose}
+      className="fixed inset-0 m-0 w-full max-w-none h-dvh max-h-none open:flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200 text-[var(--text-primary)]"
       style={{
         backgroundColor: 'rgba(0, 0, 0, 0.8)',
         backdropFilter: 'blur(8px)',
       }}
     >
       <div 
-        className="w-full max-w-4xl h-[94vh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden transition-all relative"
+        className="w-full max-w-4xl h-[94dvh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden transition-all relative"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-strong)',
@@ -319,7 +331,7 @@ export default function MathScratchpadModal({
                 borderColor: tool === 'eraser'
                   ? '#EF4444'
                   : (isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)'),
-                color: tool === 'eraser' ? '#FCA5A5' : (isDark ? '#CBD5E1' : '#475569'),
+                color: tool === 'eraser' ? 'var(--status-urgent)' : (isDark ? '#CBD5E1' : '#475569'),
               }}
             >
               <span>🧹</span>
@@ -383,6 +395,7 @@ export default function MathScratchpadModal({
             {/* Calculator Toggle */}
             <button
               type="button"
+              aria-expanded={isCalcOpen}
               onClick={() => setIsCalcOpen(!isCalcOpen)}
               className="min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs font-black transition-all cursor-pointer flex items-center gap-1.5"
               style={{
@@ -415,10 +428,10 @@ export default function MathScratchpadModal({
         {/* Embedded Calculator Drawer */}
         {isCalcOpen && (
           <div 
-            className="p-3 border-b animate-in slide-in-from-top duration-200 shrink-0"
+            className="p-3 border-b animate-in slide-in-from-top duration-200 max-h-[55dvh] overflow-y-auto shrink-0"
             style={{
-              backgroundColor: isDark ? '#0A0F1D' : '#F1F5F9',
-              borderColor: isDark ? 'rgba(168, 85, 247, 0.3)' : 'rgba(216, 180, 254, 0.8)',
+              backgroundColor: 'var(--bg-canvas)',
+              borderColor: 'var(--border-subtle)',
             }}
           >
             <div className="max-w-md mx-auto space-y-2">
@@ -426,14 +439,14 @@ export default function MathScratchpadModal({
               <div 
                 className="p-2.5 rounded-xl border flex flex-col items-end justify-center min-h-[48px]"
                 style={{
-                  backgroundColor: isDark ? '#020617' : '#FFFFFF',
+                  backgroundColor: 'var(--bg-surface)',
                   borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
                 }}
               >
-                <div className="text-xs font-mono opacity-60 truncate w-full text-left" dir="ltr">
+                <div className="text-sm font-mono text-[var(--text-secondary)] overflow-x-auto w-full text-left" dir="ltr">
                   {calcInput || '0'}
                 </div>
-                <div className="text-base font-black font-mono" style={{ color: isGirls ? '#FB7185' : '#60A5FA' }} dir="ltr">
+                <div className="text-lg font-bold font-mono max-w-full overflow-x-auto" style={{ color: 'var(--accent)' }} dir="ltr">
                   {calcResult ? `= ${calcResult}` : ''}
                 </div>
               </div>
@@ -445,11 +458,11 @@ export default function MathScratchpadModal({
                     key={k}
                     type="button"
                     onClick={() => appendCalc(k)}
-                    className="p-1.5 rounded-lg border text-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                    className="px-0.5 min-h-10 rounded-lg border text-center transition-colors hover:brightness-110 active:scale-95 cursor-pointer"
                     style={{
-                      backgroundColor: isDark ? 'rgba(168, 85, 247, 0.1)' : 'rgba(243, 232, 255, 0.8)',
-                      borderColor: isDark ? 'rgba(168, 85, 247, 0.25)' : 'rgba(216, 180, 254, 0.6)',
-                      color: isDark ? '#D8B4FE' : '#7E22CE',
+                      backgroundColor: 'var(--accent-soft)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--accent)',
                     }}
                   >
                     {k}
@@ -464,7 +477,7 @@ export default function MathScratchpadModal({
                       if (k === 'C') { setCalcInput(''); setCalcResult(''); }
                       else appendCalc(k);
                     }}
-                    className="p-1.5 rounded-lg border text-center transition-all hover:scale-105 active:scale-95 cursor-pointer font-black"
+                    className="px-0.5 min-h-10 rounded-lg border text-center transition-colors hover:brightness-110 active:scale-95 cursor-pointer font-black"
                     style={{
                       backgroundColor: k === 'C' ? 'var(--status-urgent-bg)' : 'var(--bg-inset)',
                       borderColor: 'var(--border-subtle)',
@@ -484,7 +497,7 @@ export default function MathScratchpadModal({
                       else if (k === '=') evaluateCalculator();
                       else appendCalc(k);
                     }}
-                    className="p-1.5 rounded-lg border text-center transition-all hover:scale-105 active:scale-95 cursor-pointer font-black"
+                    className="px-0.5 min-h-10 rounded-lg border text-center transition-colors hover:brightness-110 active:scale-95 cursor-pointer font-black"
                     style={{
                       backgroundColor: k === '=' 
                         ? 'var(--accent)'
@@ -502,7 +515,7 @@ export default function MathScratchpadModal({
                     key={k}
                     type="button"
                     onClick={() => appendCalc(k)}
-                    className="p-1.5 rounded-lg border text-center transition-all hover:scale-105 active:scale-95 cursor-pointer font-black"
+                    className="px-0.5 min-h-10 rounded-lg border text-center transition-colors hover:brightness-110 active:scale-95 cursor-pointer font-black"
                     style={{
                       backgroundColor: 'var(--bg-inset)',
                       borderColor: 'var(--border-subtle)',
@@ -529,6 +542,6 @@ export default function MathScratchpadModal({
           />
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

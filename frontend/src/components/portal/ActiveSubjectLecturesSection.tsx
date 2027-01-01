@@ -1,5 +1,6 @@
 'use client';
 
+import { navigateRtlTabs } from '@/lib/rtl-tabs';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
@@ -340,16 +341,17 @@ export default function ActiveSubjectLecturesSection({
 
       <div className="min-w-0 space-y-3 min-h-[360px]">
         {availableTabs.length > 0 && (
-          <div className="flex items-stretch gap-3 sm:gap-8 border-b border-[var(--border-strong)]" role="tablist" aria-label="أقسام المادة">
+          <div className="flex flex-wrap items-stretch gap-x-3 sm:gap-x-8 border-b border-[var(--border-strong)]" role="tablist" aria-label="أقسام المادة"
+            onKeyDown={navigateRtlTabs}>
             {availableTabs.map(tab => (
-              <button type="button" key={tab} role="tab" aria-selected={tab === visibleSection}
+              <button type="button" key={tab} role="tab" tabIndex={tab === visibleSection ? 0 : -1} aria-selected={tab === visibleSection}
                 onClick={() => {
                   userSelectedTabRef.current = String(activeSubject?.id ?? '');
                   setActiveSection(tab);
                 }}
-                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 border-b-[3px] border-transparent text-[14px] sm:text-[17px] font-bold text-[var(--text-muted)] aria-selected:text-[var(--accent)] aria-selected:border-[var(--accent)]">
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 border-b-[3px] hover:text-[var(--accent)] border-transparent text-[14px] sm:text-[17px] font-bold text-[var(--text-muted)] aria-selected:text-[var(--accent)] aria-selected:border-[var(--accent)]">
                 {tab === 'exam-night' ? 'ليالي الامتحان' : tab === 'chapters' ? 'شروحات يوتيوب' : 'الترم'}
-                <span className="font-num text-[13px]">{tab === 'exam-night' ? examNightLectures.length + (activeSubject.id === 3 ? 2 : 0) : tab === 'term' ? allTermLectures.length : specialtyVideoCount}</span>
+                <span className="font-num text-[13px] min-w-6 px-1 rounded-md bg-[var(--bg-inset)]">{tab === 'exam-night' ? examNightLectures.length + (activeSubject.id === 3 ? 2 : 0) : tab === 'term' ? allTermLectures.length : specialtyVideoCount}</span>
               </button>
             ))}
           </div>

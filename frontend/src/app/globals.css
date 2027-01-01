@@ -42,7 +42,7 @@ html[data-persona="boys"][data-mode="light"] {
   --bg-surface-translucent: rgba(246, 242, 233, 0.90);
   --text-primary: #0F1F1F;
   --text-secondary: #2B4242;
-  --text-muted: #546B6B;
+  --text-muted: #465F5F;
   --border-subtle: #DED3BF;
   --border-strong: #C5B69C;
   --surface-highlight: rgba(255, 255, 255, 0.7);
@@ -50,13 +50,15 @@ html[data-persona="boys"][data-mode="light"] {
   --accent: #0F625B;
   --accent-hover: #0B4D48;
   --accent-fg: #FFFFFF;
+  --control-border: #827B70;
+  --media-highlight: color-mix(in srgb, var(--accent) 44%, white);
   --accent-soft: rgba(15, 98, 91, 0.11);
 
-  --status-urgent: #BE123C;
+  --status-urgent: #A61137;
   --status-urgent-bg: rgba(190, 18, 60, 0.10);
-  --status-done: #047857;
+  --status-done: #006447;
   --status-done-bg: rgba(4, 120, 87, 0.11);
-  --status-warn: #B45309;
+  --status-warn: #914105;
   --status-warn-bg: rgba(180, 83, 9, 0.11);
 
   /* Legacy aliases */
@@ -96,9 +98,11 @@ html[data-persona="boys"][data-mode="dark"] {
   --accent: #E2A336;
   --accent-hover: #ECA93F;
   --accent-fg: #141008;
+  --control-border: #82796D;
+  --media-highlight: var(--accent);
   --accent-soft: rgba(226, 163, 54, 0.16);
 
-  --status-urgent: #EF6461;
+  --status-urgent: #FF817D;
   --status-urgent-bg: rgba(239, 100, 97, 0.12);
   --status-done: #47C98E;
   --status-done-bg: rgba(71, 201, 142, 0.12);
@@ -137,16 +141,18 @@ html[data-persona="girls"][data-mode="light"] {
   --border-strong: #D6B0BF;
   --surface-highlight: rgba(255, 255, 255, 0.75);
 
-  --accent: #B03E5B;
+  --accent: #A33451;
   --accent-hover: #93304A;
   --accent-fg: #FFFFFF;
+  --control-border: #997482;
+  --media-highlight: color-mix(in srgb, var(--accent) 44%, white);
   --accent-soft: rgba(176, 62, 91, 0.11);
 
-  --status-urgent: #BE123C;
+  --status-urgent: #A61137;
   --status-urgent-bg: rgba(190, 18, 60, 0.10);
-  --status-done: #047857;
+  --status-done: #006447;
   --status-done-bg: rgba(4, 120, 87, 0.11);
-  --status-warn: #B45309;
+  --status-warn: #914105;
   --status-warn-bg: rgba(180, 83, 9, 0.11);
 
   /* Legacy aliases */
@@ -184,6 +190,8 @@ html[data-persona="girls"][data-mode="dark"] {
   --accent: #E5738A;
   --accent-hover: #EE889D;
   --accent-fg: #1F090E;
+  --control-border: #917889;
+  --media-highlight: var(--accent);
   --accent-soft: rgba(229, 115, 138, 0.16);
 
   --status-urgent: #FDA4AF;
@@ -693,7 +701,7 @@ html[data-persona="boys"][data-mode="dark"] .pdf-accent-soft {
 /* Card Deck Stacking (Realistic Revision Deck Layers) */
 .card-deck-stack {
   position: relative;
-  margin-bottom: 2.75rem;
+  margin-bottom: 1rem;
   border-radius: 1.5rem;
 }
 
@@ -915,34 +923,20 @@ button:not(:disabled):active,
   animation: microShake 0.4s ease-in-out;
 }
 
-/* 8. Mobile Arabic Readability & KaTeX Horizontal Scroll Guard */
-.katex-display {
-  direction: ltr;
-  text-align: center;
-  overflow-x: auto;
-  overflow-y: hidden;
-  max-width: 100%;
-  -webkit-overflow-scrolling: touch;
-  padding: 0.4rem 0.25rem;
+/* Keep long equations scrollable without expanding the reading column. */
+.katex-display > .katex {
+  max-width: none;
+  width: max-content;
+  min-width: 100%;
 }
 
-.katex {
-  direction: ltr;
-  unicode-bidi: isolate;
+.quiz-option-btn:enabled:hover,
+.quiz-option-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 @media (max-width: 639px) {
-  .quiz-arabic-text {
-    font-size: 0.96rem !important;
-    line-height: 1.55 !important;
-  }
-
-  .quiz-option-btn {
-    font-size: 0.9rem !important;
-    line-height: 1.45 !important;
-    min-height: 40px !important;
-  }
-
   [role="tab"],
   a[role="button"] {
     min-height: 36px;

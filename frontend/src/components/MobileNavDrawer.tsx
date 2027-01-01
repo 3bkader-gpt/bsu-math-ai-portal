@@ -11,6 +11,7 @@ import {
   Coffee, 
   Volume2, 
   VolumeX, 
+  Flag,
   GraduationCap,
   ChevronLeft,
   BookOpen,
@@ -410,6 +411,17 @@ export function MobileNavDrawer({
             </h3>
 
             <div className="space-y-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  document.getElementById('issue-report-trigger')?.click();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl text-[13px] font-semibold hover:bg-[var(--bg-inset)] cursor-pointer"
+              >
+                <Flag className="w-4 h-4 text-[var(--accent)]" />
+                بلّغ عن مشكلة
+              </button>
               {onOpenMicroSession && (
                 <button
                   onClick={() => {

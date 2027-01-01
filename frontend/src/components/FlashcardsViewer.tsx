@@ -166,7 +166,7 @@ export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped
 
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 py-4">
+    <div className="max-w-2xl mx-auto space-y-4 py-2">
       {/* Top Header & Progress */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm" style={{ color: 'var(--text-secondary)' }}>
         <div className="flex items-center gap-2.5">
@@ -212,7 +212,7 @@ export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped
       </div>
 
       {/* Interactive 3D Physics Card with Deck Stacking */}
-      <div className="flashcard-3d-scene w-full pb-10 pt-2 px-3 sm:px-6">
+      <div className="flashcard-3d-scene w-full pb-2 pt-2 px-1 sm:px-4">
         <div
           id="flashcard-card-box"
           role="button"
@@ -223,10 +223,10 @@ export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          className="card-deck-stack w-full min-h-[280px] sm:min-h-[350px] rounded-2xl sm:rounded-3xl cursor-pointer select-none group transition-transform duration-300 hover:scale-[1.01] active:scale-[0.99] touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+          className="card-deck-stack w-full min-h-[248px] sm:min-h-[320px] rounded-2xl sm:rounded-3xl cursor-pointer select-none group transition-transform duration-300 hover:scale-[1.01] active:scale-[0.99] touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
         >
           <div
-            className={`flashcard-3d-card w-full min-h-[280px] sm:min-h-[350px] ${
+            className={`flashcard-3d-card w-full min-h-[248px] sm:min-h-[320px] ${
               isFlipped ? 'is-flipped' : ''
             }`}
           >
@@ -237,7 +237,7 @@ export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped
                 borderColor: 'var(--border-subtle)',
                 boxShadow: 'var(--card-shadow)',
               }}
-              className="flashcard-face w-full min-h-[280px] sm:min-h-[350px] rounded-2xl sm:rounded-3xl p-5 sm:p-10 border flex flex-col justify-between relative overflow-visible"
+              className="flashcard-face w-full min-h-[248px] sm:min-h-[320px] rounded-2xl sm:rounded-3xl p-5 sm:p-10 border flex flex-col justify-between relative overflow-visible"
             >
               {/* 3D Metallic Paperclip clipping top edge of flashcard */}
               <PaperClip3D
@@ -273,7 +273,7 @@ export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped
               {/* Card Body */}
               <div className="py-6 sm:py-10 text-center my-auto">
                 <div
-                  className="text-base sm:text-2xl font-bold leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]"
+                  className="text-[17px] sm:text-[22px] font-bold leading-[1.8] whitespace-pre-line [overflow-wrap:anywhere]"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   <MathRenderer text={currentCard.question} />
@@ -297,7 +297,7 @@ export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped
                 borderColor: 'var(--accent-emerald)',
                 boxShadow: 'var(--card-shadow)',
               }}
-              className="flashcard-face flashcard-face-back absolute inset-0 w-full min-h-[280px] sm:min-h-[350px] rounded-2xl sm:rounded-3xl p-5 sm:p-10 border flex flex-col justify-between overflow-visible"
+              className="flashcard-face flashcard-face-back absolute inset-0 w-full min-h-[248px] sm:min-h-[320px] rounded-2xl sm:rounded-3xl p-5 sm:p-10 border flex flex-col justify-between overflow-visible"
             >
               {/* 3D Metallic Paperclip on flipped back face */}
               <PaperClip3D
@@ -332,7 +332,7 @@ export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped
               {/* Card Body */}
               <div className="py-6 sm:py-10 text-center my-auto">
                 <div
-                  className="text-base sm:text-2xl font-bold leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]"
+                  className="text-[17px] sm:text-[22px] font-bold leading-[1.8] whitespace-pre-line [overflow-wrap:anywhere]"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   <MathRenderer text={currentCard.answer} />
@@ -353,7 +353,7 @@ export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped
       </div>
 
       {/* Navigation Buttons */}
-      <div className="flex items-center justify-between gap-4 pt-2">
+      <div className="flex items-center justify-between gap-2 pt-2">
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -364,7 +364,7 @@ export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped
             borderColor: 'var(--border-subtle)',
             color: 'var(--text-primary)',
           }}
-          className="flex-1 min-w-fit py-3.5 px-5 rounded-2xl border font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 active:scale-98 shadow-sm cursor-pointer hover:border-blue-400 whitespace-nowrap"
+          className="flex-1 min-w-fit py-3 px-2 sm:px-5 rounded-2xl border font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 active:scale-98 shadow-sm cursor-pointer hover:border-[var(--accent)] whitespace-nowrap"
         >
           <ChevronRight className="w-5 h-5 shrink-0" />
           <span>{contentData.flashcardsTab.prevButton}</span>
@@ -377,9 +377,9 @@ export function RawFlashcardsViewer({ cards, initialCardIndex = 0, onCardFlipped
           }}
           style={{
             backgroundColor: 'var(--accent-primary)',
-            color: '#ffffff',
+            color: 'var(--accent-fg)',
           }}
-          className="flex-1 min-w-fit py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-md active:scale-98 cursor-pointer hover:opacity-95 whitespace-nowrap"
+          className="flex-1 min-w-fit py-3 px-2 sm:px-5 rounded-2xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-md active:scale-98 cursor-pointer hover:opacity-95 whitespace-nowrap"
         >
           <span>{contentData.flashcardsTab.nextButton}</span>
           <ChevronLeft className="w-5 h-5 shrink-0" />

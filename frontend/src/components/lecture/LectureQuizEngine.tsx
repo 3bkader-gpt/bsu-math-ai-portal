@@ -1,5 +1,6 @@
 'use client';
 
+import { navigateRtlTabs } from '@/lib/rtl-tabs';
 import React, { MutableRefObject, useState, useEffect, useRef } from 'react';
 import MathRenderer from '@/components/MathRenderer';
 import ExamTrapBadge from '@/components/ExamTrapBadge';
@@ -736,7 +737,7 @@ export default function LectureQuizEngine({
   };
 
   return (
-    <div className="space-y-3 sm:space-y-6 max-w-4xl mx-auto py-1 sm:py-4">
+    <div className="space-y-3 sm:space-y-6 max-w-4xl mx-auto">
       {/* Phase 3.4 — 25-min structured flow indicator (pure UI island) */}
       {quizQuestions.length > 0 && !isMinimalExam && <SessionFlowBar isGirls={isGirls} />}
       {quizQuestions.length === 0 ? (
@@ -773,7 +774,7 @@ export default function LectureQuizEngine({
               <div className="flex items-center gap-3">
                 <span className="text-3xl sm:text-4xl">⚔️</span>
                 <div>
-                  <div className="text-xs sm:text-sm font-black text-amber-500">تحدي 1v1 رسمي من زميلك</div>
+                  <div className="text-xs sm:text-sm font-black text-[var(--status-warn)]">تحدي 1v1 رسمي من زميلك</div>
                   <div className="text-sm sm:text-base font-black" style={{ color: 'var(--text-primary)' }}>
                     {duelData.challenger} جاب <strong>{duelData.score}/{duelData.total}</strong>
                     {duelData.timeSec ? ` في ${duelData.timeSec} ثانية` : ''} 🎯
@@ -796,7 +797,7 @@ export default function LectureQuizEngine({
               borderColor: 'var(--border-subtle)',
               boxShadow: 'var(--card-shadow)',
             }}
-            className="px-3.5 py-2.5 sm:px-5 sm:py-3.5 rounded-2xl border space-y-2.5"
+            className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,max-content)] items-center gap-x-4 gap-y-2 px-3 py-2 sm:px-4 sm:py-3 rounded-xl border"
           >
             {/* Row 1: Counter + Compact Actions */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -835,7 +836,7 @@ export default function LectureQuizEngine({
                     }}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-black text-[12px]"
                   >
-                    <Flame className="w-3.5 h-3.5 text-amber-500" />
+                    <Flame className="w-3.5 h-3.5 text-[var(--status-warn)]" />
                     <span>x{maxCombo}</span>
                   </div>
                 )}
@@ -879,7 +880,7 @@ export default function LectureQuizEngine({
                   type="button"
                   onClick={() => setShowMistakeNotebook(true)}
                   style={{
-                    backgroundColor: 'rgba(99, 102, 241, 0.10)',
+                    backgroundColor: 'var(--accent-soft)',
                     borderColor: 'var(--border-subtle)',
                     color: 'var(--accent)',
                   }}
@@ -910,9 +911,9 @@ export default function LectureQuizEngine({
                     type="button"
                     onClick={() => setEthicalExitPanelOpen((prev) => !prev)}
                     style={{
-                      backgroundColor: ethicalExitPanelOpen ? 'var(--accent-emerald)' : 'rgba(16, 185, 129, 0.12)',
+                      backgroundColor: ethicalExitPanelOpen ? 'var(--accent-emerald)' : 'var(--status-done-bg)',
                       borderColor: 'var(--accent-emerald)',
-                      color: ethicalExitPanelOpen ? '#ffffff' : 'var(--accent-emerald)',
+                      color: ethicalExitPanelOpen ? 'var(--accent-fg)' : 'var(--accent-emerald)',
                     }}
                     className="px-2.5 py-1.5 rounded-xl border text-[12px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                   >
@@ -924,7 +925,7 @@ export default function LectureQuizEngine({
             </div>
 
             {/* Progress Bar with percentage */}
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 sm:col-span-full sm:row-start-2">
               <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-inset)' }}>
                 <div
                   className="h-full transition-all duration-300"
@@ -940,22 +941,24 @@ export default function LectureQuizEngine({
             </div>
 
             {/* Dual Mode Switcher: اختبار | مراجعة سريعة */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 pt-1.5 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div className="flex flex-col gap-2 sm:col-start-2 sm:row-start-1 sm:max-w-[19rem]">
               <div
-                className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex items-center p-0.5 rounded-xl"
+                className="grid grid-cols-2 w-full sm:w-auto sm:flex items-center p-0.5 rounded-lg"
                 style={{ backgroundColor: 'var(--bg-inset)' }}
                 role="tablist"
+                onKeyDown={navigateRtlTabs}
                 aria-label="وضع الكويز"
               >
                 <button
                   type="button"
                   role="tab"
+                  tabIndex={quizMode === 'test' ? 0 : -1}
                   aria-selected={quizMode === 'test'}
                   onClick={() => setQuizMode('test')}
-                  className="px-3.5 min-h-[36px] rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                  className="flex-1 whitespace-nowrap px-3 min-h-[38px] rounded-md text-[13px] font-bold transition-colors cursor-pointer"
                   style={{
                     backgroundColor: quizMode === 'test' ? 'var(--bg-surface)' : 'transparent',
-                    color: quizMode === 'test' ? 'var(--text-primary)' : 'var(--text-muted)',
+                    color: quizMode === 'test' ? 'var(--accent)' : 'var(--text-secondary)',
                     boxShadow: quizMode === 'test' ? 'var(--card-shadow)' : 'none',
                   }}
                 >
@@ -964,12 +967,13 @@ export default function LectureQuizEngine({
                 <button
                   type="button"
                   role="tab"
+                  tabIndex={quizMode === 'review' ? 0 : -1}
                   aria-selected={quizMode === 'review'}
                   onClick={() => setQuizMode('review')}
-                  className="px-3.5 min-h-[36px] rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                  className="flex-1 whitespace-nowrap px-3 min-h-[38px] rounded-md text-[13px] font-bold transition-colors cursor-pointer"
                   style={{
                     backgroundColor: quizMode === 'review' ? 'var(--bg-surface)' : 'transparent',
-                    color: quizMode === 'review' ? 'var(--text-primary)' : 'var(--text-muted)',
+                    color: quizMode === 'review' ? 'var(--accent)' : 'var(--text-secondary)',
                     boxShadow: quizMode === 'review' ? 'var(--card-shadow)' : 'none',
                   }}
                 >
@@ -1011,7 +1015,7 @@ export default function LectureQuizEngine({
 
             {/* Compact Question Number Navigator (Test Mode only): single scrollable row + optional expandable grid */}
             {quizMode === 'test' && (
-              <div className="pt-0.5 space-y-2">
+              <div className="col-span-full min-w-0 space-y-2">
                 {!showQuestionGrid ? (
                   <div className="flex items-center gap-1.5">
                     <div
@@ -1172,7 +1176,7 @@ export default function LectureQuizEngine({
                   type="button"
                   onClick={() => setEthicalWrapUpOpen(true)}
                   className="px-3 py-1.5 rounded-lg text-xs font-black shrink-0 cursor-pointer"
-                  style={{ backgroundColor: 'var(--accent-emerald)', color: '#ffffff' }}
+                  style={{ backgroundColor: 'var(--accent-emerald)', color: 'var(--accent-fg)' }}
                 >
                   عرض ملخص يومك 📊
                 </button>
@@ -1182,7 +1186,7 @@ export default function LectureQuizEngine({
 
           {/* Gentle Combo Broken Alert */}
           {!isMinimalExam && comboBrokenAlert && (
-            <div className="p-3 sm:p-4 rounded-2xl border text-xs sm:text-sm font-bold flex items-center justify-between gap-3 animate-in fade-in bg-rose-500/10 border-rose-500/30 text-rose-500">
+            <div className="p-3 sm:p-4 rounded-2xl border text-xs sm:text-sm font-bold flex items-center justify-between gap-3 animate-in fade-in bg-rose-500/10 border-rose-500/30 text-[var(--status-urgent)]">
               <div className="flex items-center gap-2">
                 <span>💔</span>
                 <span>انكسر الكومبو! ولا يهمك خالص، ركز في السؤال الجاي وابدأ كومبو جديد 💪</span>
@@ -1264,7 +1268,7 @@ export default function LectureQuizEngine({
                   className={`${
                     quizMode === 'review'
                       ? 'pt-4 pb-2.5 border-t space-y-2.5'
-                      : 'pt-3 sm:pt-5 pb-1.5 border-t space-y-2.5 sm:space-y-4'
+                      : 'pt-1 sm:pt-2 pb-1.5 space-y-2.5 sm:space-y-3'
                   } transition-all ${isShaking ? 'animate-micro-shake' : ''}`}
                 >
                 {/* Question Header (skip redundant question-number pill in Test Mode where X/N is shown below) */}
@@ -1410,7 +1414,7 @@ export default function LectureQuizEngine({
                           </span>
                         </div>
                       )}
-                      <div className="quiz-arabic-text text-[15px] sm:text-xl font-extrabold leading-[1.55] sm:leading-[1.75]" style={{ color: 'var(--text-primary)' }}>
+                      <div className="quiz-arabic-text text-base sm:text-[19px] font-bold leading-[1.8] [overflow-wrap:anywhere]" style={{ color: 'var(--text-primary)' }}>
                         <MathRenderer text={cleanQuestion} />
                       </div>
                     </div>
@@ -1517,7 +1521,7 @@ export default function LectureQuizEngine({
                           backgroundColor: 'rgba(245, 158, 11, 0.08)',
                           borderRightColor: 'var(--accent-amber)',
                         }}
-                        className="pr-3 pl-2.5 py-2 rounded-l-lg border-r-2 text-[12.5px] sm:text-sm leading-relaxed animate-in fade-in"
+                        className="pr-3 pl-2.5 py-2 rounded-l-lg border-r-2 text-[14px] sm:text-[15px] leading-[1.8] animate-in fade-in"
                       >
                         <span className="text-[11px] font-bold block mb-0.5" style={{ color: 'var(--accent-amber)' }}>
                           مرجع المراجعة
@@ -1548,9 +1552,9 @@ export default function LectureQuizEngine({
                         className="p-4 sm:p-6 rounded-2xl border text-sm sm:text-base leading-relaxed flex items-start gap-3 animate-in fade-in"
                       >
                         {tier >= 3 ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-5 h-5 text-[var(--status-done)] shrink-0 mt-0.5" />
                         ) : (
-                          <Lightbulb className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                          <Lightbulb className="w-5 h-5 text-[var(--status-warn)] shrink-0 mt-0.5" />
                         )}
                         <div className="flex-1 font-bold" style={{ color: 'var(--text-primary)' }}>
                           <span
@@ -1578,27 +1582,27 @@ export default function LectureQuizEngine({
                   })()}
 
                 {/* Options Buttons */}
-                <div className="space-y-3 pt-2">
+                <div className="space-y-2.5">
                   {q.options.map((opt, optIdx) => {
                     const isSelected = selectedOpt === optIdx;
                     const isCorrect = optIdx === q.correctIndex;
 
                     let optStyle: React.CSSProperties = {
                       backgroundColor: 'var(--bg-surface)',
-                      borderColor: 'var(--border-strong)',
+                      borderColor: 'var(--control-border)',
                       color: 'var(--text-primary)',
                     };
 
                     if (showAsRevealed) {
                       if (isCorrect) {
                         optStyle = {
-                          backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                          backgroundColor: 'var(--status-done-bg)',
                           borderColor: 'var(--accent-emerald)',
                           color: 'var(--text-primary)',
                         };
                       } else if (isSelected) {
                         optStyle = {
-                          backgroundColor: 'rgba(244, 63, 94, 0.12)',
+                          backgroundColor: 'var(--status-urgent-bg)',
                           borderColor: 'var(--accent-rose)',
                           color: 'var(--text-primary)',
                         };
@@ -1606,8 +1610,7 @@ export default function LectureQuizEngine({
                         optStyle = {
                           backgroundColor: 'var(--bg-surface)',
                           borderColor: 'var(--border-subtle)',
-                          color: 'var(--text-muted)',
-                          opacity: 0.6,
+                          color: 'var(--text-secondary)',
                         };
                       }
                     }
@@ -1757,7 +1760,8 @@ export default function LectureQuizEngine({
                           }
                         }}
                         style={optStyle}
-                        className="quiz-option-btn w-full min-h-[40px] sm:min-h-[52px] px-3 py-2 sm:p-3.5 rounded-xl border text-right transition-colors flex items-center justify-between gap-2.5 text-[13.5px] sm:text-base leading-snug sm:leading-[1.65] cursor-pointer hover:border-[var(--border-strong)]"
+                        aria-pressed={isSelected}
+                        className="quiz-option-btn w-full min-h-[48px] sm:min-h-[52px] px-3 py-2 sm:px-4 sm:py-3 rounded-lg border text-right transition-colors flex items-center justify-between gap-2.5 text-[15px] sm:text-base leading-[1.75] cursor-pointer"
                       >
                         <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                           <span
@@ -1769,19 +1773,19 @@ export default function LectureQuizEngine({
                                   ? 'var(--accent-rose)'
                                   : 'var(--bg-surface)',
                               borderColor: 'var(--border-subtle)',
-                              color: showAsRevealed && (isCorrect || isSelected) ? '#ffffff' : 'var(--text-primary)',
+                              color: showAsRevealed && (isCorrect || isSelected) ? 'var(--accent-fg)' : 'var(--text-primary)',
                             }}
                             className="w-6 h-6 sm:w-7 sm:h-7 rounded-md text-[11.5px] sm:text-xs font-bold flex items-center justify-center shrink-0 border"
                           >
                             {optionLabels[optIdx] || optIdx + 1}
                           </span>
-                          <div className="flex-1 min-w-0 text-right font-semibold text-[13.5px] sm:text-base leading-snug sm:leading-[1.65] overflow-x-auto no-scrollbar">
+                          <div className="flex-1 min-w-0 text-right font-semibold [overflow-wrap:anywhere] overflow-x-auto overflow-y-hidden py-1 -my-1">
                             <MathRenderer text={opt} />
                           </div>
                         </div>
 
-                        {showAsRevealed && isCorrect && <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500 shrink-0" />}
-                        {showAsRevealed && isSelected && !isCorrect && <XCircle className="w-4 h-4 sm:w-5 sm:h-5 text-rose-500 shrink-0" />}
+                        {showAsRevealed && isCorrect && <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--status-done)] shrink-0" />}
+                        {showAsRevealed && isSelected && !isCorrect && <XCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--status-urgent)] shrink-0" />}
                       </button>
                     );
                   })}
@@ -1795,7 +1799,7 @@ export default function LectureQuizEngine({
                       backgroundColor: 'var(--bg-inset)',
                       borderRightColor: 'var(--accent)',
                     }}
-                    className="pr-3 pl-2.5 py-2 sm:py-2.5 rounded-l-lg border-r-2 text-[12.5px] sm:text-sm leading-relaxed space-y-2 animate-in fade-in"
+                    className="pr-3 pl-2.5 py-2 sm:py-2.5 rounded-l-lg border-r-2 text-[14px] sm:text-[15px] leading-[1.8] space-y-2 animate-in fade-in"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11.5px] font-bold" style={{ color: 'var(--accent)' }}>
@@ -1912,7 +1916,7 @@ export default function LectureQuizEngine({
                         setCurrentQuestionIdx(prevIdx);
                         questionStartTimesRef.current[prevIdx] = Date.now();
                       }}
-                      className="inline-flex items-center gap-1 px-3.5 min-h-[38px] sm:min-h-[42px] rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-1 px-3.5 min-h-[44px] rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                       style={{
                         backgroundColor: 'var(--bg-inset)',
                         borderColor: 'var(--border-subtle)',
@@ -1935,7 +1939,7 @@ export default function LectureQuizEngine({
                         setCurrentQuestionIdx(nextIdx);
                         questionStartTimesRef.current[nextIdx] = Date.now();
                       }}
-                      className="inline-flex items-center gap-1 px-3.5 min-h-[38px] sm:min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition-opacity cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed hover:opacity-90"
+                      className="inline-flex items-center gap-1 px-3.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition-opacity cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed hover:opacity-90"
                       style={{
                         backgroundColor: 'var(--accent)',
                         color: 'var(--accent-fg)',

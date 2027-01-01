@@ -98,11 +98,11 @@ export default function PortalVideoPlayer({
     '--media-control-background': 'transparent',
     '--media-control-hover-background': 'rgba(255, 255, 255, 0.16)',
     '--media-range-track-background': 'rgba(255, 255, 255, 0.35)',
-    '--media-range-bar-color': 'var(--accent)',
-    '--media-range-thumb-background': 'var(--accent)',
-    '--media-range-track-height': '4px',
-    '--media-range-thumb-height': '12px',
-    '--media-range-thumb-width': '12px',
+    '--media-range-bar-color': 'var(--media-highlight)',
+    '--media-range-thumb-background': 'var(--media-highlight)',
+    '--media-range-track-height': '5px',
+    '--media-range-thumb-height': '14px',
+    '--media-range-thumb-width': '14px',
     '--media-range-thumb-border-radius': '9999px',
     '--media-font-family': 'var(--font-cairo), system-ui, sans-serif',
     '--media-control-padding': '7px',
@@ -114,7 +114,7 @@ export default function PortalVideoPlayer({
       className={`relative w-full aspect-video bg-black overflow-hidden ${lectureReader ? 'box-content pb-[97px] sm:pb-[53px]' : ''} ${className}`}
     >
       <MediaController
-        className={lectureReader ? 'absolute inset-0 [&:not(:fullscreen)>media-control-bar]:!opacity-100 [&:not(:fullscreen)>video]:pb-[97px] sm:[&:not(:fullscreen)>video]:pb-[53px]' : undefined}
+        className={lectureReader ? 'absolute inset-0 [&:not(:fullscreen)>media-control-bar]:!opacity-100 [&:not(:fullscreen)>[slot=centered-chrome]]:-translate-y-[48px] sm:[&:not(:fullscreen)>[slot=centered-chrome]]:-translate-y-[26px] [&:not(:fullscreen)>video]:pb-[97px] sm:[&:not(:fullscreen)>video]:pb-[53px]' : undefined}
         style={controllerStyle}
         hotkeys="noarrowleft noarrowright"
       >
@@ -180,7 +180,7 @@ export default function PortalVideoPlayer({
         )}
 
         <MediaControlBar
-          className={lectureReader ? 'flex-wrap justify-between [&>*]:min-h-[44px] [&>*]:min-w-[44px] max-sm:[&_media-time-display]:order-first max-sm:[&_media-time-range]:order-first max-sm:[&_media-time-range]:!basis-[calc(100%-104px)]' : undefined}
+          className={lectureReader ? 'flex-wrap justify-between [&>*]:min-h-[44px] [&>*]:min-w-[44px] max-sm:[&_media-time-display]:order-first max-sm:[&_media-time-range]:order-first max-sm:[&_media-time-range]:!basis-[calc(100%-116px)]' : undefined}
           style={{
             width: '100%',
             padding: '4px 6px',
@@ -193,11 +193,11 @@ export default function PortalVideoPlayer({
           <MediaPlayButton />
           <MediaSeekBackwardButton seekOffset={10} />
           <MediaSeekForwardButton seekOffset={10} />
-          <MediaTimeDisplay showDuration style={{ fontSize: '12px', paddingInline: '6px' }} />
+          <MediaTimeDisplay showDuration style={{ fontSize: '13px', paddingInline: '6px' }} />
           <MediaTimeRange style={{ flex: 1, minWidth: '60px' }} />
           <MediaPlaybackRateButton
             rates={[1, 1.25, 1.5, 1.75, 2]}
-            style={{ fontSize: '12px', fontWeight: 700 }}
+            style={{ fontSize: '13px', fontWeight: 700 }}
           />
           <MediaMuteButton />
           <MediaVolumeRange className="hidden sm:inline-flex" style={{ maxWidth: '72px' }} />

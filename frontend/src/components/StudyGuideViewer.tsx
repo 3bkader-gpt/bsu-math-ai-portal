@@ -93,7 +93,7 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
                 className="border-b"
               >
                 {headerRow.map((h, i) => (
-                  <th key={i} className="px-4 sm:px-6 py-3.5 sm:py-4 font-bold text-xs sm:text-base tracking-wide" style={{ color: 'var(--text-primary)' }}>
+                  <th key={i} className="px-4 sm:px-6 py-3.5 sm:py-4 font-bold text-sm sm:text-base tracking-wide" style={{ color: 'var(--text-primary)' }}>
                     <MathRenderer text={h} />
                   </th>
                 ))}
@@ -107,7 +107,7 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   {row.map((cell, cIdx) => (
-                    <td key={cIdx} className="px-4 sm:px-6 py-3.5 sm:py-4.5 leading-relaxed text-xs sm:text-base" style={{ color: 'var(--text-secondary)' }}>
+                    <td key={cIdx} className="px-4 sm:px-6 py-3.5 sm:py-4.5 leading-relaxed text-sm sm:text-base" style={{ color: 'var(--text-secondary)' }}>
                       <MathRenderer text={cell} />
                     </td>
                   ))}
@@ -167,19 +167,19 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
     // Main Heading (H1)
     if (trimmed.startsWith('# ')) {
       elements.push(
-        <div key={`h1-${keyIdx++}`} className="pb-6 mb-8 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+        <div key={`h1-${keyIdx++}`} className="pb-2 mb-3" style={{ borderColor: 'var(--border-subtle)' }}>
           <div
             style={{
               backgroundColor: 'var(--bg-surface-elevated)',
               borderColor: 'var(--border-subtle)',
               color: 'var(--accent-primary)',
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold mb-4 shadow-sm shrink-0 whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-lg text-[13px] font-bold mb-3"
           >
             <Sparkles className="w-4 h-4 shrink-0" />
             <span>{contentData.studyGuideTab.badge}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black leading-snug tracking-tight" style={{ color: 'var(--text-primary)' }}>
+          <h1 className="font-display text-balance text-[26px] sm:text-[32px] font-bold leading-[1.55]" style={{ color: 'var(--text-primary)' }}>
             <MathRenderer text={trimmed.replace(/^#\s*/, '')} />
           </h1>
         </div>
@@ -190,14 +190,14 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
       elements.push(
         <div
           key={`h2-${keyIdx++}`}
-          className="mt-12 mb-6 pt-6 border-t flex items-center gap-3.5"
+          className="mt-6 mb-3 flex items-start gap-3"
           style={{ borderColor: 'var(--border-subtle)' }}
         >
           <div
             style={{ backgroundColor: 'var(--accent-primary)' }}
-            className="w-2.5 h-8 rounded-full shadow-sm"
+            className="mt-2 w-1 h-6 rounded-full shrink-0"
           ></div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+          <h2 className="min-w-0 text-xl sm:text-2xl font-bold leading-[1.65]" style={{ color: 'var(--text-primary)' }}>
             <MathRenderer text={trimmed.replace(/^##\s*/, '')} />
           </h2>
         </div>
@@ -215,11 +215,11 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
             backgroundColor: isExample ? 'var(--bg-surface-elevated)' : 'transparent',
             borderColor: isExample ? 'var(--border-prominent)' : 'transparent',
           }}
-          className={`mt-8 mb-4 ${isExample ? 'p-4 rounded-2xl border flex items-center gap-3 shadow-sm' : ''}`}
+          className={`mt-5 mb-3 ${isExample ? 'p-4 rounded-2xl border flex items-center gap-3 shadow-sm' : ''}`}
         >
           {isExample && <Bookmark className="w-5 h-5 text-amber-500 shrink-0" />}
           <h3
-            className={`font-bold ${isExample ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'}`}
+            className="min-w-0 font-bold text-lg sm:text-xl leading-[1.7]"
             style={{ color: isExample ? 'var(--text-primary)' : 'var(--accent-primary)' }}
           >
             <MathRenderer text={headingText} />
@@ -227,10 +227,17 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
         </div>
       );
     } 
+    else if (trimmed.startsWith('#### ')) {
+      elements.push(
+        <h4 key={`h4-${keyIdx++}`} className="mt-5 mb-2 text-base sm:text-lg font-bold leading-[1.75] text-[var(--text-primary)]">
+          <MathRenderer text={trimmed.slice(5)} />
+        </h4>
+      );
+    }
     // Divider
     else if (trimmed.startsWith('---')) {
       elements.push(
-        <hr key={`hr-${keyIdx++}`} className="my-10" style={{ borderColor: 'var(--border-subtle)' }} />
+        <hr key={`hr-${keyIdx++}`} className="my-5" style={{ borderColor: 'var(--border-subtle)' }} />
       );
     } 
     // Callouts / Quotes
@@ -246,7 +253,7 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
           className="my-5 p-5 rounded-2xl border text-base leading-relaxed flex items-start gap-3.5 shadow-sm"
         >
           <Info className="w-5 h-5 text-sky-500 shrink-0 mt-0.5" />
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <MathRenderer text={trimmed.replace(/^>\s*/, '')} />
           </div>
         </div>
@@ -260,7 +267,7 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
             style={{ backgroundColor: 'var(--accent-primary)' }}
             className="w-2.5 h-2.5 rounded-full mt-2.5 shrink-0 shadow-sm"
           ></span>
-          <div className="flex-1" style={{ color: 'var(--text-secondary)' }}>
+          <div className="flex-1 min-w-0" style={{ color: 'var(--text-secondary)' }}>
             <MathRenderer text={trimmed.replace(/^[-*]\s*/, '')} />
           </div>
         </div>
@@ -281,7 +288,7 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
           >
             {numMatch ? numMatch[1] : '•'}
           </span>
-          <div className="flex-1" style={{ color: 'var(--text-secondary)' }}>
+          <div className="flex-1 min-w-0" style={{ color: 'var(--text-secondary)' }}>
             <MathRenderer text={numMatch ? numMatch[2] : trimmed} />
           </div>
         </div>
@@ -290,14 +297,14 @@ export function RawStudyGuideViewer({ content, onDwell }: StudyGuideViewerProps)
     // Standard Paragraph
     else {
       elements.push(
-        <div key={`p-${keyIdx++}`} className="my-4 text-base sm:text-lg leading-loose" style={{ color: 'var(--text-secondary)' }}>
+        <div key={`p-${keyIdx++}`} className="my-3 text-[17px] sm:text-lg leading-[1.95]" style={{ color: 'var(--text-secondary)' }}>
           <MathRenderer text={trimmed} />
         </div>
       );
     }
   }
 
-  return <div className="space-y-1 text-right">{elements}</div>;
+  return <div className="text-right [overflow-wrap:anywhere]">{elements}</div>;
 }
 
 export const StudyGuideViewer = React.memo(

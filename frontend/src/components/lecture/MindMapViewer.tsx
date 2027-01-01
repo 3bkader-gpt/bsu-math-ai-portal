@@ -71,7 +71,6 @@ export default function MindMapViewer({
   data,
   lectureTitle,
   isGirls = false,
-  isDark = false,
 }: MindMapViewerProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() =>
@@ -127,7 +126,7 @@ export default function MindMapViewer({
         }}
         className="p-8 sm:p-12 rounded-3xl border text-center space-y-3"
       >
-        <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-teal-500/10 text-teal-500">
+        <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-teal-500/10 text-[var(--accent)]">
           <Network className="w-6 h-6" />
         </div>
         <h3 className="text-base sm:text-lg font-black" style={{ color: 'var(--text-primary)' }}>
@@ -140,57 +139,11 @@ export default function MindMapViewer({
     );
   }
 
-  const getDepthStyles = (depth: number) => {
-    if (isGirls) {
-      const palettes = [
-        {
-          bg: isDark ? 'rgba(236, 72, 153, 0.16)' : '#FDF2F8',
-          border: isDark ? 'rgba(236, 72, 153, 0.4)' : '#FBCFE8',
-          accent: '#EC4899',
-        },
-        {
-          bg: isDark ? 'rgba(168, 85, 247, 0.14)' : '#FAF5FF',
-          border: isDark ? 'rgba(168, 85, 247, 0.35)' : '#E9D5FF',
-          accent: '#A855F7',
-        },
-        {
-          bg: isDark ? 'rgba(244, 114, 182, 0.1)' : '#FFF1F2',
-          border: isDark ? 'rgba(244, 114, 182, 0.25)' : '#FECDD3',
-          accent: '#F43F5E',
-        },
-        {
-          bg: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
-          border: isDark ? 'rgba(255, 255, 255, 0.12)' : '#F3E8FF',
-          accent: '#D946EF',
-        },
-      ];
-      return palettes[Math.min(depth, palettes.length - 1)];
-    }
-
-    const palettes = [
-      {
-        bg: isDark ? 'rgba(20, 184, 166, 0.16)' : '#F0FDFA',
-        border: isDark ? 'rgba(45, 212, 191, 0.45)' : '#99F6E4',
-        accent: '#14B8A6',
-      },
-      {
-        bg: isDark ? 'rgba(6, 182, 212, 0.13)' : '#ECFEFF',
-        border: isDark ? 'rgba(34, 211, 238, 0.35)' : '#A5F3FC',
-        accent: '#06B6D4',
-      },
-      {
-        bg: isDark ? 'rgba(99, 102, 241, 0.11)' : '#EEF2FF',
-        border: isDark ? 'rgba(129, 140, 248, 0.3)' : '#C7D2FE',
-        accent: '#6366F1',
-      },
-      {
-        bg: isDark ? 'rgba(255, 255, 255, 0.03)' : '#FFFFFF',
-        border: isDark ? 'rgba(148, 163, 184, 0.2)' : '#E2E8F0',
-        accent: '#10B981',
-      },
-    ];
-    return palettes[Math.min(depth, palettes.length - 1)];
-  };
+  // Depth is also expressed by indentation and type weight.
+  const getDepthStyles = (depth: number) => ({
+    bg: depth === 0 ? 'var(--accent-soft)' : depth === 1 ? 'var(--bg-surface)' : 'var(--bg-canvas)',
+    border: depth === 0 ? 'var(--border-strong)' : 'var(--border-subtle)',
+  });
 
   const renderNode = (node: MindMapNode, depth: number): React.ReactNode => {
     const hasChildren = node.children.length > 0;
@@ -213,8 +166,8 @@ export default function MindMapViewer({
             <div className="flex items-start gap-2.5 min-w-0 flex-1">
               <div
                 style={{
-                  backgroundColor: `${stylePalette.accent}20`,
-                  color: stylePalette.accent,
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--accent)',
                 }}
                 className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
               >
@@ -228,12 +181,12 @@ export default function MindMapViewer({
               </div>
 
               <div
-                className={`min-w-0 flex-1 leading-relaxed ${
+                className={`min-w-0 flex-1 [overflow-wrap:anywhere] leading-[1.75] ${
                   depth === 0
                     ? 'text-base sm:text-lg font-black'
                     : depth === 1
                     ? 'text-sm sm:text-base font-extrabold'
-                    : 'text-xs sm:text-sm font-bold'
+                    : 'text-sm font-semibold'
                 }`}
                 style={{ color: 'var(--text-primary)' }}
               >
@@ -248,12 +201,13 @@ export default function MindMapViewer({
                   e.stopPropagation();
                   toggleNode(node.id);
                 }}
+                aria-expanded={isExpanded}
                 aria-label={isExpanded ? 'طي الفرع' : 'توسيع الفرع'}
                 style={{
-                  backgroundColor: `${stylePalette.accent}18`,
-                  color: stylePalette.accent,
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--accent)',
                 }}
-                className="px-2.5 py-1 rounded-xl text-xs font-black inline-flex items-center gap-1 shrink-0 transition-transform cursor-pointer"
+                className="px-2.5 min-h-9 rounded-lg text-[13px] font-black inline-flex items-center gap-1 shrink-0 transition-transform cursor-pointer"
               >
                 <span className="font-mono">{node.children.length}</span>
                 {isExpanded ? (
@@ -269,7 +223,7 @@ export default function MindMapViewer({
         {hasChildren && isExpanded && (
           <div
             style={{ borderColor: stylePalette.border }}
-            className="mr-4 sm:mr-6 pr-3 sm:pr-4 mt-2.5 space-y-2.5 border-r-2 transition-all"
+            className="mr-1.5 sm:mr-4 pr-2 sm:pr-3 mt-2.5 space-y-2.5 border-r-2 transition-all"
           >
             {node.children.map((child) => renderNode(child, depth + 1))}
           </div>
@@ -296,8 +250,8 @@ export default function MindMapViewer({
             </h3>
             <span
               style={{
-                backgroundColor: isGirls ? 'rgba(236, 72, 153, 0.15)' : 'rgba(20, 184, 166, 0.15)',
-                color: isGirls ? '#EC4899' : '#14B8A6',
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--accent)',
               }}
               className="text-[12px] font-black px-2.5 py-0.5 rounded-full font-mono"
             >
@@ -320,9 +274,9 @@ export default function MindMapViewer({
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-primary)',
             }}
-            className="px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
+            className="px-3 min-h-11 rounded-lg border text-[13px] font-bold inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <Maximize2 className="w-3.5 h-3.5 text-teal-500" />
+            <Maximize2 className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>توسيع الكل</span>
           </button>
           <button
@@ -333,7 +287,7 @@ export default function MindMapViewer({
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-secondary)',
             }}
-            className="px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
+            className="px-3 min-h-11 rounded-lg border text-[13px] font-bold inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
           >
             <Minimize2 className="w-3.5 h-3.5" />
             <span>طي الكل</span>
@@ -349,6 +303,7 @@ export default function MindMapViewer({
         />
         <input
           type="text"
+          aria-label="ابحث في الخريطة"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="ابحث داخل فروع الخريطة أو القوانين..."
@@ -357,7 +312,7 @@ export default function MindMapViewer({
             borderColor: 'var(--border-subtle)',
             color: 'var(--text-primary)',
           }}
-          className="w-full pr-10 pl-9 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold focus:outline-none"
+          className="w-full pr-10 pl-9 min-h-11 rounded-lg border text-base font-medium placeholder:text-[var(--text-muted)]"
         />
         {searchQuery && (
           <button
