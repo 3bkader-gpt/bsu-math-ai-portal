@@ -1,4 +1,5 @@
 'use client';
+import StudentPoll from '@/components/StudentPoll';
 
 import { useState, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
@@ -234,6 +235,7 @@ export default function Home() {
           searchQuery={searchQuery}
           onSearch={setSearchQuery}
         >
+          <StudentPoll />
           <SmartResumeCard />
         </SubjectsCatalogSection>
         {hydrated && (
