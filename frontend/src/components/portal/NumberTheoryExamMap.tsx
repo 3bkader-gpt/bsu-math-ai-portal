@@ -166,11 +166,14 @@ export default function NumberTheoryExamMap() {
                 <span className="block my-1 text-sm leading-relaxed text-[var(--text-secondary)]">
                   {r.note}
                 </span>
-                <span className="inline-flex flex-wrap items-center gap-x-2 rounded-md bg-[var(--bg-inset)] px-2 py-1 text-[13px] font-semibold text-[var(--text-secondary)]">
-                  <span>{r.video}</span>
-                  <span className="inline-flex items-center gap-1 text-[var(--accent)]">
-                    <Clock3 size={13} />
-                    <bdi dir="ltr" className="font-num">
+                <span className="mt-2 flex flex-col items-start gap-1.5 rounded-lg border-s-[3px] border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                  <span className="text-[15px] font-bold leading-relaxed text-[var(--text-primary)]">
+                    <span className="text-[var(--accent)]">فيديو </span>{r.video}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--accent)]">
+                    <Clock3 size={17} aria-hidden="true" />
+                    ابدأ من
+                    <bdi dir="ltr" className="font-num text-lg tabular-nums">
                       {r.timestamp}
                     </bdi>
                   </span>
